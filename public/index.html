@@ -454,7 +454,7 @@ async function renderXbt() {
             <span>Chain split from ${esc(S.global.btcLabel || 'BTC')}</span><span>block ${num(sp.forkHeight)}</span>
             <span>BLAKE2b PoW from</span><span>block ${num(sp.blake2bActivationHeight)}</span>
           </div>
-          <p>XBT kept ${esc(S.global.btcLabel || 'BTC')}'s full ledger at the split. Every coin that existed on ${esc(S.global.btcLabel || 'BTC')} at block ${num(sp.forkHeight)} also exists on XBT, so its supply follows the original 21-million issuance schedule up to the current XBT block height. Listings that show a few thousand XBT in circulation miss those inherited coins.</p>
+          <p>XBT kept Bitcoin's full ledger at the split. Every coin that existed on ${esc(S.global.btcLabel || 'BTC')} at block ${num(sp.forkHeight)} also exists on XBT, so its supply follows the original 21-million issuance schedule up to the current XBT block height. Listings that show a few thousand XBT in circulation miss those inherited coins.</p>
         </div>
       </div>
       <div>
