@@ -16,6 +16,8 @@ services:
         value: /var/data
       - key: COINGECKO_API_KEY
         sync: false          # Render will ask you to paste your free CoinGecko key
+      - key: STATS_PASSWORD
+        sync: false          # password for the private /stats page
     disk:
       name: truecap-data
       mountPath: /var/data

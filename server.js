@@ -21,6 +21,28 @@ const PORT = Number(process.env.PORT || config.port || 8080);
 const DATA_DIR = process.env.DATA_DIR || path.join(ROOT, 'data');
 const HISTORY_FILE = path.join(DATA_DIR, MOCK ? 'history-mock.json' : 'history.json');
 const SITE = config.siteName || 'TrueCap';
+const stats = require('./lib/stats')(path.join(DATA_DIR, MOCK ? 'stats-mock.json' : 'stats.json'));
+
+// /stats is private. On a server, set STATS_PASSWORD; without it, only this computer can open it.
+function statsAllowed(req) {
+  const pw = process.env.STATS_PASSWORD;
+  if (pw) {
+    const m = /^Basic\s+(.+)$/i.exec(req.headers.authorization || '');
+    if (!m) return false;
+    const given = Buffer.from(m[1], 'base64').toString().split(':').slice(1).join(':');
+    const a = Buffer.from(given), b = Buffer.from(pw);
+    return a.length === b.length && require('crypto').timingSafeEqual(a, b);
+  }
+  const ip = req.socket.remoteAddress || '';
+  return !req.headers['x-forwarded-for'] && /^(::1|127\.0\.0\.1|::ffff:127\.0\.0\.1)$/.test(ip);
+}
+function statsDenied(res) {
+  if (process.env.STATS_PASSWORD) {
+    res.writeHead(401, { 'www-authenticate': 'Basic realm="Site stats", charset="UTF-8"', 'content-type': 'text/plain' });
+    return res.end('Password required.');
+  }
+  return send(res, 403, 'The stats page is turned off on this server. Set STATS_PASSWORD in your hosting settings to turn it on.', 'text/plain; charset=utf-8');
+}
 if (process.env.COINGECKO_API_KEY) config.coingecko.apiKey = process.env.COINGECKO_API_KEY;
 
 // ---------- fetch (real or mock) ----------
@@ -69,52 +91,73 @@ function recordHistory(point) {
   pruneAndSave();
 }
 
+// Price log: every refresh adds a point. Points from the last 8 days are kept
+// as-is; older ones are merged into hourly open/high/low/close buckets, kept
+// for about 400 days. The XBT chart is built from this log.
 function pruneAndSave() {
   history.sort((a, b) => a.t - b.t);
   const now = Date.now();
-  const cutoff = now - 35 * 864e5;
-  const out = [];
-  let lastHourKept = -1;
+  const rawCutoff = now - 8 * 864e5, keepCutoff = now - 400 * 864e5;
+  const buckets = new Map(), recent = [];
   for (const p of history) {
-    if (p.t < cutoff) continue;
-    if (now - p.t > 48 * 36e5) { // older than 48h: one point per hour
-      const hr = Math.floor(p.t / 36e5);
-      if (hr === lastHourKept) continue;
-      lastHourKept = hr;
-    }
-    out.push(p);
+    if (p.t < keepCutoff || !(p.price > 0)) continue;
+    if (p.t >= rawCutoff) { recent.push(p); continue; }
+    const hr = Math.floor(p.t / 36e5) * 36e5;
+    const b = buckets.get(hr);
+    const o = p.o ?? p.price, h = p.h ?? p.price, l = p.l ?? p.price;
+    if (!b) buckets.set(hr, { t: hr, o, h, l, price: p.price, cap: p.cap, b: 1 });
+    else { b.h = Math.max(b.h, h); b.l = Math.min(b.l, l); b.price = p.price; if (p.cap) b.cap = p.cap; }
   }
-  history = out;
+  history = [...buckets.values(), ...recent];
   fs.mkdirSync(path.dirname(HISTORY_FILE), { recursive: true });
   fs.writeFileSync(HISTORY_FILE, JSON.stringify(history));
 }
+
+// NeoxEX was breached on Nov 29, 2026 and its prices became distorted: drop any
+// Neoxa-sourced backfill points from then on (config.xbt.history.dropNeoxaAfter).
+(function dropDistortedBackfill() {
+  const after = Date.parse((config.xbt.history && config.xbt.history.dropNeoxaAfter) || '');
+  if (!after) return;
+  const n = history.length;
+  history = history.filter((p) => !(p.src === 'neoxa' && p.t >= after));
+  if (history.length !== n) console.log(`Removed ${n - history.length} distorted NeoxEX price points from the history.`);
+})();
 
 // Fill gaps in our own price history with Neoxa's candle (chart) data, so 1h/7d
 // changes and the chart work right away and after the program was closed.
 let lastSupply = null;
 async function backfillHistory() {
   const h = config.xbt.history;
-  if (!h || !h.sources || MOCK) return;
-  let added = 0;
+  if (!h || !h.sources || !h.sources.length || MOCK) return;
+  const now = Date.now();
   for (const src of h.sources) {
+    if (src.localOnly && process.env.RENDER) continue; // don't copy the live site from itself
+    let added = 0;
     try {
       const j = await getJson(src.url);
-      const candles = j.candles || j.data || (Array.isArray(j) ? j : []);
-      const tol = (src.intervalSeconds * 1000) / 2;
-      const now = Date.now();
-      for (const k of candles) {
-        const t = Math.min(now, (Number(k.time) + src.intervalSeconds) * 1000); // candle close time
-        const price = Number(k.close);
-        if (!(price > 0) || now - t > 35 * 864e5) continue;
+      // Two formats: candle lists ({time, close}) or xbt.live-style series ({points: [[ms, price], ...]}).
+      // Formats: xbt.live series ({points: [[ms, price]]}), TrueCap's own /api/xbt/history ([{t, price}]),
+      // or candle lists ({time, close}).
+      const list = Array.isArray(j) ? j : (j.candles || []);
+      const pts = (j.points || []).map(([t, price]) => ({ t: Number(t), price: Number(price) }))
+        .concat(list.map((k) => (k.t != null
+          ? { t: Number(k.t), price: Number(k.price) }
+          : { t: (Number(k.time) + (src.intervalSeconds || 0)) * 1000, price: Number(k.close) })));
+      const until = Date.parse(src.until || '') || Infinity; // only trust data before this time
+      const tol = ((src.intervalSeconds || 600) * 1000) / 2;
+      for (const pt of pts) {
+        const t = Math.min(now, pt.t);
+        if (!(pt.price > 0) || t >= until || now - t > 400 * 864e5) continue;
         if (history.some((p) => Math.abs(p.t - t) < tol)) continue;
-        history.push({ t, price, cap: lastSupply ? price * lastSupply : undefined, src: 'neoxa' });
+        history.push({ t, price: pt.price, cap: lastSupply ? pt.price * lastSupply : undefined, src: src.tag || 'backfill' });
         added++;
       }
+      if (added) console.log(`Filled in ${added} past XBT prices from ${src.name || src.url}.`);
     } catch (e) {
-      console.log('history backfill failed for ' + src.url + ': ' + e.message);
+      console.log('history backfill failed for ' + (src.name || src.url) + ': ' + e.message);
     }
   }
-  if (added) { pruneAndSave(); console.log(`Filled in ${added} past XBT prices from Neoxa.`); }
+  pruneAndSave();
 }
 
 function priceAgo(ms) {
@@ -140,7 +183,10 @@ async function buildXbt(quoteUsd) {
   const sourceStatus = [];
   results.forEach((r, i) => {
     const m = x.markets[i];
-    if (r.status === 'fulfilled') { rows.push(...r.value); sourceStatus.push({ exchange: m.exchange, ok: true, pairs: r.value.length }); }
+    if (r.status === 'fulfilled') {
+      rows.push(...r.value.map((row) => (m.paused ? { ...row, pausedNote: m.pausedNote || 'Paused' } : row)));
+      sourceStatus.push({ exchange: m.exchange, ok: true, pairs: r.value.length, paused: !!m.paused, note: m.paused ? m.pausedNote : undefined });
+    }
     else sourceStatus.push({ exchange: m.exchange, ok: false, error: String(r.reason && r.reason.message || r.reason) });
   });
 
@@ -201,7 +247,11 @@ async function refresh() {
   let coins = marketsPages.flat().filter((c) => c.id !== config.xbt.id);
   // Display-name changes from config.json, e.g. Bitcoin -> Bitcoin SHA-256
   const renames = config.nameOverrides || {};
-  coins.forEach((c) => { if (renames[c.id]) c.name = renames[c.id]; });
+  const resym = config.symbolOverrides || {};
+  coins.forEach((c) => {
+    if (renames[c.id]) c.name = renames[c.id];
+    if (resym[c.id]) { c.origSymbol = c.symbol; c.symbol = resym[c.id]; }
+  });
 
   const quoteUsd = {};
   for (const [sym, src] of Object.entries(config.xbt.quotePricing)) {
@@ -235,13 +285,14 @@ async function refresh() {
     global: {
       totalMarketCap: totalCap, totalVolume: totalVol,
       btcDominance: btc ? (btc.market_cap / totalCap) * 100 : null,
+      btcLabel: btc ? btc.symbol.toUpperCase() : 'BTC',
       ethDominance: eth ? (eth.market_cap / totalCap) * 100 : null,
       xbtDominance: (xbtCap / totalCap) * 100,
       activeCryptos: g ? g.active_cryptocurrencies + 1 : coins.length,
       cgChange24h: g ? g.market_cap_change_percentage_24h_usd : null,
     },
     coins,
-    xbt: { ...xbt.detail, rank: xbt.coin.rank, coin: xbt.coin },
+    xbt: { ...xbt.detail, rank: xbt.coin.rank, coin: xbt.coin, resources: config.xbtResources || null },
   };
   console.log(`[${new Date().toISOString()}] refreshed: ${coins.length} coins, XBT $${xbt.coin.current_price?.toFixed(2)} rank #${xbt.coin.rank}, supply ${xbt.detail.supply.supply.toLocaleString()} (${xbt.detail.supply.method})`);
 }
@@ -295,8 +346,8 @@ async function coinDetail(id) {
       .sort((a, b) => b.volumeUsd - a.volumeUsd)
       .slice(0, 25);
     return {
-      id: d.id, name: (config.nameOverrides || {})[d.id] || d.name, symbol: d.symbol,
-      description: ((d.description && d.description.en) || '').replace(/<[^>]+>/g, '').trim(),
+      id: d.id, name: (config.nameOverrides || {})[d.id] || d.name, symbol: (config.symbolOverrides || {})[d.id] || d.symbol,
+      description: (config.descriptionOverrides || {})[d.id] || ((d.description && d.description.en) || '').replace(/<[^>]+>/g, '').trim(),
       homepage: ((d.links && d.links.homepage) || []).filter(Boolean)[0] || null,
       explorers: ((d.links && d.links.blockchain_site) || []).filter(Boolean).slice(0, 3),
       categories: (d.categories || []).filter(Boolean).slice(0, 4),
@@ -320,26 +371,47 @@ async function coinChart(id, days) {
 }
 
 // ---------- candles (OHLC) for the advanced chart ----------
-async function xbtCandles(interval) {
-  const tpl = config.xbt.candles && config.xbt.candles.urlTemplate;
-  if (!tpl) throw new Error('no candle source configured');
-  const src = interval === '4h' ? '1h' : interval; // Neoxa has no 4h: build it from 1h
-  const raw = await cached('xcandles:' + src, src === '1d' ? 10 * 60e3 : 60e3, async () => {
-    const j = await getJson(tpl.replace('{interval}', src).replace('{limit}', '1000'));
-    return (j.candles || j.data || []).map((k) => ({
-      t: Number(k.time) * 1000, o: +k.open, h: +k.high, l: +k.low, c: +k.close, v: +k.volume || 0,
-    })).filter((k) => k.c > 0).sort((a, b) => a.t - b.t);
-  });
-  if (interval !== '4h') return raw;
+// XBT candles. Intraday candles (5m to 4h) are built from TrueCap's own price
+// log, which follows the live, volume-weighted price across the active exchanges.
+// Daily candles come from xbt.live's daily reference price (config.xbt.candles.dailyUrl),
+// with today's candle from the price log.
+const IV = { '5m': 3e5, '15m': 9e5, '1h': 36e5, '4h': 4 * 36e5, '1d': 864e5 };
+function candlesFromHistory(ms, since = 0) {
   const out = [];
-  for (const k of raw) {
-    const bucket = Math.floor(k.t / (4 * 36e5)) * 4 * 36e5;
+  for (const p of history) {
+    if (p.t < since || !(p.price > 0)) continue;
+    const t = Math.floor(p.t / ms) * ms;
+    const o = p.o ?? p.price, h = p.h ?? p.price, l = p.l ?? p.price, c = p.price;
     const last = out[out.length - 1];
-    if (last && last.t === bucket) {
-      last.h = Math.max(last.h, k.h); last.l = Math.min(last.l, k.l); last.c = k.c; last.v += k.v;
-    } else out.push({ t: bucket, o: k.o, h: k.h, l: k.l, c: k.c, v: k.v });
+    if (last && last.t === t) { last.h = Math.max(last.h, h); last.l = Math.min(last.l, l); last.c = c; }
+    else out.push({ t, o, h, l, c });
   }
   return out;
+}
+
+async function xbtDaily() {
+  const url = config.xbt.candles && config.xbt.candles.dailyUrl;
+  let ref = [];
+  if (url && !MOCK) {
+    try {
+      ref = await cached('xbt:daily', 60 * 60e3, async () => {
+        const j = await getJson(url);
+        return (j.data || []).map((d) => ({
+          t: Date.parse(d.date + 'T00:00:00Z'), o: d.open_usd, h: d.high_usd, l: d.low_usd, c: d.close_usd, v: d.volume_usd,
+        })).filter((k) => k.c > 0);
+      });
+    } catch (e) { console.log('xbt.live daily prices unavailable: ' + e.message); }
+  }
+  const lastRef = ref.length ? ref[ref.length - 1].t : 0;
+  const own = candlesFromHistory(864e5, lastRef + 864e5);
+  return [...ref, ...own].sort((a, b) => a.t - b.t);
+}
+
+async function xbtCandles(interval) {
+  if (interval === '1d') return xbtDaily();
+  const ms = IV[interval] || 36e5;
+  // 5m/15m only from the detailed last 8 days of the log; older entries are hourly.
+  return candlesFromHistory(ms, ms < 36e5 ? Date.now() - 8 * 864e5 : 0);
 }
 
 async function coinOhlc(id, days) {
@@ -388,6 +460,27 @@ async function serveLogo(res) {
 function serve() {
   http.createServer((req, res) => {
     const url = new URL(req.url, 'http://x');
+    if (url.pathname === '/api/hit' && req.method === 'POST') {
+      let body = '';
+      req.on('data', (c) => { body += c; if (body.length > 2048) req.destroy(); });
+      req.on('end', () => {
+        try {
+          const j = JSON.parse(body || '{}');
+          const ip = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
+          stats.hit({ ip, ua: req.headers['user-agent'] || '', page: j.p, ref: j.r, mobile: !!j.m, ownHost: String(req.headers.host || '').split(':')[0].replace(/^www\./, '') });
+        } catch { /* ignore bad hits */ }
+        res.writeHead(204); res.end();
+      });
+      return;
+    }
+    if (url.pathname === '/stats' || url.pathname === '/api/stats') {
+      if (!statsAllowed(req)) return statsDenied(res);
+      if (url.pathname === '/api/stats') {
+        const d = [7, 30, 90, 365].includes(Number(url.searchParams.get('days'))) ? Number(url.searchParams.get('days')) : 30;
+        return send(res, 200, stats.summary(d));
+      }
+      return fs.readFile(path.join(ROOT, 'lib', 'stats.html'), (err, buf) => send(res, err ? 500 : 200, err ? 'missing stats page' : buf, 'text/html; charset=utf-8'));
+    }
     if (url.pathname === '/api/snapshot') return send(res, 200, snapshot);
     if (url.pathname === '/healthz') return send(res, snapshot.status === 'error' ? 503 : 200, { status: snapshot.status, updatedAt: snapshot.updatedAt });
     if (url.pathname === '/api/xbt') return send(res, 200, snapshot.xbt || {});

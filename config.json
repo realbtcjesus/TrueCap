@@ -3,6 +3,12 @@
   "nameOverrides": {
     "bitcoin": "Spamcoin"
   },
+  "symbolOverrides": {
+    "bitcoin": "spm"
+  },
+  "descriptionOverrides": {
+    "bitcoin": "Spamcoin (SPM) is the original SHA-256 chain, listed elsewhere as Bitcoin (BTC). In October 2025, Bitcoin Core v30 blew open the OP_RETURN data limit: the default jumped from 83 bytes to 100,000 bytes, and transactions with several OP_RETURN outputs were relayed and mined by default. That turned the chain into a home for arbitrary, non-financial data storage of up to 100,000 bytes per transaction. Node operators can still restore the old limit by setting -datacarriersize=83. XBT, listed here as Bitcoin, split from this chain at block 961,632 in August 2026."
+  },
   "port": 8080,
   "refreshSeconds": 120,
   "topCoins": 250,
@@ -35,16 +41,28 @@
         "password": "",
         "useTxOutSetInfo": true
       },
-      "explorer": {
-        "name": "mempool.kilombino.com",
-        "heightUrl": "https://mempool.kilombino.com/api/blocks/tip/height",
-        "heightJsonPath": ""
-      },
       "estimate": {
-        "checkpointHeight": 981840,
-        "checkpointTime": "2026-11-13T22:20:38Z",
+        "checkpointHeight": 984098,
+        "checkpointTime": "2026-11-29T18:30:00Z",
         "secondsPerBlock": 600
-      }
+      },
+      "explorers": [
+        {
+          "name": "mempool.kilombino.com",
+          "heightUrl": "https://mempool.kilombino.com/api/blocks/tip/height",
+          "url": "https://mempool.kilombino.com"
+        },
+        {
+          "name": "mempool.maveth.ca",
+          "heightUrl": "https://mempool.maveth.ca/api/blocks/tip/height",
+          "url": "https://mempool.maveth.ca"
+        },
+        {
+          "name": "mempool.guide",
+          "heightUrl": "https://mempool.guide/api/blocks/tip/height",
+          "url": "https://mempool.guide"
+        }
+      ]
     },
     "quotePricing": {
       "USDT": "tether",
@@ -57,7 +75,7 @@
     "outlierPct": 25,
     "markets": [
       {
-        "exchange": "Neoxa Exchange",
+        "exchange": "NeoxEX (Neoxa Exchange)",
         "url": "https://neoxa.exchange",
         "type": "cg-tickers",
         "endpoint": "https://neoxa.exchange/api/exchange/tickers",
@@ -67,7 +85,9 @@
           "BTCB2_BTC",
           "BTCB2_XMR",
           "BTCB2_NEOX"
-        ]
+        ],
+        "paused": true,
+        "pausedNote": "Paused: exchange breach (Nov 29, 2026)"
       },
       {
         "exchange": "NonKYC",
@@ -93,21 +113,208 @@
     ],
     "logoUrl": "https://neoxa.exchange/logos/btcb2.png",
     "history": {
-      "note": "Past XBT prices from Neoxa's chart data, used to fill in 1h/7d changes and the chart.",
+      "note": "Fills gaps in TrueCap's own price log, e.g. while the site wasn't running. The copy on your computer first copies from the live site (truecap.net), which records every 2 minutes; Render sets RENDER=true, so the live site skips that source. xbt.live's series is only trusted before Nov 29, 2026, because it still follows NeoxEX's distorted XBT/USDC price. Neoxa data was dropped after its breach.",
       "sources": [
         {
-          "url": "https://neoxa.exchange/api/exchange/candles/BTCB2_USDC?interval=1h&limit=1000",
-          "intervalSeconds": 3600
+          "name": "truecap.net (your live site)",
+          "url": "https://truecap.net/api/xbt/history?days=35",
+          "intervalSeconds": 120,
+          "tag": "truecap",
+          "localOnly": true
         },
         {
-          "url": "https://neoxa.exchange/api/exchange/candles/BTCB2_USDC?interval=5m&limit=300",
-          "intervalSeconds": 300
+          "name": "xbt.live price series",
+          "url": "https://xbt.live/api/series?m=price&p=1m",
+          "intervalSeconds": 600,
+          "until": "2026-11-29T00:00:00Z",
+          "tag": "xbtlive"
         }
-      ]
+      ],
+      "dropNeoxaAfter": "2026-11-29T00:00:00Z"
     },
     "candles": {
-      "note": "Candle (OHLC) data for the XBT chart, from Neoxa's busiest XBT market.",
-      "urlTemplate": "https://neoxa.exchange/api/exchange/candles/BTCB2_USDC?interval={interval}&limit={limit}"
+      "note": "Intraday XBT candles are built from TrueCap's own price log; daily candles come from xbt.live's daily reference price.",
+      "dailyUrl": "https://xbt.live/api/v1/reference/daily"
+    }
+  },
+  "xbtResources": {
+    "note": "Shown on the XBT page. Adapted from xbt.live/tools and xbt.live/wallets (checked Nov 29, 2026). Edit freely.",
+    "credit": {
+      "text": "Lists adapted from xbt.live",
+      "url": "https://xbt.live/tools/"
+    },
+    "safety": [
+      "Use a fresh wallet just for XBT. XBT and BTC share every address and all history up to block 961,632, so never reuse a seed that holds coins on the other chain.",
+      "Spending coins you held before the split? Use a replay-protected wallet (one that signs with XBT's SIGHASH_UNIFIED flag) so the transaction can't be copied onto the other chain.",
+      "These wallets are new, community-built and mostly unaudited. Start with small amounts."
+    ],
+    "sections": [
+      {
+        "title": "Wallets",
+        "more": {
+          "text": "Every XBT wallet compared",
+          "url": "https://xbt.live/wallets/"
+        },
+        "items": [
+          {
+            "name": "Kilowallet",
+            "url": "https://github.com/Kilombino/kilowallet",
+            "platform": "Android \u00b7 iPhone beta",
+            "note": "The most complete phone wallet: watch-only, coinjoin, Ark. Check replay protection before spending pre-split coins."
+          },
+          {
+            "name": "Paperclip Wallet",
+            "url": "https://github.com/connorslab/paperclip-wallet-app",
+            "platform": "iPhone beta \u00b7 Umbrel \u00b7 StartOS",
+            "note": "On-chain, Ark and Lightning. Replay-protected. Public beta."
+          },
+          {
+            "name": "Shrike",
+            "url": "https://github.com/privkeyio/shrike",
+            "platform": "Windows \u00b7 Mac \u00b7 Linux",
+            "note": "Sparrow-based desktop wallet. Replay protection on by default; works with hardware signers."
+          },
+          {
+            "name": "Sparrow BLAKE2b build",
+            "url": "https://github.com/paulscode/sparrow/releases",
+            "platform": "Windows \u00b7 Mac \u00b7 Linux",
+            "note": "Community build of Sparrow. Needs a BLAKE2b-aware Electrum server."
+          },
+          {
+            "name": "Bitcoin Knots BLAKE2b",
+            "url": "https://github.com/bitcoin-blake/awesome-bitcoin-blake",
+            "platform": "Full node",
+            "note": "The reference node software and its built-in wallet."
+          },
+          {
+            "name": "SeedSigner (XBT firmware)",
+            "url": "https://github.com/privkeyio/seedsigner-os",
+            "platform": "Hardware",
+            "note": "Offline signer (about $60 in parts), paired with Shrike or Sparrow."
+          },
+          {
+            "name": "Paperclip Krux",
+            "url": "https://shop.paperclip-xbt.xyz/",
+            "platform": "Hardware",
+            "note": "Ready-made offline signer, about $70, signs XBT only."
+          },
+          {
+            "name": "RedWallet",
+            "url": "https://github.com/romanmodin/RedWallet",
+            "platform": "iPhone beta \u00b7 Android beta",
+            "note": "Lightning wallet with a built-in node. Experimental."
+          }
+        ]
+      },
+      {
+        "title": "Spend XBT",
+        "items": [
+          {
+            "name": "XBT Market",
+            "url": "https://xbtmarket.store/",
+            "note": "Marketplace that takes XBT."
+          },
+          {
+            "name": "XBT Directory",
+            "url": "https://xbtdirectory.com/",
+            "note": "Directory of places that accept XBT."
+          },
+          {
+            "name": "Paperclip Shop",
+            "url": "https://shop.paperclip-xbt.xyz/",
+            "note": "XBT hardware and more, paid in XBT."
+          },
+          {
+            "name": "xbt.live shop",
+            "url": "https://xbt.live/shop/",
+            "note": "Merchandise, paid in XBT."
+          }
+        ]
+      },
+      {
+        "title": "Buy, sell & swap",
+        "items": [
+          {
+            "name": "NonKYC",
+            "url": "https://nonkyc.io/market/BTCB2_USDT",
+            "note": "Largest XBT volume. Listed as BTCB2."
+          },
+          {
+            "name": "NeoxEX (Neoxa Exchange)",
+            "url": "https://neoxa.exchange",
+            "note": "Reported a breach on Nov 29, 2026: deposits closed. Withdraw funds; don't deposit.",
+            "warning": true
+          },
+          {
+            "name": "SafeTrade",
+            "url": "https://safetrade.com",
+            "note": "Small XBT markets (USDT, USDC, BTC)."
+          },
+          {
+            "name": "Paperclip Bridge",
+            "url": "https://lightning.paperclip-xbt.xyz/bridge/",
+            "note": "Lightning bridge."
+          },
+          {
+            "name": "Kilobridge",
+            "url": "https://bridge.kilombino.com/",
+            "note": "Bridge."
+          },
+          {
+            "name": "Lightning Fork Swap",
+            "url": "https://lightningfork.com/swap",
+            "note": "Swap service."
+          },
+          {
+            "name": "Roblosats",
+            "url": "https://roblosats.kilombino.com/",
+            "note": "Peer-to-peer trading."
+          }
+        ]
+      },
+      {
+        "title": "Block explorers",
+        "explorers": true,
+        "items": [
+          {
+            "name": "mempool.kilombino.com",
+            "url": "https://mempool.kilombino.com/"
+          },
+          {
+            "name": "mempool.maveth.ca",
+            "url": "https://mempool.maveth.ca/"
+          },
+          {
+            "name": "mempool.guide",
+            "url": "https://mempool.guide/"
+          }
+        ]
+      },
+      {
+        "title": "Learn",
+        "items": [
+          {
+            "name": "Bitcoin BLAKE2b FAQ",
+            "url": "https://bitcoin-blake2b.org/faq"
+          },
+          {
+            "name": "Awesome Bitcoin BLAKE",
+            "url": "https://github.com/bitcoin-blake/awesome-bitcoin-blake",
+            "note": "Community list of XBT software."
+          },
+          {
+            "name": "xbt.live guides",
+            "url": "https://xbt.live/learn/"
+          }
+        ]
+      }
+    ],
+    "partner": {
+      "name": "xbt.live",
+      "url": "https://xbt.live/",
+      "title": "Everything XBT at xbt.live",
+      "text": "News, wallet reviews, buying guides, mining calculators, a free price API and the daily reference price.",
+      "button": "Visit xbt.live"
     }
   }
 }

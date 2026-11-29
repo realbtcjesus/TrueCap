@@ -22,17 +22,22 @@ It's plain Node.js 18 or newer, with no packages to install and no outside chart
 ### The XBT page
 - **Price** is the volume-weighted average across XBT's markets:
   - **NonKYC** (listed there as BTCB2): USDT and BTC pairs
-  - **Neoxa Exchange** (BTCB2): USDT, USDC, BTC, XMR and NEOX pairs
+  - **NeoxEX / Neoxa Exchange** (BTCB2): **paused since Nov 29, 2026**, when the exchange reported a breach and its prices became distorted. Its markets are still listed, marked "Paused", but aren't used for the price. To resume, set `"paused": false` for it in `config.json`.
   - **SafeTrade** (XBT): USDT, USDC and BTC pairs. SafeTrade blocks requests from cloud servers, so it usually shows "offline" on the live site. It's well under 1% of volume.
   - Pairs quoted in BTC, XMR or NEOX are converted to USD with CoinGecko prices.
   - A market more than 25% away from the median price is left out and marked "Excluded".
-- **Supply** is exact: the current XBT block height comes from the **mempool.kilombino.com** explorer, and the supply follows the original 21-million issuance schedule up to that block. XBT kept BTC's full ledger at the split, so the coins inherited from BTC are counted. If the explorer is down, the site estimates the height from the last known block and labels the figure "Estimate".
+- **Supply** is exact: the current XBT block height comes from a block explorer, trying **mempool.kilombino.com**, then **mempool.maveth.ca**, then **mempool.guide**. A height too low to be XBT's is rejected. The supply the supply follows the original 21-million issuance schedule up to that block. XBT kept BTC's full ledger at the split, so the coins inherited from BTC are counted. If every explorer is down, the site estimates the height from the last good reading and labels the figure "Estimate".
 - **Market cap** = price × total mined supply. The fully diluted value at 21M is shown alongside it.
-- **1h / 24h / 7d changes and price history** come from the site's own price log. On startup, and every 3 hours after, it fills any gaps from Neoxa's chart data, so the history keeps working even after downtime.
+- **1h / 24h / 7d changes and price history** come from the site's own price log. It records the blended price every 2 minutes, keeps every reading for 8 days, and keeps hourly summaries for about 400 days. Gaps (for example, while a copy wasn't running) are filled at startup and every 3 hours: the copy on your computer copies the live site's log from truecap.net, and both copies use xbt.live's price series for times before Nov 29, 2026 (after that, xbt.live's series still follows NeoxEX's distorted price). NeoxEX data is no longer used.
+- **Chart candles:** 5m to 4H are built from that price log. 1D uses xbt.live's daily reference price, plus today's candle from the log. Only the 1D chart shows volume.
+- **XBT wallets, places to spend & more:** a section on the XBT page listing wallets, places that accept XBT, exchanges and swaps, block explorers and guides, with safety tips first. The lists come from xbt.live and live in `config.json` under `xbtResources`.
 - **Logo:** downloaded once from Neoxa, then kept on disk.
 
+### Top movers
+At the top of the home page: the 5 biggest gainers and 5 biggest losers over 24h or 7d, among listed coins with at least $250K of 24h trading volume.
+
 ### Other coin pages
-Data comes from CoinGecko and is fetched when someone opens the page, then kept for about 10 minutes: an all-time high and low, the 24h range, 30-day and 1-year changes, the top 25 markets (with CoinGecko's trust rating for each exchange), a short description, and links.
+Data comes from CoinGecko and is fetched when someone opens the page, then kept for about 10 minutes: an all-time high and low, the 24h range, 30-day and 1-year changes, the top 25 markets (with CoinGecko's trust rating for each exchange), a short description (or your own, from `descriptionOverrides`), and links.
 
 ### Advanced charts (every coin)
 - Candles or a line chart. XBT has 5m, 15m, 1H, 4H and 1D candles from Neoxa; other coins have 1D, 7D, 1M, 3M and 1Y from CoinGecko. CoinGecko's free and Basic plans don't include volume per candle, so only XBT shows volume bars.
@@ -76,6 +81,13 @@ The live site runs on **Render** and is stored on **GitHub** (repository `TrueCa
 
 Hosting setup, Render settings, and how the domain is connected are described in **HOW-TO-PUT-ONLINE.md**.
 
+### Traffic stats (private)
+Open **https://truecap.net/stats** to see visitors today and active now, daily visitors, page views, top pages, which websites send visitors, and phone vs computer. Choose 7 days, 30 days, 90 days or 1 year.
+- **Turning it on:** in Render, open the truecap service, go to **Environment**, and add `STATS_PASSWORD` with a password of your choice. Your browser asks for it when you open /stats; any username works. On your own computer, /stats works without a password.
+- **Privacy:** no cookies. Each visitor is counted once a day using a one-way code made from a secret that changes daily, so visitors can't be followed across days, and IP addresses aren't stored. Bots and crawlers are skipped.
+- **Your own visits** aren't counted on any browser where you've opened /stats. A checkbox there turns this on or off.
+- The totals are kept in `stats.json` on the Render disk for about 400 days.
+
 ### CoinGecko key
 Set on Render as the environment variable `COINGECKO_API_KEY`. The site works out on its own whether the key is a free **Demo** key or a **paid** key, and uses the matching CoinGecko address. The startup log says which. Normal use takes about 30,000 requests a month, plus whatever visitors use opening coin pages. Your usage is shown in CoinGecko's Developer Dashboard.
 
@@ -87,17 +99,21 @@ Set on Render as the environment variable `COINGECKO_API_KEY`. The site works ou
 |---|---|
 | `siteName` | The name in the logo, browser tab title and footer. A trailing "Cap" is highlighted in gold. |
 | `nameOverrides` | Display names for CoinGecko coins, by CoinGecko id, e.g. `"bitcoin": "Spamcoin"` |
+| `symbolOverrides` | Display tickers, e.g. `"bitcoin": "spm"`. Searching still finds the original ticker. |
+| `descriptionOverrides` | Your own "About" text for a coin, in place of CoinGecko's |
+| `xbtResources` | The wallets / spend / exchanges / explorers / learn lists on the XBT page, and the safety tips |
 | `refreshSeconds` | How often prices update (default 120) |
 | `topCoins` | How many coins to list (default 250, including XBT) |
 | `xbt.name`, `xbt.symbol` | XBT's display name and ticker |
 | `xbt.marketCapSupply` | `"total"` (all coins mined so far) or `"max"` (21M) for XBT's market cap |
-| `xbt.markets` | The XBT exchanges and pairs used for the price |
+| `xbt.markets` | The XBT exchanges and pairs used for the price. `"paused": true` keeps an exchange listed but out of the price. |
 | `xbt.outlierPct` | How far from the median price a market can be before it's excluded (default 25%) |
-| `xbt.supply` | Where the block height comes from: your own node (`rpc`), the explorer, or the time-based estimate |
-| `xbt.history`, `xbt.candles` | Neoxa addresses for past prices and chart candles |
+| `xbt.supply` | Where the block height comes from: your own node (`rpc`), the `explorers` list (tried in order), or the time-based estimate |
+| `xbt.history.sources` | Where gaps in the price log are filled from. `until` limits a source to data before a time; `localOnly` skips it on the live site. |
+| `xbt.candles.dailyUrl` | Where daily XBT candles come from (xbt.live) |
 | `xbt.logoUrl` | Where the XBT logo is downloaded from |
 
-**Environment variables** (set on Render): `COINGECKO_API_KEY`; `DATA_DIR`, the folder for price history and the logo (`/var/data`, a persistent disk); and `PORT`.
+**Environment variables** (set on Render): `COINGECKO_API_KEY`; `STATS_PASSWORD`, which turns on the /stats page; `DATA_DIR`, the folder for price history and the logo (`/var/data`, a persistent disk); and `PORT`.
 
 ---
 
@@ -112,6 +128,7 @@ Set on Render as the environment variable `COINGECKO_API_KEY`. The site works ou
 | `/api/xbt/candles?interval=1h` | XBT candles: `5m`, `15m`, `1h`, `4h` or `1d` |
 | `/api/coin/{id}`, `/api/coin/{id}/ohlc?days=30` | Coin details and candles (from CoinGecko, cached) |
 | `/healthz` | Status check used by Render |
+| `/stats`, `/api/stats?days=30` | Private traffic stats (password) |
 
 ---
 
@@ -123,6 +140,8 @@ config.json            settings (see above)
 lib/supply.js          XBT supply: block height → coins issued
 lib/markets.js         reads each exchange's price format and averages the prices
 lib/mockfetch.js       demo data for the preview mode
+lib/stats.js           private visit counting
+lib/stats.html         the /stats page
 public/index.html      the website (list, coin pages, watchlist, dark mode)
 public/chart.js        the advanced chart: indicators and drawing tools
 fixtures/              sample data for the preview mode
