@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /stats
+Disallow: /api/stats
+
+User-agent: Twitterbot
+Allow: /
