@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Site stats</title>
+<script>try{var t=localStorage.getItem('truecap.theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<style>
+:root{--bg:#fff;--bg2:#f7f8fa;--fg:#0d1421;--muted:#6b7280;--line:#eef0f3;--accent:#f7b500;--bar:#3b82f6;color-scheme:light}
+:root[data-theme=dark]{--bg:#0b0f17;--bg2:#121826;--fg:#e8ebf1;--muted:#8a93a6;--line:#1d2433;--bar:#60a5fa;color-scheme:dark}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0b0f17;--bg2:#121826;--fg:#e8ebf1;--muted:#8a93a6;--line:#1d2433;--bar:#60a5fa;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-variant-numeric:tabular-nums}
+.wrap{max-width:1100px;margin:0 auto;padding:24px 18px 60px}
+a{color:inherit}
+h1{font-size:22px;margin:0 0 4px}
+.sub{color:var(--muted);margin:0 0 18px}
+.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:16px}
+.tabs{display:flex;gap:3px;background:var(--bg2);border-radius:9px;padding:3px}
+.tabs button{border:0;background:none;color:var(--muted);font:inherit;font-weight:700;padding:5px 12px;border-radius:7px;cursor:pointer}
+.tabs button.on{background:var(--bg);color:var(--fg);box-shadow:0 1px 2px rgba(0,0,0,.1)}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
+.card{border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.k{color:var(--muted);font-size:12px;font-weight:600}
+.v{font-size:24px;font-weight:800;margin-top:2px}
+.live{display:inline-block;width:8px;height:8px;border-radius:50%;background:#16a34a;margin-right:6px;box-shadow:0 0 0 3px #16a34a33}
+.chart{border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:16px}
+.chart svg{display:block;width:100%;height:220px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}
+th{font-size:12px;color:var(--muted)}
+td.n{text-align:right;font-weight:600;width:90px}
+.meter{height:5px;background:var(--bg2);border-radius:5px;margin-top:4px}
+.meter i{display:block;height:100%;background:var(--bar);border-radius:5px;opacity:.7}
+.note{color:var(--muted);font-size:12px;margin-top:20px}
+.me{border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:13px;display:flex;gap:8px;align-items:center}
+@media (max-width:760px){.cards{grid-template-columns:1fr 1fr}.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Site stats</h1>
+  <p class="sub">Private. Visitors are counted once per day without cookies; no personal data is stored. <a href="/">Back to the site</a></p>
+  <div class="bar">
+    <div class="tabs" id="range"><button data-d="7">7 days</button><button data-d="30">30 days</button><button data-d="90">90 days</button><button data-d="365">1 year</button></div>
+    <label class="me"><input type="checkbox" id="notrack"> Don't count my visits from this browser</label>
+  </div>
+  <div class="cards">
+    <div class="card"><div class="k"><span class="live"></span>Active now</div><div class="v" id="now">–</div><div class="k">last 5 minutes</div></div>
+    <div class="card"><div class="k">Visitors today</div><div class="v" id="today">–</div><div class="k" id="todayViews"></div></div>
+    <div class="card"><div class="k">Visitors</div><div class="v" id="visitors">–</div><div class="k" id="rangeLbl"></div></div>
+    <div class="card"><div class="k">Page views</div><div class="v" id="views">–</div><div class="k" id="perVisit"></div></div>
+  </div>
+  <div class="chart"><div class="k" style="margin-bottom:6px">Visitors per day</div><svg id="svg"></svg></div>
+  <div class="grid">
+    <div><h3>Top pages</h3><table><thead><tr><th>Page</th><th style="text-align:right">Views</th></tr></thead><tbody id="pages"></tbody></table></div>
+    <div><h3>Where visitors come from</h3><table><thead><tr><th>Source</th><th style="text-align:right">Visits</th></tr></thead><tbody id="refs"></tbody></table>
+      <h3 style="margin-top:22px">Devices</h3><table><tbody id="devices"></tbody></table></div>
+  </div>
+  <p class="note" id="since"></p>
+</div>
+<script>
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmt = (n) => Number(n || 0).toLocaleString('en-US');
+let days = 30, names = {};
+try {
+  if (localStorage.getItem('truecap.notrack') === null) localStorage.setItem('truecap.notrack', '1');
+  $('#notrack').checked = localStorage.getItem('truecap.notrack') === '1';
+} catch {}
+$('#notrack').onchange = (e) => { try { localStorage.setItem('truecap.notrack', e.target.checked ? '1' : '0'); } catch {} };
+
+function pageName(p) {
+  if (p === 'home') return 'Home (coin list)';
+  if (p === 'xbt') return 'XBT page';
+  if (p.startsWith('coin-')) return (names[p.slice(5)] || p.slice(5)) + ' page';
+  return p;
+}
+function rows(list, label) {
+  if (!list.length) return '<tr><td colspan="2" style="color:var(--muted)">No data yet</td></tr>';
+  const max = list[0][1];
+  return list.map(([k, v]) => `<tr><td>${esc(label(k))}<div class="meter"><i style="width:${(v / max) * 100}%"></i></div></td><td class="n">${fmt(v)}</td></tr>`).join('');
+}
+function drawChart(daily) {
+  const svg = $('#svg'), W = svg.clientWidth || 900, H = 220, P = { l: 34, r: 8, t: 10, b: 24 };
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  const max = Math.max(1, ...daily.map((d) => d.visitors));
+  const bw = (W - P.l - P.r) / daily.length;
+  const y = (v) => P.t + (1 - v / max) * (H - P.t - P.b);
+  let g = '';
+  for (let i = 0; i <= 4; i++) { const v = Math.round((max * i) / 4), yy = y(v); g += `<line x1="${P.l}" x2="${W - P.r}" y1="${yy}" y2="${yy}" stroke="var(--line)"/><text x="${P.l - 6}" y="${yy + 4}" font-size="10" fill="var(--muted)" text-anchor="end">${v}</text>`; }
+  const every = Math.ceil(daily.length / 8);
+  daily.forEach((d, i) => {
+    const x = P.l + i * bw, h = H - P.b - y(d.visitors);
+    g += `<rect x="${x + bw * 0.15}" y="${y(d.visitors)}" width="${Math.max(1, bw * 0.7)}" height="${h}" rx="2" fill="var(--bar)"><title>${d.date}: ${d.visitors} visitors, ${d.views} views</title></rect>`;
+    if (i % every === 0) g += `<text x="${x + bw / 2}" y="${H - 6}" font-size="10" fill="var(--muted)" text-anchor="middle">${d.date.slice(5)}</text>`;
+  });
+  svg.innerHTML = g;
+}
+async function load() {
+  document.querySelectorAll('#range button').forEach((b) => b.classList.toggle('on', +b.dataset.d === days));
+  const r = await fetch('/api/stats?days=' + days);
+  if (!r.ok) { document.body.innerHTML = '<p style="padding:20px">Not allowed.</p>'; return; }
+  const s = await r.json();
+  $('#now').textContent = fmt(s.activeNow);
+  $('#today').textContent = fmt(s.today.visitors);
+  $('#todayViews').textContent = fmt(s.today.views) + ' page views';
+  $('#visitors').textContent = fmt(s.totals.visitors);
+  $('#rangeLbl').textContent = 'last ' + (days === 365 ? 'year' : days + ' days') + ' (daily visitors added up)';
+  $('#views').textContent = fmt(s.totals.views);
+  $('#perVisit').textContent = s.totals.visitors ? (s.totals.views / s.totals.visitors).toFixed(1) + ' per visitor' : '';
+  $('#pages').innerHTML = rows(s.pages, pageName);
+  $('#refs').innerHTML = rows(s.refs, (k) => k);
+  $('#devices').innerHTML = rows(s.devices, (k) => k);
+  $('#since').textContent = s.since ? 'Counting since ' + s.since + ' (UTC days). Bots and search-engine crawlers are left out.' : 'No visits recorded yet.';
+  drawChart(s.daily);
+}
+document.querySelectorAll('#range button').forEach((b) => (b.onclick = () => { days = +b.dataset.d; load(); }));
+fetch('/api/snapshot').then((r) => r.json()).then((s) => { (s.coins || []).forEach((c) => { names[c.id] = c.name; }); load(); }).catch(load);
+setInterval(load, 60000);
+</script>
+</body>
+</html>
