@@ -21,10 +21,11 @@ It's plain Node.js 18 or newer, with no packages to install and no outside chart
 
 ### The XBT page
 - **Price** is the volume-weighted average across XBT's markets:
-  - **NonKYC** (listed there as BTCB2): USDT and BTC pairs
+  - **NonKYC** (listed there as XBT since Dec 1, 2026; previously BTCB2. Both names work): USDT and BTC pairs
+  - **PyBLØCK Exchange**: a small swap desk. Its site calls XBT "BTC" and the SHA-256 chain "SPM". TrueCap shows its market as XBT/SPM and uses the most recent swap price, which includes its 1.5% fee.
   - **NeoxEX / Neoxa Exchange** (BTCB2): **paused since Nov 29, 2026**, when the exchange reported a breach and its prices became distorted. Its markets are still listed, marked "Paused", but aren't used for the price. To resume, set `"paused": false` for it in `config.json`.
   - **SafeTrade** (XBT): USDT, USDC and BTC pairs. SafeTrade blocks requests from cloud servers, so it usually shows "offline" on the live site. It's well under 1% of volume.
-  - Pairs quoted in BTC, XMR or NEOX are converted to USD with CoinGecko prices.
+  - Pairs quoted in BTC or SPM (the SHA-256 chain), XMR or NEOX are converted to USD with CoinGecko prices.
   - A market more than 25% away from the median price is left out and marked "Excluded".
 - **Supply** is exact: the current XBT block height comes from a block explorer, trying **mempool.kilombino.com**, then **mempool.maveth.ca**, then **mempool.guide**. A height too low to be XBT's is rejected. The supply the supply follows the original 21-million issuance schedule up to that block. XBT kept BTC's full ledger at the split, so the coins inherited from BTC are counted. If every explorer is down, the site estimates the height from the last good reading and labels the figure "Estimate".
 - **Market cap** = price × total mined supply. The fully diluted value at 21M is shown alongside it.

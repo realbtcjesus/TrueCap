@@ -70,7 +70,8 @@
       "USD": "$1",
       "BTC": "bitcoin",
       "NEOX": "neoxa",
-      "XMR": "monero"
+      "XMR": "monero",
+      "SPM": "bitcoin"
     },
     "outlierPct": 25,
     "markets": [
@@ -91,13 +92,16 @@
       },
       {
         "exchange": "NonKYC",
-        "url": "https://nonkyc.io/market/BTCB2_USDT",
+        "url": "https://nonkyc.io/market/XBT_USDT",
         "type": "cg-tickers",
         "endpoint": "https://api.nonkyc.io/api/v2/tickers",
         "pairs": [
+          "XBT_USDT",
+          "XBT_BTC",
           "BTCB2_USDT",
           "BTCB2_BTC"
-        ]
+        ],
+        "note": "NonKYC renamed BTCB2 to XBT on Dec 1, 2026; both names are accepted."
       },
       {
         "exchange": "SafeTrade",
@@ -109,6 +113,14 @@
           "xbtusdc",
           "xbtbtc"
         ]
+      },
+      {
+        "exchange": "PyBL\u00d8CK",
+        "url": "https://exchange.pyblock.xyz/",
+        "type": "pyblock",
+        "endpoint": "https://exchange.pyblock.xyz/api/exchange_swap.php",
+        "quote": "SPM",
+        "note": "Swap desk. Its site lists XBT as BTC and the SHA-256 chain as SPM; prices are in SPM per XBT."
       }
     ],
     "logoUrl": "https://neoxa.exchange/logos/btcb2.png",
@@ -236,8 +248,8 @@
         "items": [
           {
             "name": "NonKYC",
-            "url": "https://nonkyc.io/market/BTCB2_USDT",
-            "note": "Largest XBT volume. Listed as BTCB2."
+            "url": "https://nonkyc.io/market/XBT_USDT",
+            "note": "Largest XBT volume. Listed as XBT (USDT and BTC pairs)."
           },
           {
             "name": "NeoxEX (Neoxa Exchange)",
@@ -249,6 +261,11 @@
             "name": "SafeTrade",
             "url": "https://safetrade.com",
             "note": "Small XBT markets (USDT, USDC, BTC)."
+          },
+          {
+            "name": "PyBL\u00d8CK Exchange",
+            "url": "https://exchange.pyblock.xyz/",
+            "note": "Swap XBT for SPM (the SHA-256 chain). Its site calls XBT \"BTC\"."
           },
           {
             "name": "Paperclip Bridge",
