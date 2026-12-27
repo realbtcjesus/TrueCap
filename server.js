@@ -227,37 +227,50 @@ function liveSnapshot() {
 }
 
 // ---------- pushing live prices to visitors (Server-Sent Events at /api/live) ----------
-// Each open page keeps one connection; new prices go out at most once a second per coin.
-const sseClients = new Set();
+// Each open page keeps one connection and says which coins it shows (?ids=a,b,c).
+// New prices go out at most once a second:  event "p" {t, p: {id: price}}.
+// Where each price comes from goes out when it changes: event "s" {id: "Kraken"}.
+const sseClients = new Set(); // { res, ids: Set | null }
 const pendingLive = new Set();
+const sentSrc = {};
 function queueLive(id) { pendingLive.add(id); }
+const round = (v) => Number(v.toPrecision(8));
+function liveMaps(ids) {
+  const p = {}, src = {};
+  for (const id of ids) { const v = livePrice(id); if (v) { p[id] = round(v); src[id] = live.prices[id].src; } }
+  return { p, src };
+}
+function writeTo(client, event, data) {
+  if (client.ids) { const f = {}; for (const k of Object.keys(data)) if (client.ids.has(k)) f[k] = data[k]; data = f; }
+  if (Object.keys(data).length) client.res.write(`event: ${event}\ndata: ${JSON.stringify(event === 'p' ? { t: Date.now(), p: data } : data)}\n\n`);
+}
 function broadcast(event, data) {
   const msg = `event: ${event}\ndata: ${JSON.stringify(data)}\n\n`;
-  for (const res of sseClients) res.write(msg);
-}
-function livePayload(ids) {
-  const out = {};
-  for (const id of ids) { const p = livePrice(id); if (p) out[id] = { p, t: live.prices[id].t, src: live.prices[id].src }; }
-  return out;
+  for (const c of sseClients) c.res.write(msg);
 }
 if (live) {
   live.on('price', (id) => { queueLive(id); if (id === 'bitcoin') computeLiveXbt(); });
   live.on('nonkyc', computeLiveXbt);
   setInterval(() => {
     if (!pendingLive.size) return;
-    const out = livePayload(pendingLive); pendingLive.clear();
-    if (Object.keys(out).length && sseClients.size) broadcast('p', out);
+    const { p, src } = liveMaps(pendingLive); pendingLive.clear();
+    const changed = {};
+    for (const [id, s] of Object.entries(src)) if (sentSrc[id] !== s) changed[id] = sentSrc[id] = s;
+    for (const c of sseClients) { writeTo(c, 's', changed); writeTo(c, 'p', p); }
   }, LIVE.throttleMs || 1000);
-  setInterval(() => { for (const res of sseClients) res.write(': keep-alive\n\n'); }, 20e3);
+  setInterval(() => { for (const c of sseClients) c.res.write(': keep-alive\n\n'); }, 20e3);
 }
-function serveLive(req, res) {
+function serveLive(req, res, params) {
   if (!live) return send(res, 404, { error: 'Live prices are turned off.' });
   if (sseClients.size >= (LIVE.maxClients || 5000)) return send(res, 503, { error: 'Too many live connections right now.' });
+  const list = (params.get('ids') || '').split(',').filter(Boolean).slice(0, 300);
+  const client = { res, ids: list.length ? new Set(list) : null };
   res.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'no-store, no-transform', connection: 'keep-alive', 'x-accel-buffering': 'no' });
   res.write('retry: 5000\n\n');
-  res.write(`event: p\ndata: ${JSON.stringify(livePayload(Object.keys(live.prices)))}\n\n`);
-  sseClients.add(res);
-  req.on('close', () => sseClients.delete(res));
+  const { p, src } = liveMaps(client.ids ? [...client.ids] : Object.keys(live.prices));
+  writeTo(client, 's', src); writeTo(client, 'p', p);
+  sseClients.add(client);
+  req.on('close', () => sseClients.delete(client));
 }
 
 async function buildXbt(quoteUsd) {
@@ -339,6 +352,9 @@ async function refresh() {
     if (resym[c.id]) { c.origSymbol = c.symbol; c.symbol = resym[c.id]; }
   });
 
+  // Tell the live streams which coins to follow (matched by ticker, checked against CoinGecko's price).
+  if (live) live.setCoins(coins.map((c) => ({ id: c.id, symbol: c.origSymbol || c.symbol, price: c.current_price })));
+
   const quoteUsd = {};
   for (const [sym, src] of Object.entries(config.xbt.quotePricing)) {
     if (src.startsWith('$')) quoteUsd[sym] = Number(src.slice(1));
@@ -386,8 +402,7 @@ async function refresh() {
 async function loop() {
   try {
     await refresh();
-    if (MOCK && live) { // demo: start the made-up live moves from the demo list's prices
-      for (const id of Object.values((LIVE.kraken || {}).symbols || {})) live.seed(id, (snapshot.coins.find((c) => c.id === id) || {}).current_price);
+    if (MOCK && live) { // demo: start the made-up XBT moves from the demo exchange prices
       for (const r of xbtBase.rows) if (r.exchange === (LIVE.nonkyc || {}).exchange) live.seedNk(`${r.base}/${r.quote}`, r.last);
     }
     computeLiveXbt();
@@ -575,7 +590,7 @@ function serve() {
       return fs.readFile(path.join(ROOT, 'lib', 'stats.html'), (err, buf) => send(res, err ? 500 : 200, err ? 'missing stats page' : buf, 'text/html; charset=utf-8'));
     }
     if (url.pathname === '/api/snapshot') return send(res, 200, liveSnapshot());
-    if (url.pathname === '/api/live') return serveLive(req, res);
+    if (url.pathname === '/api/live') return serveLive(req, res, url.searchParams);
     if (url.pathname === '/healthz') return send(res, snapshot.status === 'error' ? 503 : 200, { status: snapshot.status, updatedAt: snapshot.updatedAt });
     if (url.pathname === '/api/xbt') return send(res, 200, liveSnapshot().xbt || {});
     if (url.pathname === '/api/xbt/history') {

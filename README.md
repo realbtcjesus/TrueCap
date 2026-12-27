@@ -29,18 +29,27 @@ It's plain Node.js 18 or newer, with no packages to install and no outside chart
   - A market more than 25% away from the median price is left out and marked "Excluded".
 - **Supply** is exact: the current XBT block height comes from a block explorer, trying **mempool.kilombino.com**, then **mempool.maveth.ca**, then **mempool.guide**. A height too low to be XBT's is rejected. The supply the supply follows the original 21-million issuance schedule up to that block. XBT kept BTC's full ledger at the split, so the coins inherited from BTC are counted. If every explorer is down, the site estimates the height from the last good reading and labels the figure "Estimate".
 - **Market cap** = price × total mined supply. The fully diluted value at 21M is shown alongside it.
-- **1h / 24h / 7d changes and price history** come from the site's own price log. It records the blended price every 2 minutes, keeps every reading for 8 days, and keeps hourly summaries for about 400 days. Gaps (for example, while a copy wasn't running) are filled at startup and every 3 hours: the copy on your computer copies the live site's log from truecap.net, and both copies use xbt.live's price series for times before Nov 29, 2026 (after that, xbt.live's series still follows NeoxEX's distorted price). NeoxEX data is no longer used.
+- **1h / 24h / 7d changes and price history** come from the site's own price log. It records the blended price every minute, keeps every reading for 8 days, and keeps hourly summaries for about 400 days. Gaps (for example, while a copy wasn't running) are filled at startup and every 3 hours: the copy on your computer copies the live site's log from truecap.net, and both copies use xbt.live's price series for times before Nov 29, 2026 (after that, xbt.live's series still follows NeoxEX's distorted price). NeoxEX data is no longer used.
 - **Chart candles:** 5m to 4H are built from that price log. 1D uses xbt.live's daily reference price, plus today's candle from the log. Only the 1D chart shows volume.
 - **XBT wallets, places to spend & more:** a section on the XBT page listing wallets, places that accept XBT, exchanges and swaps, block explorers and guides, with safety tips first. The lists come from xbt.live and live in `config.json` under `xbtResources`.
 - **Logo:** downloaded once from Neoxa, then kept on disk.
 
 ### Live prices
-- **SPM, XMR and XBT update live**, with no page refresh. Their price, % changes, market cap and the newest chart candle move as trades happen, the price flashes green or red, and their pages show a green **LIVE** badge.
-  - **SPM and XMR** stream from Kraken's public price feed (BTC/USD and XMR/USD), so the list and pages show Kraken's last trade for them.
-  - **XBT** streams from NonKYC's XBT/USDT and XBT/BTC trades. TrueCap blends those with the other XBT markets the same way as the full price, using the live SPM price for the BTC pair.
-- Pages get new prices at most once a second. Visitors' browsers only connect to TrueCap, never to the exchanges, so more visitors don't mean more exchange or CoinGecko requests.
-- **Every other coin** updates on open pages, including the chart's newest candle, each time the server refreshes (every 2 minutes).
-- If a stream drops, the server reconnects by itself. If it keeps failing, or the computer's Node.js is older than version 22, it checks the same exchanges every 5 seconds instead.
+- **Prices update live, with no page refresh,** for every coin that Kraken or Coinbase trades against the US dollar, plus XBT. That's about two-thirds of the coins that aren't stablecoins, including most of the big, actively traded coins. When a trade happens:
+  - the price changes and flashes green or red;
+  - the % changes and market cap update;
+  - the newest chart candle moves.
+
+  A coin's page shows a green **LIVE** badge while its price is streaming. Hover over the badge to see which exchange it comes from.
+- **How coins are matched:** by ticker. Different coins can share a ticker, so an exchange's price is only used while it stays within 10% of CoinGecko's (`maxDiffPct`). Otherwise the coin keeps CoinGecko's price. When both exchanges list a coin, the one with more 24h volume is used. Stablecoins are skipped, since their price barely moves.
+- **XBT** streams from NonKYC's XBT/USDT and XBT/BTC trades, blended with the other XBT markets the same way as the full price.
+- **Every other coin** (tokenized funds, exchange tokens like LEO and GT, and coins that trade mostly elsewhere) updates every minute, when the server refreshes from CoinGecko. Open pages and charts pick that up without a refresh too.
+- **Data use:**
+  - Pages get new prices at most once a second, and only for the coins on screen.
+  - A page that's hidden in a background tab stops receiving prices until it's viewed again.
+  - Visitors' browsers only connect to TrueCap, never to the exchanges, so more visitors don't mean more exchange or CoinGecko requests.
+- **If a stream drops,** the server reconnects by itself. If Kraken's stream keeps failing, or the computer's Node.js is older than version 22, Kraken prices are checked every 5 seconds instead. Coinbase-only coins then update every minute.
+- **CoinGecko usage:** refreshing every minute uses about 43,000 credits a month for the coin list, plus coin pages people open (each is kept for 10 minutes). That fits in the Basic plan's 100,000. To use fewer, set `refreshSeconds` back to 120.
 
 ### Top movers
 At the top of the home page: the 5 biggest gainers and 5 biggest losers over 24h or 7d, among listed coins with at least $250K of 24h trading volume.
@@ -111,8 +120,8 @@ Set on Render as the environment variable `COINGECKO_API_KEY`. The site works ou
 | `symbolOverrides` | Display tickers, e.g. `"bitcoin": "spm"`. Searching still finds the original ticker. |
 | `descriptionOverrides` | Your own "About" text for a coin, in place of CoinGecko's |
 | `xbtResources` | The wallets / spend / exchanges / explorers / learn lists on the XBT page, and the safety tips |
-| `refreshSeconds` | How often every coin's price updates (default 120) |
-| `live` | The live price streams: `enabled` (true / false), the Kraken and NonKYC feeds and which coins they cover, `throttleMs` (most frequent update sent to pages, default 1000), and `pollSeconds` (how often to check prices when a stream isn't available, default 5) |
+| `refreshSeconds` | How often every coin's data refreshes from CoinGecko (60 = once a minute) |
+| `live` | Live prices: `enabled` (true / false), `maxDiffPct` (how far an exchange's price may be from CoinGecko's before it's ignored, default 10), `skipStablecoins`, `exclude` (CoinGecko ids never to stream), the Kraken, Coinbase and NonKYC feeds, `throttleMs` (most frequent update sent to pages, default 1000), and `pollSeconds` (how often to check Kraken when its stream isn't available, default 5) |
 | `topCoins` | How many coins to list (default 250, including XBT) |
 | `xbt.name`, `xbt.symbol` | XBT's display name and ticker |
 | `xbt.marketCapSupply` | `"total"` (all coins mined so far) or `"max"` (21M) for XBT's market cap |
@@ -135,7 +144,7 @@ Set on Render as the environment variable `COINGECKO_API_KEY`. The site works ou
 | `/api/v1/coins/markets` | All listed coins, in CoinGecko's `/coins/markets` format, with XBT included |
 | `/api/xbt` | XBT detail: supply source and block height, per-market prices, and source status |
 | `/api/xbt/history?days=7` | XBT's recorded price history (up to 35 days) |
-| `/api/live` | Live price stream for SPM, XMR and XBT (Server-Sent Events) |
+| `/api/live?ids=bitcoin,ethereum` | Live price stream (Server-Sent Events) for the listed CoinGecko ids, or every live coin without `ids` |
 | `/api/xbt/candles?interval=1h` | XBT candles: `5m`, `15m`, `1h`, `4h` or `1d` |
 | `/api/coin/{id}`, `/api/coin/{id}/ohlc?days=30` | Coin details and candles (from CoinGecko, cached) |
 | `/healthz` | Status check used by Render |
@@ -150,7 +159,7 @@ server.js              the server: fetches data, ranks coins, serves the site an
 config.json            settings (see above)
 lib/supply.js          XBT supply: block height → coins issued
 lib/markets.js         reads each exchange's price format and averages the prices
-lib/live.js            live price streams from Kraken (SPM, XMR) and NonKYC (XBT)
+lib/live.js            live price streams from Kraken, Coinbase and NonKYC (XBT)
 lib/mockfetch.js       demo data for the preview mode
 lib/stats.js           private visit counting
 lib/stats.html         the /stats page

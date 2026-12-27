@@ -10,25 +10,25 @@
     "bitcoin": "Spamcoin (SPM) is the original SHA-256 chain, listed elsewhere as Bitcoin (BTC). In October 2025, Bitcoin Core v30 blew open the OP_RETURN data limit: the default jumped from 83 bytes to 100,000 bytes, and transactions with several OP_RETURN outputs were relayed and mined by default. That turned the chain into a home for arbitrary, non-financial data storage of up to 100,000 bytes per transaction. Node operators can still restore the old limit by setting -datacarriersize=83. XBT, listed here as Bitcoin, split from this chain at block 961,632 in August 2026."
   },
   "port": 8080,
-  "refreshSeconds": 120,
+  "refreshSeconds": 60,
   "live": {
     "enabled": true,
-    "_note": "Live prices between refreshes. SPM and XMR stream from Kraken, XBT from NonKYC's trades blended with the other XBT markets. Pages get new prices at most once a second (throttleMs).",
+    "_note": "Live prices between refreshes. Every coin Kraken or Coinbase lists against USD streams from there (matched by ticker, and only used while within maxDiffPct of CoinGecko's price; stablecoins skipped). XBT streams from NonKYC's trades, blended with the other XBT markets. Pages get new prices at most once a second (throttleMs).",
     "throttleMs": 1000,
     "pollSeconds": 5,
     "staleSeconds": 900,
     "maxClients": 5000,
+    "maxDiffPct": 10,
+    "skipStablecoins": true,
+    "exclude": [],
     "kraken": {
       "url": "wss://ws.kraken.com/v2",
-      "symbols": {
-        "BTC/USD": "bitcoin",
-        "XMR/USD": "monero"
-      },
-      "rest": "https://api.kraken.com/0/public/Ticker?pair=XBTUSD,XMRUSD",
-      "restKeys": {
-        "XXBTZUSD": "bitcoin",
-        "XXMRZUSD": "monero"
-      }
+      "assetPairs": "https://api.kraken.com/0/public/AssetPairs",
+      "ticker": "https://api.kraken.com/0/public/Ticker"
+    },
+    "coinbase": {
+      "url": "wss://ws-feed.exchange.coinbase.com",
+      "products": "https://api.exchange.coinbase.com/products"
     },
     "nonkyc": {
       "exchange": "NonKYC",
