@@ -311,7 +311,7 @@ function renderChrome() {
     <span>24h Vol: <b>${usd(g.totalVolume, { compact: true })}</b></span>
     <span>Dominance: <b>${esc(g.btcLabel || 'BTC')} ${g.btcDominance?.toFixed(1)}%</b> · <b>ETH ${g.ethDominance?.toFixed(1)}%</b> · <b>XBT ${g.xbtDominance?.toFixed(2)}%</b></span>
     <span style="margin-left:auto">Updated <b>${ago(S.updatedAt)}</b></span>`;
-  $('#foot').innerHTML = `${esc(S.siteName || 'TrueCap')} lists the top ${S.coins.length} coins by market cap. Prices for all coins except XBT come from CoinGecko; XBT is computed from exchange tickers and on-chain supply.
+  $('#foot').innerHTML = `${esc(S.siteName || 'TrueCap')} lists the top ${S.coins.length} coins by market cap. Prices come from CoinGecko, updated live between refreshes from Kraken or Coinbase trades for the coins they list; XBT is computed from its exchanges and on-chain supply.
     Market cap = price × supply. Prices are not financial advice. JSON: <a href="/api/v1/coins/markets"><u>/api/v1/coins/markets</u></a> · <a href="/api/xbt"><u>/api/xbt</u></a> · <a href="/api/v1/supply/xbt"><u>/api/v1/supply/xbt</u></a>`;
   const P = S.xbt && S.xbt.resources && S.xbt.resources.partner;
   if (P) $('#foot').insertAdjacentHTML('afterbegin', `<div class="foot-partner">More on XBT: news, guides, tools and data at <a href="${esc(P.url)}" target="_blank" rel="noopener"><b>${esc(P.name)}</b> ↗</a></div>`);
@@ -386,6 +386,7 @@ function renderList() {
   $('#app').querySelectorAll('[data-view]').forEach((b) => b.onclick = () => { view = b.dataset.view; LS.set('xbtcap.view', view); page = 1; renderList(); });
   $('#app').querySelectorAll('.pager button').forEach((b) => b.onclick = () => { page = +b.dataset.p; renderList(); scrollTo(0, 0); });
   $('#app').querySelectorAll('tr.coin').forEach((tr) => tr.onclick = () => location.hash = tr.dataset.href);
+  syncLive();
 }
 const priceCell = (c) => `${usd(c.current_price)}<div class="mobchg">${pct(c.price_change_percentage_24h_in_currency)}</div>`;
 const capCell = (c) => `<span class="full">${big(c.market_cap)}</span><span class="short">${usd(c.market_cap, { compact: true })}</span>`;
@@ -470,7 +471,7 @@ async function renderXbt() {
       <div>
         <h2 style="margin:0">XBT price</h2>
         <div id="xchart"></div>
-        <p style="color:var(--muted);font-size:12px;margin:6px 2px 0">5m–4H candles are built from TrueCap's own price log (the blended price below, recorded every 2 minutes). The newest candle moves live as trades happen. 1D candles use <a href="https://xbt.live/data/" target="_blank" rel="noopener"><u>xbt.live's daily reference price</u></a>.</p>
+        <p style="color:var(--muted);font-size:12px;margin:6px 2px 0">5m–4H candles are built from TrueCap's own price log (the blended price below, recorded every minute). The newest candle moves live as trades happen. 1D candles use <a href="https://xbt.live/data/" target="_blank" rel="noopener"><u>xbt.live's daily reference price</u></a>.</p>
 
         <h2>Markets</h2>
         <div class="tablewrap"><table class="cmp">
@@ -498,6 +499,7 @@ async function renderXbt() {
       return j;
     },
   });
+  syncLive();
 }
 
 function drawChart(pts) {
@@ -566,6 +568,7 @@ function renderCoin(id) {
     },
   });
   loadCoinDetail(c);
+  syncLive();
 }
 async function loadCoinDetail(c) {
   const id = c.id;
@@ -635,13 +638,14 @@ async function load(first) {
 }
 
 // ---------- live prices ----------
-// The server pushes new prices (SPM, XMR and XBT as trades happen) over /api/live.
-// Every other coin moves when the server's regular refresh lands (every 2 minutes).
+// The server pushes new prices as trades happen over /api/live: every coin Kraken or
+// Coinbase lists, plus XBT. Every other coin moves when the server's regular refresh lands.
 const LIVE = {}; // coin id -> { p, t, src }
-const LIVE_SRC = { Kraken: 'Kraken', exchanges: 'XBT exchanges', demo: 'demo data' };
+const LIVE_SRC = { Kraken: 'Kraken', Coinbase: 'Coinbase', exchanges: 'XBT exchanges', demo: 'demo data' };
 function liveBadge(id) {
-  const v = LIVE[id];
-  return `<span class="livebadge" id="dlive"${v ? '' : ' hidden'} title="${v ? `Updates as trades happen (from ${esc(LIVE_SRC[v.src] || v.src)})` : ''}"><i></i>LIVE</span>`;
+  const c = S && S.coins.find((k) => k.id === id);
+  const src = (LIVE[id] && LIVE[id].src) || (c && c.live);
+  return `<span class="livebadge" id="dlive"${src ? '' : ' hidden'} title="${src ? `Updates as trades happen (from ${esc(LIVE_SRC[src] || src)})` : ''}"><i></i>LIVE</span>`;
 }
 function applyPrice(c, p) {
   if (!c || !(p > 0) || !(c.current_price > 0)) return false;
@@ -676,8 +680,8 @@ function paint(c, old) {
     dp.textContent = usd(c.current_price); flash(dp, dir);
     $('#dchg').innerHTML = pct(c.price_change_percentage_24h_in_currency);
     const cap = $('#dcap'); if (cap) cap.textContent = big(c.market_cap);
-    const b = $('#dlive'), v = LIVE[c.id];
-    if (b && v) { b.hidden = false; b.title = `Updates as trades happen (from ${LIVE_SRC[v.src] || v.src})`; }
+    const b = $('#dlive'), src = (LIVE[c.id] && LIVE[c.id].src) || c.live;
+    if (b && src) { b.hidden = false; b.title = `Updates as trades happen (from ${LIVE_SRC[src] || src})`; }
     const ch = $('#xchart'); if (ch && ch._xchart) ch._xchart.tick(c.current_price);
   }
 }
@@ -689,26 +693,50 @@ function refreshDetail(prev) {
   const was = (prev.coins || []).find((k) => k.id === id);
   paint(c, was && was.current_price);
 }
-function onLive(data) {
-  for (const [id, v] of Object.entries(data)) {
+function onLive(msg) {
+  for (const [id, p] of Object.entries(msg.p || {})) {
     const prevT = LIVE[id] && LIVE[id].t;
-    LIVE[id] = v;
-    if (!S || S.status !== 'ok' || (prevT && v.t < prevT)) continue;
+    if (prevT && msg.t < prevT) continue;
+    LIVE[id] = { ...LIVE[id], p, t: msg.t };
+    if (!S || S.status !== 'ok') continue;
     const c = S.coins.find((k) => k.id === id);
     if (!c) continue;
     const old = c.current_price;
-    if (c.isXbt && S.xbt.coin !== c) applyPrice(S.xbt.coin, v.p);
-    applyPrice(c, v.p);
+    if (c.isXbt && S.xbt.coin !== c) applyPrice(S.xbt.coin, p);
+    applyPrice(c, p);
     paint(c, old);
   }
 }
-let liveES = null;
-function startLive() {
-  if (liveES || !window.EventSource) return;
-  liveES = new EventSource('/api/live');
+function onLiveSrc(map) {
+  for (const [id, src] of Object.entries(map)) LIVE[id] = { ...LIVE[id], src };
+}
+// One connection per page, for just the coins on screen. Re-opened when they change,
+// closed while the tab is hidden (to save data), and opened again when it's back.
+let liveES = null, liveKey = '';
+function liveIds() {
+  const h = location.hash.replace('#', '');
+  if (h === 'xbt') return [S.xbt.coin.id];
+  if (h.startsWith('coin-')) return [h.slice(5)];
+  const ids = [...document.querySelectorAll('tr.coin[data-id]')].map((tr) => tr.dataset.id);
+  if (S && S.xbt && S.xbt.coin && !ids.includes(S.xbt.coin.id)) ids.push(S.xbt.coin.id); // the XBT card
+  return ids;
+}
+function syncLive() {
+  if (!window.EventSource || !S || S.status !== 'ok' || document.hidden) return;
+  const key = liveIds().join(',');
+  if (key === liveKey && liveES) return;
+  if (liveES) liveES.close();
+  liveKey = key;
+  liveES = new EventSource('/api/live?ids=' + encodeURIComponent(key));
   liveES.addEventListener('p', (e) => { try { onLive(JSON.parse(e.data)); } catch { /* skip a bad message */ } });
+  liveES.addEventListener('s', (e) => { try { onLiveSrc(JSON.parse(e.data)); } catch { /* skip */ } });
   liveES.addEventListener('snap', () => load());   // the server just refreshed every coin
 }
+function startLive() { syncLive(); }
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { if (liveES) { liveES.close(); liveES = null; } }
+  else load();   // catch up, then reconnect
+});
 // ---------- light / dark ----------
 const darkMQ = window.matchMedia('(prefers-color-scheme: dark)');
 const isDark = () => (document.documentElement.getAttribute('data-theme') || (darkMQ.matches ? 'dark' : 'light')) === 'dark';
