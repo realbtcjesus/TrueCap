@@ -93,7 +93,7 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:12px;paddin
 .dname small{color:var(--muted);font-size:14px;font-weight:600}
 .dprice{font-size:34px;font-weight:800;letter-spacing:-.02em;margin:8px 0 2px}
 span.muted{color:var(--muted)}
-#dprice,.c-price{border-radius:6px;transition:background .2s}
+#dprice,.c-price,.mv-p{border-radius:6px;transition:background .2s}
 .flash-up{animation:flashUp 1.1s ease-out}.flash-down{animation:flashDown 1.1s ease-out}
 @keyframes flashUp{0%{background:rgba(22,163,74,.28)}100%{background:transparent}}
 @keyframes flashDown{0%{background:rgba(220,38,38,.25)}100%{background:transparent}}
@@ -325,13 +325,39 @@ function sortVal(c, k) {
     vol: c.total_volume, supply: c.circulating_supply }[k];
 }
 // ---------- top movers ----------
+function bindMovers() {
+  $('#app').querySelectorAll('[data-mw]').forEach((b) => b.onclick = () => { moversWin = b.dataset.mw; LS.set('xbtcap.moversWin', moversWin); renderMovers(); });
+  $('#app').querySelectorAll('.mv-row').forEach((r) => r.onclick = () => location.hash = r.dataset.href);
+}
+// Redraw just the movers panel (live prices can reorder it); flash prices that moved.
+function renderMovers() {
+  const el = $('#app .movers');
+  if (!el) return;
+  const before = {};
+  el.querySelectorAll('.mv-row').forEach((r) => { before[r.dataset.id] = r.querySelector('.mv-p').textContent; });
+  const html = moversHtml();
+  if (!html) return;
+  el.outerHTML = html;
+  bindMovers();
+  $('#app .movers').querySelectorAll('.mv-row').forEach((r) => {
+    const old = before[r.dataset.id], c = S.coins.find((k) => k.id === r.dataset.id), now = r.querySelector('.mv-p');
+    if (old && c && old !== now.textContent) {
+      const was = Number(old.replace(/[^0-9.]/g, ''));
+      flash(now, c.current_price > was ? 'up' : 'down');
+    }
+  });
+}
+let moversTimer = null;
+function scheduleMovers() { // at most every 2 seconds, so the rows don't jump around constantly
+  if (!moversTimer) moversTimer = setTimeout(() => { moversTimer = null; renderMovers(); }, 2000);
+}
 let moversWin = LS.get('xbtcap.moversWin', '24h');
 function moversHtml() {
   const key = moversWin === '7d' ? 'price_change_percentage_7d_in_currency' : 'price_change_percentage_24h_in_currency';
   const pool = S.coins.filter((c) => c[key] != null && isFinite(c[key]) && (c.total_volume || 0) >= 250000);
   if (pool.length < 10) return '';
   const sorted = [...pool].sort((a, b) => b[key] - a[key]);
-  const row = (c) => `<div class="mv-row" data-href="${c.isXbt ? 'xbt' : 'coin-' + esc(c.id)}">
+  const row = (c) => `<div class="mv-row" data-id="${esc(c.id)}" data-href="${c.isXbt ? 'xbt' : 'coin-' + esc(c.id)}">
       <span class="mv-name">${avatar(c)}<span class="nm1">${esc(c.name).replace(/-/g, '\u2011')}</span> <small>${esc(c.symbol.toUpperCase())}</small></span>
       <span class="mv-p">${usd(c.current_price)}</span><span class="mv-c">${pct(c[key])}</span></div>`;
   return `<div class="movers">
@@ -382,8 +408,7 @@ function renderList() {
   $('#app').querySelectorAll('th[data-k]').forEach((el) => el.onclick = () => {
     const k = el.dataset.k; if (sortKey === k) sortDir *= -1; else { sortKey = k; sortDir = k === 'rank' || k === 'name' ? 1 : -1; } renderList();
   });
-  $('#app').querySelectorAll('[data-mw]').forEach((b) => b.onclick = () => { moversWin = b.dataset.mw; LS.set('xbtcap.moversWin', moversWin); renderList(); });
-  $('#app').querySelectorAll('.mv-row').forEach((r) => r.onclick = () => location.hash = r.dataset.href);
+  bindMovers();
   $('#app').querySelectorAll('[data-view]').forEach((b) => b.onclick = () => { view = b.dataset.view; LS.set('xbtcap.view', view); page = 1; renderList(); });
   $('#app').querySelectorAll('.pager button').forEach((b) => b.onclick = () => { page = +b.dataset.p; renderList(); scrollTo(0, 0); });
   $('#app').querySelectorAll('tr.coin').forEach((tr) => tr.onclick = () => location.hash = tr.dataset.href);
@@ -706,6 +731,7 @@ function onLive(msg) {
     if (c.isXbt && S.xbt.coin !== c) applyPrice(S.xbt.coin, p);
     applyPrice(c, p);
     paint(c, old);
+    if (c.current_price !== old && $('#app .movers')) scheduleMovers();
   }
 }
 function onLiveSrc(map) {
@@ -718,6 +744,7 @@ function liveIds() {
   const h = location.hash.replace('#', '');
   if (h === 'xbt') return [S.xbt.coin.id];
   if (h.startsWith('coin-')) return [h.slice(5)];
+  if ($('#app .movers')) return []; // top movers can come from any listed coin: follow them all
   const ids = [...document.querySelectorAll('tr.coin[data-id]')].map((tr) => tr.dataset.id);
   if (S && S.xbt && S.xbt.coin && !ids.includes(S.xbt.coin.id)) ids.push(S.xbt.coin.id); // the XBT card
   return ids;
