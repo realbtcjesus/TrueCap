@@ -34,6 +34,14 @@ It's plain Node.js 18 or newer, with no packages to install and no outside chart
 - **XBT wallets, places to spend & more:** a section on the XBT page listing wallets, places that accept XBT, exchanges and swaps, block explorers and guides, with safety tips first. The lists come from xbt.live and live in `config.json` under `xbtResources`.
 - **Logo:** downloaded once from Neoxa, then kept on disk.
 
+### Live prices
+- **SPM, XMR and XBT update live**, with no page refresh. Their price, % changes, market cap and the newest chart candle move as trades happen, the price flashes green or red, and their pages show a green **LIVE** badge.
+  - **SPM and XMR** stream from Kraken's public price feed (BTC/USD and XMR/USD), so the list and pages show Kraken's last trade for them.
+  - **XBT** streams from NonKYC's XBT/USDT and XBT/BTC trades. TrueCap blends those with the other XBT markets the same way as the full price, using the live SPM price for the BTC pair.
+- Pages get new prices at most once a second. Visitors' browsers only connect to TrueCap, never to the exchanges, so more visitors don't mean more exchange or CoinGecko requests.
+- **Every other coin** updates on open pages, including the chart's newest candle, each time the server refreshes (every 2 minutes).
+- If a stream drops, the server reconnects by itself. If it keeps failing, or the computer's Node.js is older than version 22, it checks the same exchanges every 5 seconds instead.
+
 ### Top movers
 At the top of the home page: the 5 biggest gainers and 5 biggest losers over 24h or 7d, among listed coins with at least $250K of 24h trading volume.
 
@@ -41,7 +49,7 @@ At the top of the home page: the 5 biggest gainers and 5 biggest losers over 24h
 Data comes from CoinGecko and is fetched when someone opens the page, then kept for about 10 minutes: an all-time high and low, the 24h range, 30-day and 1-year changes, the top 25 markets (with CoinGecko's trust rating for each exchange), a short description (or your own, from `descriptionOverrides`), and links.
 
 ### Advanced charts (every coin)
-- Candles or a line chart. XBT has 5m, 15m, 1H, 4H and 1D candles from Neoxa; other coins have 1D, 7D, 1M, 3M and 1Y from CoinGecko. CoinGecko's free and Basic plans don't include volume per candle, so only XBT shows volume bars.
+- Candles or a line chart. XBT has 5m, 15m, 1H, 4H and 1D candles (see above); other coins have 1D, 7D, 1M, 3M and 1Y from CoinGecko. CoinGecko's free and Basic plans don't include volume per candle, so only XBT shows volume bars.
 - **Indicators:** any number of EMAs and SMAs (each with its own length and color), Bollinger Bands (adjustable length and width), volume, RSI, and MACD.
 - **Drawing tools:** ray, trend line and horizontal line. The 🧲 **Snap** option locks points to the nearest candle's open, high, low or close, or to the ends of other drawings. Drawings can be selected, dragged, and deleted.
 - **Moving around:** scroll to zoom (pinch on phones), drag to pan, double-click or double-tap to reset.
@@ -103,7 +111,8 @@ Set on Render as the environment variable `COINGECKO_API_KEY`. The site works ou
 | `symbolOverrides` | Display tickers, e.g. `"bitcoin": "spm"`. Searching still finds the original ticker. |
 | `descriptionOverrides` | Your own "About" text for a coin, in place of CoinGecko's |
 | `xbtResources` | The wallets / spend / exchanges / explorers / learn lists on the XBT page, and the safety tips |
-| `refreshSeconds` | How often prices update (default 120) |
+| `refreshSeconds` | How often every coin's price updates (default 120) |
+| `live` | The live price streams: `enabled` (true / false), the Kraken and NonKYC feeds and which coins they cover, `throttleMs` (most frequent update sent to pages, default 1000), and `pollSeconds` (how often to check prices when a stream isn't available, default 5) |
 | `topCoins` | How many coins to list (default 250, including XBT) |
 | `xbt.name`, `xbt.symbol` | XBT's display name and ticker |
 | `xbt.marketCapSupply` | `"total"` (all coins mined so far) or `"max"` (21M) for XBT's market cap |
@@ -126,6 +135,7 @@ Set on Render as the environment variable `COINGECKO_API_KEY`. The site works ou
 | `/api/v1/coins/markets` | All listed coins, in CoinGecko's `/coins/markets` format, with XBT included |
 | `/api/xbt` | XBT detail: supply source and block height, per-market prices, and source status |
 | `/api/xbt/history?days=7` | XBT's recorded price history (up to 35 days) |
+| `/api/live` | Live price stream for SPM, XMR and XBT (Server-Sent Events) |
 | `/api/xbt/candles?interval=1h` | XBT candles: `5m`, `15m`, `1h`, `4h` or `1d` |
 | `/api/coin/{id}`, `/api/coin/{id}/ohlc?days=30` | Coin details and candles (from CoinGecko, cached) |
 | `/healthz` | Status check used by Render |
@@ -140,6 +150,7 @@ server.js              the server: fetches data, ranks coins, serves the site an
 config.json            settings (see above)
 lib/supply.js          XBT supply: block height → coins issued
 lib/markets.js         reads each exchange's price format and averages the prices
+lib/live.js            live price streams from Kraken (SPM, XMR) and NonKYC (XBT)
 lib/mockfetch.js       demo data for the preview mode
 lib/stats.js           private visit counting
 lib/stats.html         the /stats page

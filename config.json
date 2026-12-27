@@ -11,6 +11,35 @@
   },
   "port": 8080,
   "refreshSeconds": 120,
+  "live": {
+    "enabled": true,
+    "_note": "Live prices between refreshes. SPM and XMR stream from Kraken, XBT from NonKYC's trades blended with the other XBT markets. Pages get new prices at most once a second (throttleMs).",
+    "throttleMs": 1000,
+    "pollSeconds": 5,
+    "staleSeconds": 900,
+    "maxClients": 5000,
+    "kraken": {
+      "url": "wss://ws.kraken.com/v2",
+      "symbols": {
+        "BTC/USD": "bitcoin",
+        "XMR/USD": "monero"
+      },
+      "rest": "https://api.kraken.com/0/public/Ticker?pair=XBTUSD,XMRUSD",
+      "restKeys": {
+        "XXBTZUSD": "bitcoin",
+        "XXMRZUSD": "monero"
+      }
+    },
+    "nonkyc": {
+      "exchange": "NonKYC",
+      "url": "wss://ws.nonkyc.io",
+      "symbols": [
+        "XBT/USDT",
+        "XBT/BTC"
+      ],
+      "rest": "https://api.nonkyc.io/api/v2/market/getbysymbol/"
+    }
+  },
   "topCoins": 250,
   "vsCurrency": "usd",
   "coingecko": {
@@ -115,7 +144,7 @@
         ]
       },
       {
-        "exchange": "PyBL\u00d8CK",
+        "exchange": "PyBLØCK",
         "url": "https://exchange.pyblock.xyz/",
         "type": "pyblock",
         "endpoint": "https://exchange.pyblock.xyz/api/exchange_swap.php",
@@ -171,25 +200,25 @@
           {
             "name": "Kilowallet",
             "url": "https://github.com/Kilombino/kilowallet",
-            "platform": "Android \u00b7 iPhone beta",
+            "platform": "Android · iPhone beta",
             "note": "The most complete phone wallet: watch-only, coinjoin, Ark. Check replay protection before spending pre-split coins."
           },
           {
             "name": "Paperclip Wallet",
             "url": "https://github.com/connorslab/paperclip-wallet-app",
-            "platform": "iPhone beta \u00b7 Umbrel \u00b7 StartOS",
+            "platform": "iPhone beta · Umbrel · StartOS",
             "note": "On-chain, Ark and Lightning. Replay-protected. Public beta."
           },
           {
             "name": "Shrike",
             "url": "https://github.com/privkeyio/shrike",
-            "platform": "Windows \u00b7 Mac \u00b7 Linux",
+            "platform": "Windows · Mac · Linux",
             "note": "Sparrow-based desktop wallet. Replay protection on by default; works with hardware signers."
           },
           {
             "name": "Sparrow BLAKE2b build",
             "url": "https://github.com/paulscode/sparrow/releases",
-            "platform": "Windows \u00b7 Mac \u00b7 Linux",
+            "platform": "Windows · Mac · Linux",
             "note": "Community build of Sparrow. Needs a BLAKE2b-aware Electrum server."
           },
           {
@@ -213,7 +242,7 @@
           {
             "name": "RedWallet",
             "url": "https://github.com/romanmodin/RedWallet",
-            "platform": "iPhone beta \u00b7 Android beta",
+            "platform": "iPhone beta · Android beta",
             "note": "Lightning wallet with a built-in node. Experimental."
           }
         ]
@@ -263,7 +292,7 @@
             "note": "Small XBT markets (USDT, USDC, BTC)."
           },
           {
-            "name": "PyBL\u00d8CK Exchange",
+            "name": "PyBLØCK Exchange",
             "url": "https://exchange.pyblock.xyz/",
             "note": "Swap XBT for SPM (the SHA-256 chain). Its site calls XBT \"BTC\"."
           },

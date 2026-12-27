@@ -48,6 +48,15 @@ if (process.env.COINGECKO_API_KEY) config.coingecko.apiKey = process.env.COINGEC
 // ---------- fetch (real or mock) ----------
 const fetchImpl = MOCK ? require('./lib/mockfetch')(path.join(ROOT, 'fixtures')) : globalThis.fetch;
 
+// ---------- live prices (SPM, XMR and XBT stream in between refreshes) ----------
+const LIVE = config.live || {};
+const live = LIVE.enabled === false || process.argv.includes('--check') ? null : require('./lib/live')(LIVE, { fetchImpl, mock: MOCK });
+const LIVE_STALE = (LIVE.staleSeconds || 900) * 1000;
+function livePrice(id) {
+  const p = live && live.prices[id];
+  return p && Date.now() - p.t < LIVE_STALE ? p.price : null;
+}
+
 // CoinGecko has two kinds of key: free "Demo" keys (api.coingecko.com) and paid
 // keys (pro-api.coingecko.com). At startup we try the key on the paid address;
 // if CoinGecko accepts it there we use that, otherwise the free address.
@@ -174,6 +183,82 @@ function priceAgo(ms) {
 
 // ---------- refresh ----------
 let snapshot = { status: 'starting', updatedAt: null, mock: MOCK };
+let xbtBase = null; // the exchange rows from the last refresh, re-priced as live trades come in
+
+// Live XBT price: the same volume-weighted blend as a full refresh, with NonKYC's
+// rows swapped for its latest streamed trades and BTC/SPM quotes priced live.
+function computeLiveXbt() {
+  if (!live || !xbtBase || !LIVE.nonkyc) return;
+  const q = { ...xbtBase.quoteUsd };
+  for (const [sym, src] of Object.entries(config.xbt.quotePricing)) { const lp = livePrice(src); if (lp) q[sym] = lp; }
+  const rows = xbtBase.rows.map((r) => {
+    if (r.exchange !== LIVE.nonkyc.exchange || r.pausedNote) return r;
+    const k = live.nonkyc[`${r.base}/${r.quote}`];
+    if (!k || Date.now() - k.t > LIVE_STALE) return r;
+    return { ...r, last: k.last, baseVolume: k.volume > 0 ? k.volume : r.baseVolume, changePct: Number.isFinite(k.changePct) ? k.changePct : r.changePct };
+  });
+  const agg = aggregate(rows, q, xbtBase.outlierPct);
+  const old = live.prices[config.xbt.id];
+  if (agg.price > 0 && (!old || Math.abs(agg.price / old.price - 1) > 1e-9 || Date.now() - old.t > 60e3)) {
+    live.prices[config.xbt.id] = { price: agg.price, t: Date.now(), src: 'exchanges' };
+    queueLive(config.xbt.id);
+  }
+}
+
+// A coin with a live price: move its price, market cap and % changes to match.
+function withLive(c) {
+  const p = c && livePrice(c.id);
+  if (!p || !(c.current_price > 0)) return c;
+  const k = p / c.current_price;
+  const adj = (v) => (v == null || !isFinite(v) ? v : ((1 + v / 100) * k - 1) * 100);
+  return {
+    ...c, current_price: p, live: live.prices[c.id].src,
+    market_cap: c.market_cap != null ? c.market_cap * k : c.market_cap,
+    fully_diluted_valuation: c.fully_diluted_valuation != null ? c.fully_diluted_valuation * k : c.fully_diluted_valuation,
+    price_change_percentage_1h_in_currency: adj(c.price_change_percentage_1h_in_currency),
+    price_change_percentage_24h_in_currency: adj(c.price_change_percentage_24h_in_currency),
+    price_change_percentage_7d_in_currency: adj(c.price_change_percentage_7d_in_currency),
+  };
+}
+function liveSnapshot() {
+  if (!live || snapshot.status !== 'ok') return snapshot;
+  const coins = snapshot.coins.map(withLive);
+  return { ...snapshot, coins, xbt: { ...snapshot.xbt, coin: coins.find((c) => c.isXbt) || snapshot.xbt.coin } };
+}
+
+// ---------- pushing live prices to visitors (Server-Sent Events at /api/live) ----------
+// Each open page keeps one connection; new prices go out at most once a second per coin.
+const sseClients = new Set();
+const pendingLive = new Set();
+function queueLive(id) { pendingLive.add(id); }
+function broadcast(event, data) {
+  const msg = `event: ${event}\ndata: ${JSON.stringify(data)}\n\n`;
+  for (const res of sseClients) res.write(msg);
+}
+function livePayload(ids) {
+  const out = {};
+  for (const id of ids) { const p = livePrice(id); if (p) out[id] = { p, t: live.prices[id].t, src: live.prices[id].src }; }
+  return out;
+}
+if (live) {
+  live.on('price', (id) => { queueLive(id); if (id === 'bitcoin') computeLiveXbt(); });
+  live.on('nonkyc', computeLiveXbt);
+  setInterval(() => {
+    if (!pendingLive.size) return;
+    const out = livePayload(pendingLive); pendingLive.clear();
+    if (Object.keys(out).length && sseClients.size) broadcast('p', out);
+  }, LIVE.throttleMs || 1000);
+  setInterval(() => { for (const res of sseClients) res.write(': keep-alive\n\n'); }, 20e3);
+}
+function serveLive(req, res) {
+  if (!live) return send(res, 404, { error: 'Live prices are turned off.' });
+  if (sseClients.size >= (LIVE.maxClients || 5000)) return send(res, 503, { error: 'Too many live connections right now.' });
+  res.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'no-store, no-transform', connection: 'keep-alive', 'x-accel-buffering': 'no' });
+  res.write('retry: 5000\n\n');
+  res.write(`event: p\ndata: ${JSON.stringify(livePayload(Object.keys(live.prices)))}\n\n`);
+  sseClients.add(res);
+  req.on('close', () => sseClients.delete(res));
+}
 
 async function buildXbt(quoteUsd) {
   const x = config.xbt;
@@ -191,6 +276,7 @@ async function buildXbt(quoteUsd) {
   });
 
   const agg = aggregate(rows, quoteUsd, x.outlierPct);
+  xbtBase = { rows, quoteUsd, outlierPct: x.outlierPct };
   const supply = await resolveSupply(x, fetchImpl);
   lastSupply = supply.supply;
   const capSupply = x.marketCapSupply === 'max' ? x.maxSupply : supply.supply;
@@ -298,8 +384,15 @@ async function refresh() {
 }
 
 async function loop() {
-  try { await refresh(); }
-  catch (e) {
+  try {
+    await refresh();
+    if (MOCK && live) { // demo: start the made-up live moves from the demo list's prices
+      for (const id of Object.values((LIVE.kraken || {}).symbols || {})) live.seed(id, (snapshot.coins.find((c) => c.id === id) || {}).current_price);
+      for (const r of xbtBase.rows) if (r.exchange === (LIVE.nonkyc || {}).exchange) live.seedNk(`${r.base}/${r.quote}`, r.last);
+    }
+    computeLiveXbt();
+    if (sseClients.size) broadcast('snap', { updatedAt: snapshot.updatedAt });
+  } catch (e) {
     console.error('refresh failed:', e.message);
     if (snapshot.status !== 'ok') snapshot = { ...snapshot, status: 'error', error: e.message };
     else snapshot.lastError = e.message;
@@ -481,9 +574,10 @@ function serve() {
       }
       return fs.readFile(path.join(ROOT, 'lib', 'stats.html'), (err, buf) => send(res, err ? 500 : 200, err ? 'missing stats page' : buf, 'text/html; charset=utf-8'));
     }
-    if (url.pathname === '/api/snapshot') return send(res, 200, snapshot);
+    if (url.pathname === '/api/snapshot') return send(res, 200, liveSnapshot());
+    if (url.pathname === '/api/live') return serveLive(req, res);
     if (url.pathname === '/healthz') return send(res, snapshot.status === 'error' ? 503 : 200, { status: snapshot.status, updatedAt: snapshot.updatedAt });
-    if (url.pathname === '/api/xbt') return send(res, 200, snapshot.xbt || {});
+    if (url.pathname === '/api/xbt') return send(res, 200, liveSnapshot().xbt || {});
     if (url.pathname === '/api/xbt/history') {
       const days = Math.min(35, Number(url.searchParams.get('days') || 7));
       const since = Date.now() - days * 864e5;
@@ -498,7 +592,7 @@ function serve() {
     const cm = url.pathname.match(/^\/api\/coin\/([a-z0-9-]+)(?:\/(chart|ohlc))?$/);
     if (cm) return apiCoin(res, cm[1], cm[2], url.searchParams);
     if (url.pathname === '/api/v1/supply/xbt') return send(res, 200, String(snapshot.xbt?.supply?.supply ?? ''), 'text/plain');
-    if (url.pathname === '/api/v1/coins/markets') return send(res, 200, snapshot.coins || []);
+    if (url.pathname === '/api/v1/coins/markets') return send(res, 200, liveSnapshot().coins || []);
 
     let file = url.pathname === '/' ? '/index.html' : url.pathname;
     const fp = path.join(ROOT, 'public', path.normalize(file).replace(/^(\.\.[/\\])+/, ''));
