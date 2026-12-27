@@ -25,6 +25,12 @@ It's plain Node.js 18 or newer, with no packages to install and no outside chart
   - **PyBLØCK Exchange**: a small swap desk. Its site calls XBT "BTC" and the SHA-256 chain "SPM". TrueCap shows its market as XBT/SPM and uses the most recent swap price, which includes its 1.5% fee.
   - **NeoxEX / Neoxa Exchange** (BTCB2): **paused since Nov 29, 2026**, when the exchange reported a breach and its prices became distorted. Its markets are still listed, marked "Paused", but aren't used for the price. To resume, set `"paused": false` for it in `config.json`.
   - **SafeTrade** (XBT): USDT, USDC and BTC pairs. SafeTrade blocks requests from cloud servers, so it usually shows "offline" on the live site. It's well under 1% of volume.
+  - **Kiloexchange**: a Lightning swap pool between XBT and SPM (its site calls XBT "BTC"). TrueCap uses the pool's price after the latest swap and its 24h volume.
+  - **LazSwap**: peer-to-peer atomic swaps. TrueCap uses the XBT/SPM swaps its network has seen: the latest swap's price and the XBT swapped in 24h. LazSwap's own "market price" comes from TrueCap, so it isn't used. Checked every 5 minutes, because the data is large.
+  - **AlphaSwap**: an order-book exchange with XBT/USDT and XBT/SPM pairs. It calls XBT "BTC_KNOTS". Its own test trades are left out.
+  - **Paperclip Bridge**: a Lightning bridge between XBT and SPM. It's shown, but not counted: its rate is NonKYC's price, so counting it would count NonKYC twice.
+  - **Kiloswap** isn't a price source: it moves XBT between on-chain and Lightning at 1:1. It's listed under "Buy, sell & swap".
+  - A market with no trades in the last 24 hours is shown with its last price, marked "Not counted", until it trades again.
   - Pairs quoted in BTC or SPM (the SHA-256 chain), XMR or NEOX are converted to USD with CoinGecko prices.
   - A market more than 25% away from the median price is left out and marked "Excluded".
 - **Supply** is exact: the current XBT block height comes from a block explorer, trying **mempool.kilombino.com**, then **mempool.maveth.ca**, then **mempool.guide**. A height too low to be XBT's is rejected. The supply the supply follows the original 21-million issuance schedule up to that block. XBT kept BTC's full ledger at the split, so the coins inherited from BTC are counted. If every explorer is down, the site estimates the height from the last good reading and labels the figure "Estimate".

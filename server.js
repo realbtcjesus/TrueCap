@@ -640,8 +640,11 @@ async function check() {
   for (const m of x.markets) {
     try {
       const rows = await fetchMarket(m, fetchImpl, symbols);
-      if (!rows.length) console.log(`⚠ ${m.exchange}: reached ${m.endpoint} but none of ${m.pairs.join(', ')} were in the response`);
-      for (const r of rows) console.log(`✔ ${m.exchange} ${r.pair}: last ${r.last}, 24h base vol ${r.baseVolume}`);
+      if (!rows.length) console.log(`⚠ ${m.exchange}: reached ${m.endpoint} but found no XBT market in the response`);
+      for (const r of rows) {
+        const note = r.reference ? ` (shown, not counted: ${r.reference})` : r.idle || (r.lastTradeAt && Date.now() - r.lastTradeAt > 864e5) ? ' (no trades in 24h: shown, not counted)' : '';
+        console.log(`✔ ${m.exchange} ${r.pair}: last ${r.last}, 24h base vol ${r.baseVolume}${note}`);
+      }
     } catch (e) { console.log(`✘ ${m.exchange}: ${e.message}  (${m.endpoint})`); }
   }
   try {

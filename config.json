@@ -150,6 +150,46 @@
         "endpoint": "https://exchange.pyblock.xyz/api/exchange_swap.php",
         "quote": "SPM",
         "note": "Swap desk. Its site lists XBT as BTC and the SHA-256 chain as SPM; prices are in SPM per XBT."
+      },
+      {
+        "exchange": "Kiloexchange",
+        "type": "kiloexchange",
+        "_note": "Lightning swap pool between XBT and SPM. Its site calls XBT \"BTC\".",
+        "endpoint": "https://exchange.kilombino.com/api/real",
+        "url": "https://exchange.kilombino.com/"
+      },
+      {
+        "exchange": "LazSwap",
+        "type": "lazswap",
+        "_note": "Peer-to-peer atomic swaps. Uses the XBT/SPM swaps its network has seen; its own 'market price' comes from TrueCap and is not used. Checked every 5 minutes (the reply is large).",
+        "endpoint": "https://swap.lazarus-xbt.xyz/api/market",
+        "url": "https://swap.lazarus-xbt.xyz/",
+        "everySeconds": 300
+      },
+      {
+        "exchange": "Paperclip Bridge",
+        "type": "paperclip",
+        "_note": "Lightning bridge between XBT and SPM. Its rate is NonKYC's XBT/BTC price, so it is shown but not counted.",
+        "endpoint": "https://lightning.paperclip-xbt.xyz/bridge/api/info",
+        "referenceNote": "its rate follows NonKYC",
+        "url": "https://lightning.paperclip-xbt.xyz/bridge/"
+      },
+      {
+        "exchange": "AlphaSwap",
+        "type": "alphaswap",
+        "_note": "Order-book exchange. Lists XBT as BTC_KNOTS and SPM as BTC.",
+        "endpoint": "https://swap.alphapool.tech/api/v1/markets",
+        "pairs": [
+          {
+            "market": "BTC_KNOTS/USDT",
+            "quote": "USDT"
+          },
+          {
+            "market": "BTC_KNOTS/BTC",
+            "quote": "SPM"
+          }
+        ],
+        "url": "https://swap.alphapool.tech/trade"
       }
     ],
     "logoUrl": "https://neoxa.exchange/logos/btcb2.png",
@@ -315,6 +355,26 @@
             "name": "Roblosats",
             "url": "https://roblosats.kilombino.com/",
             "note": "Peer-to-peer trading."
+          },
+          {
+            "name": "Kiloexchange",
+            "url": "https://exchange.kilombino.com/",
+            "note": "Lightning swaps between XBT and SPM. Its site calls XBT \"BTC\"."
+          },
+          {
+            "name": "Kiloswap",
+            "url": "https://swap.kilombino.com/",
+            "note": "Move XBT between on-chain and Lightning."
+          },
+          {
+            "name": "LazSwap",
+            "url": "https://swap.lazarus-xbt.xyz/",
+            "note": "Peer-to-peer atomic swaps: XBT for SPM, XMR, LTC or USDC."
+          },
+          {
+            "name": "AlphaSwap",
+            "url": "https://swap.alphapool.tech/trade",
+            "note": "Order-book exchange: XBT/USDT and XBT/SPM."
           }
         ]
       },
