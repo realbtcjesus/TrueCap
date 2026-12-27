@@ -92,6 +92,14 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:12px;paddin
 .dname{display:flex;align-items:center;gap:10px;font-size:22px;font-weight:800}
 .dname small{color:var(--muted);font-size:14px;font-weight:600}
 .dprice{font-size:34px;font-weight:800;letter-spacing:-.02em;margin:8px 0 2px}
+#dprice,.c-price{border-radius:6px;transition:background .2s}
+.flash-up{animation:flashUp 1.1s ease-out}.flash-down{animation:flashDown 1.1s ease-out}
+@keyframes flashUp{0%{background:rgba(22,163,74,.28)}100%{background:transparent}}
+@keyframes flashDown{0%{background:rgba(220,38,38,.25)}100%{background:transparent}}
+.livebadge{display:inline-flex;align-items:center;gap:5px;vertical-align:middle;margin-left:10px;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;letter-spacing:.02em;color:var(--up);background:rgba(22,163,74,.12)}
+.livebadge i{width:7px;height:7px;border-radius:50%;background:var(--up);animation:livePulse 1.6s infinite}
+@keyframes livePulse{0%{box-shadow:0 0 0 0 rgba(22,163,74,.6)}70%{box-shadow:0 0 0 6px rgba(22,163,74,0)}100%{box-shadow:0 0 0 0 rgba(22,163,74,0)}}
+@media (prefers-reduced-motion:reduce){.flash-up,.flash-down,.livebadge i{animation:none}}
 .stats{margin-top:16px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .stats .card .v{font-size:16px}
 .note{border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:12px;padding:14px 16px;margin-top:14px;background:var(--bg2);font-size:13px}
@@ -357,7 +365,7 @@ function renderList() {
       <div class="card"><div class="k">Market Cap</div><div class="v">${usd(g.totalMarketCap, { compact: true })}</div><div class="s">${pct(g.cgChange24h)}</div></div>
       <div class="card"><div class="k">24h Trading Volume</div><div class="v">${usd(g.totalVolume, { compact: true })}</div></div>
       <div class="card"><div class="k">${esc(g.btcLabel || 'BTC')} Dominance</div><div class="v">${g.btcDominance?.toFixed(2)}%</div><div class="s muted">ETH ${g.ethDominance?.toFixed(2)}%</div></div>
-      <a class="card" href="#xbt" style="border-color:var(--accent)"><div class="k">XBT</div><div class="v">${usd(x.current_price)}</div><div class="s">Cap ${usd(x.market_cap, { compact: true })} · rank #${x.rank}</div></a>
+      <a class="card" id="xbtcard" href="#xbt" style="border-color:var(--accent)"><div class="k">XBT</div><div class="v">${usd(x.current_price)}</div><div class="s">Cap ${usd(x.market_cap, { compact: true })} · rank #${x.rank}</div></a>
     </div>
     ${view === 'all' && !query ? moversHtml() : ''}
     <div class="views">
@@ -379,18 +387,20 @@ function renderList() {
   $('#app').querySelectorAll('.pager button').forEach((b) => b.onclick = () => { page = +b.dataset.p; renderList(); scrollTo(0, 0); });
   $('#app').querySelectorAll('tr.coin').forEach((tr) => tr.onclick = () => location.hash = tr.dataset.href);
 }
+const priceCell = (c) => `${usd(c.current_price)}<div class="mobchg">${pct(c.price_change_percentage_24h_in_currency)}</div>`;
+const capCell = (c) => `<span class="full">${big(c.market_cap)}</span><span class="short">${usd(c.market_cap, { compact: true })}</span>`;
 function rowHtml(c) {
   const sup = c.circulating_supply, max = c.max_supply;
   const bar = max ? `<div class="bar" title="${((sup / max) * 100).toFixed(1)}% of max supply"><i style="width:${Math.min(100, (sup / max) * 100)}%"></i></div>` : '';
-  return `<tr class="coin ${c.isXbt ? 'xbt' : ''}" data-href="${c.isXbt ? 'xbt' : 'coin-' + esc(c.id)}" style="cursor:pointer">
+  return `<tr class="coin ${c.isXbt ? 'xbt' : ''}" data-id="${esc(c.id)}" data-href="${c.isXbt ? 'xbt' : 'coin-' + esc(c.id)}" style="cursor:pointer">
     <td class="l c-star">${starBtn(c.id)}</td>
     <td class="rank l c-rank">${c.rank}</td>
     <td class="l"><div class="name">${avatar(c)}<span class="nm"><span class="nm1">${esc(c.name).replace(/-/g, '\u2011')}</span>${c.name.toUpperCase() === c.symbol.toUpperCase() ? '' : ` <small>${esc(c.symbol)}</small>`}</span></div></td>
-    <td>${usd(c.current_price)}<div class="mobchg">${pct(c.price_change_percentage_24h_in_currency)}</div></td>
+    <td class="c-price">${priceCell(c)}</td>
     <td class="c-1h">${pct(c.price_change_percentage_1h_in_currency)}</td>
     <td class="c-24h">${pct(c.price_change_percentage_24h_in_currency)}</td>
     <td class="c-7d">${pct(c.price_change_percentage_7d_in_currency)}</td>
-    <td><span class="full">${big(c.market_cap)}</span><span class="short">${usd(c.market_cap, { compact: true })}</span></td>
+    <td class="c-cap">${capCell(c)}</td>
     <td class="c-vol">${big(c.total_volume)}</td>
     <td class="c-sup"><div class="supply"><span>${num(sup)} ${esc(c.symbol.toUpperCase())}</span>${bar}</div></td>
     <td class="c-spark">${sparkSvg(c.sparkline_in_7d && c.sparkline_in_7d.price)}</td></tr>`;
@@ -434,10 +444,10 @@ async function renderXbt() {
     <div class="dgrid">
       <div>
         <div class="dname">${avatar(c)} ${esc(c.name)} <small>${esc(c.symbol.toUpperCase())}</small> <span class="tag ghost">#${X.rank}</span> ${starBtn(c.id, true)}</div>
-        <div class="dprice">${usd(c.current_price)}</div>
-        <div>${pct(c.price_change_percentage_24h_in_currency)} <span class="muted" style="color:var(--muted)">(24h)</span></div>
+        <div class="dprice"><span id="dprice" data-id="${esc(c.id)}">${usd(c.current_price)}</span>${liveBadge(c.id)}</div>
+        <div><span id="dchg">${pct(c.price_change_percentage_24h_in_currency)}</span> <span class="muted" style="color:var(--muted)">(24h)</span></div>
         <div class="stats">
-          <div class="card"><div class="k">Market cap</div><div class="v">${big(c.market_cap)}</div><div class="s" style="color:var(--muted)">price × ${sp.marketCapSupply === 'max' ? 'max' : 'total mined'} supply</div></div>
+          <div class="card"><div class="k">Market cap</div><div class="v" id="dcap">${big(c.market_cap)}</div><div class="s" style="color:var(--muted)">price × ${sp.marketCapSupply === 'max' ? 'max' : 'total mined'} supply</div></div>
           <div class="card"><div class="k">Fully diluted (21M)</div><div class="v">${big(c.fully_diluted_valuation)}</div></div>
           <div class="card"><div class="k">Volume (24h)</div><div class="v">${big(c.total_volume)}</div></div>
           <div class="card"><div class="k">Vol / Mkt cap</div><div class="v">${volMc == null ? '—' : volMc.toFixed(4) + '%'}</div></div>
@@ -460,7 +470,7 @@ async function renderXbt() {
       <div>
         <h2 style="margin:0">XBT price</h2>
         <div id="xchart"></div>
-        <p style="color:var(--muted);font-size:12px;margin:6px 2px 0">5m–4H candles are built from TrueCap's own price log (the blended price below, recorded every 2 minutes). 1D candles use <a href="https://xbt.live/data/" target="_blank" rel="noopener"><u>xbt.live's daily reference price</u></a>.</p>
+        <p style="color:var(--muted);font-size:12px;margin:6px 2px 0">5m–4H candles are built from TrueCap's own price log (the blended price below, recorded every 2 minutes). The newest candle moves live as trades happen. 1D candles use <a href="https://xbt.live/data/" target="_blank" rel="noopener"><u>xbt.live's daily reference price</u></a>.</p>
 
         <h2>Markets</h2>
         <div class="tablewrap"><table class="cmp">
@@ -530,9 +540,9 @@ function renderCoin(id) {
     <div class="crumb"><a href="#">Cryptocurrencies</a> › ${esc(c.name)}</div>
     <div class="dgrid"><div>
       <div class="dname">${avatar(c)} ${esc(c.name)} <small>${esc(c.symbol.toUpperCase())}</small> <span class="tag ghost">#${c.rank}</span> ${starBtn(c.id, true)}</div>
-      <div class="dprice">${usd(c.current_price)}</div><div>${pct(c.price_change_percentage_24h_in_currency)} <span style="color:var(--muted)">(24h)</span></div>
+      <div class="dprice"><span id="dprice" data-id="${esc(c.id)}">${usd(c.current_price)}</span>${liveBadge(c.id)}</div><div><span id="dchg">${pct(c.price_change_percentage_24h_in_currency)}</span> <span style="color:var(--muted)">(24h)</span></div>
       <div class="stats">
-        <div class="card"><div class="k">Market cap</div><div class="v">${big(c.market_cap)}</div></div>
+        <div class="card"><div class="k">Market cap</div><div class="v" id="dcap">${big(c.market_cap)}</div></div>
         <div class="card"><div class="k">Fully diluted</div><div class="v">${big(c.fully_diluted_valuation)}</div></div>
         <div class="card"><div class="k">Volume (24h)</div><div class="v">${big(c.total_volume)}</div></div>
         <div class="card"><div class="k">Vol / Mkt cap</div><div class="v">${c.market_cap ? ((c.total_volume / c.market_cap) * 100).toFixed(2) + '%' : '—'}</div></div>
@@ -547,7 +557,7 @@ function renderCoin(id) {
       <div id="mkts"></div>
     </div></div>`;
   new XChart($('#xchart'), {
-    key: c.id, hasVolume: false, timeframe: '30',
+    key: c.id, hasVolume: false, timeframe: '30', candleTimeIsEnd: true,
     timeframes: [{ id: '1', label: '1D' }, { id: '7', label: '7D' }, { id: '30', label: '1M' }, { id: '90', label: '3M' }, { id: '365', label: '1Y' }],
     load: async (days) => {
       const r = await fetch(`/api/coin/${encodeURIComponent(c.id)}/ohlc?days=${days}`); const j = await r.json();
@@ -613,12 +623,91 @@ function route() {
 }
 async function load(first) {
   try {
+    const prev = S;
     const r = await fetch('/api/snapshot'); S = await r.json();
     if (S.status !== 'ok') { $('#app').innerHTML = `<div class="empty">${S.status === 'error' ? 'Could not load data: ' + esc(S.error) : 'Fetching first prices…'}</div>`; setTimeout(load, 3000); return; }
     renderChrome();
     const h = location.hash;
-    if (first || !h || h === '#') route();   // keep detail views stable; list refreshes in place
-  } catch (e) { $('#app').innerHTML = `<div class="empty">Server unreachable.</div>`; }
+    if (first || !prev || prev.status !== 'ok' || !h || h === '#') route();   // the list redraws
+    else refreshDetail(prev);   // a coin page stays put; only its price, change and chart move
+    startLive();
+  } catch (e) { if (!S || S.status !== 'ok') $('#app').innerHTML = `<div class="empty">Server unreachable.</div>`; }
+}
+
+// ---------- live prices ----------
+// The server pushes new prices (SPM, XMR and XBT as trades happen) over /api/live.
+// Every other coin moves when the server's regular refresh lands (every 2 minutes).
+const LIVE = {}; // coin id -> { p, t, src }
+const LIVE_SRC = { Kraken: 'Kraken', exchanges: 'XBT exchanges', demo: 'demo data' };
+function liveBadge(id) {
+  const v = LIVE[id];
+  return `<span class="livebadge" id="dlive"${v ? '' : ' hidden'} title="${v ? `Updates as trades happen (from ${esc(LIVE_SRC[v.src] || v.src)})` : ''}"><i></i>LIVE</span>`;
+}
+function applyPrice(c, p) {
+  if (!c || !(p > 0) || !(c.current_price > 0)) return false;
+  const k = p / c.current_price;
+  if (k === 1) return false;
+  const adj = (v) => (v == null || !isFinite(v) ? v : ((1 + v / 100) * k - 1) * 100);
+  c.current_price = p;
+  if (c.market_cap != null) c.market_cap *= k;
+  if (c.fully_diluted_valuation != null) c.fully_diluted_valuation *= k;
+  for (const f of ['1h', '24h', '7d']) c[`price_change_percentage_${f}_in_currency`] = adj(c[`price_change_percentage_${f}_in_currency`]);
+  return true;
+}
+function flash(el, dir) {
+  if (!el || !dir) return;
+  el.classList.remove('flash-up', 'flash-down'); void el.offsetWidth; el.classList.add('flash-' + dir);
+}
+// Show coin `c`'s current numbers wherever it is on screen.
+function paint(c, old) {
+  const dir = old > 0 && c.current_price !== old ? (c.current_price > old ? 'up' : 'down') : '';
+  const tr = document.querySelector(`tr.coin[data-id="${CSS.escape(c.id)}"]`);
+  if (tr) {
+    const pc = tr.querySelector('.c-price');
+    pc.innerHTML = priceCell(c); flash(pc, dir);
+    tr.querySelector('.c-1h').innerHTML = pct(c.price_change_percentage_1h_in_currency);
+    tr.querySelector('.c-24h').innerHTML = pct(c.price_change_percentage_24h_in_currency);
+    tr.querySelector('.c-7d').innerHTML = pct(c.price_change_percentage_7d_in_currency);
+    tr.querySelector('.c-cap').innerHTML = capCell(c);
+  }
+  if (c.isXbt) { const v = $('#xbtcard .v'); if (v) v.textContent = usd(c.current_price); }
+  const dp = document.querySelector(`#dprice[data-id="${CSS.escape(c.id)}"]`);
+  if (dp) {
+    dp.textContent = usd(c.current_price); flash(dp, dir);
+    $('#dchg').innerHTML = pct(c.price_change_percentage_24h_in_currency);
+    const cap = $('#dcap'); if (cap) cap.textContent = big(c.market_cap);
+    const b = $('#dlive'), v = LIVE[c.id];
+    if (b && v) { b.hidden = false; b.title = `Updates as trades happen (from ${LIVE_SRC[v.src] || v.src})`; }
+    const ch = $('#xchart'); if (ch && ch._xchart) ch._xchart.tick(c.current_price);
+  }
+}
+function refreshDetail(prev) {
+  const h = location.hash.replace('#', '');
+  const id = h === 'xbt' ? S.xbt.coin.id : h.startsWith('coin-') ? h.slice(5) : null;
+  const c = h === 'xbt' ? S.xbt.coin : S.coins.find((k) => k.id === id);
+  if (!c) return;
+  const was = (prev.coins || []).find((k) => k.id === id);
+  paint(c, was && was.current_price);
+}
+function onLive(data) {
+  for (const [id, v] of Object.entries(data)) {
+    const prevT = LIVE[id] && LIVE[id].t;
+    LIVE[id] = v;
+    if (!S || S.status !== 'ok' || (prevT && v.t < prevT)) continue;
+    const c = S.coins.find((k) => k.id === id);
+    if (!c) continue;
+    const old = c.current_price;
+    if (c.isXbt && S.xbt.coin !== c) applyPrice(S.xbt.coin, v.p);
+    applyPrice(c, v.p);
+    paint(c, old);
+  }
+}
+let liveES = null;
+function startLive() {
+  if (liveES || !window.EventSource) return;
+  liveES = new EventSource('/api/live');
+  liveES.addEventListener('p', (e) => { try { onLive(JSON.parse(e.data)); } catch { /* skip a bad message */ } });
+  liveES.addEventListener('snap', () => load());   // the server just refreshed every coin
 }
 // ---------- light / dark ----------
 const darkMQ = window.matchMedia('(prefers-color-scheme: dark)');

@@ -228,14 +228,17 @@
     async loadTf(tf) {
       this.tf = tf; this.syncBar();
       this.msg.style.display = 'grid'; this.msg.textContent = 'Loading chart…';
+      this.loading = true;
       try {
         const d = await this.opts.load(tf);
         if (tf !== this.tf) return;
+        this.loading = false;
         if (!d || d.length < 2) throw new Error('No chart data for this timeframe yet.');
         this.data = d; this.msg.style.display = 'none';
         this.step = this.medianStep(); this.compute(); this.resetView();
       } catch (e) {
         if (tf !== this.tf) return;
+        this.loading = false;
         this.data = []; this.msg.textContent = e.message || 'Chart unavailable.'; this.draw();
       }
     }
@@ -266,6 +269,24 @@
       this.barW = Math.max(3, Math.min(14, (w / Math.min(this.data.length || 1, w < 500 ? 60 : 140)) || 8));
       this.end = (this.data.length - 1) + 4;
       this.draw();
+    }
+
+    // Live price: update the newest candle, or start a new one once its time is up.
+    // Candle times are the start of the candle, or the end when opts.candleTimeIsEnd (CoinGecko).
+    tick(price, t = Date.now()) {
+      const d = this.data;
+      if (!d.length || !(price > 0) || this.loading) return;
+      const last = d[d.length - 1], step = this.step || this.medianStep();
+      const following = this.end >= d.length - 1.5; // the view is showing the newest candle
+      const nextAt = this.opts.candleTimeIsEnd ? last.t : last.t + step;
+      if (t >= nextAt && step > 0) {
+        const n = this.opts.candleTimeIsEnd ? Math.ceil((t - last.t) / step) || 1 : Math.floor((t - last.t) / step);
+        d.push({ t: last.t + n * step, o: last.c, h: Math.max(last.c, price), l: Math.min(last.c, price), c: price, v: 0 });
+        if (following) this.end += 1;
+      } else {
+        last.c = price; last.h = Math.max(last.h, price); last.l = Math.min(last.l, price);
+      }
+      this.compute(); this.draw();
     }
 
     // ---------- geometry ----------
