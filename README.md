@@ -58,7 +58,7 @@ It's plain Node.js 18 or newer, with no packages to install and no outside chart
 - **CoinGecko usage:** refreshing every minute uses about 43,000 credits a month for the coin list, plus coin pages people open (each is kept for 10 minutes). That fits in the Basic plan's 100,000. To use fewer, set `refreshSeconds` back to 120.
 
 ### Top movers
-At the top of the home page: the 5 biggest gainers and 5 biggest losers over 24h or 7d, among listed coins with at least $250K of 24h trading volume.
+At the top of the home page: the 5 biggest gainers and 5 biggest losers over 24h or 7d, among listed coins with at least $250K of 24h trading volume. It updates live: as prices stream in, the panel re-sorts itself (at most every 2 seconds), so coins can move in and out of the top 5 without a refresh.
 
 ### Other coin pages
 Data comes from CoinGecko and is fetched when someone opens the page, then kept for about 10 minutes: an all-time high and low, the 24h range, 30-day and 1-year changes, the top 25 markets (with CoinGecko's trust rating for each exchange), a short description (or your own, from `descriptionOverrides`), and links.
