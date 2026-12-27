@@ -92,6 +92,7 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:12px;paddin
 .dname{display:flex;align-items:center;gap:10px;font-size:22px;font-weight:800}
 .dname small{color:var(--muted);font-size:14px;font-weight:600}
 .dprice{font-size:34px;font-weight:800;letter-spacing:-.02em;margin:8px 0 2px}
+span.muted{color:var(--muted)}
 #dprice,.c-price{border-radius:6px;transition:background .2s}
 .flash-up{animation:flashUp 1.1s ease-out}.flash-down{animation:flashDown 1.1s ease-out}
 @keyframes flashUp{0%{background:rgba(22,163,74,.28)}100%{background:transparent}}
@@ -483,9 +484,9 @@ async function renderXbt() {
             <td>${usd(m.priceUsd)}</td>
             <td><span class="full">${big(m.volumeUsd)}</span><span class="short">${usd(m.volumeUsd, { compact: true })}</span></td>
             <td class="c-share">${m.share ? (m.share * 100).toFixed(1) + '%' : '—'}</td>
-            <td class="l">${m.excluded ? `<span class="down">${m.pausedNote ? 'Paused' : 'Excluded'}<span class="c-why">: ${esc(m.pausedNote ? m.pausedNote.replace(/^Paused:\s*/, '') : m.excluded)}</span></span>` : '<span class="up">Yes</span>'}</td></tr>`).join('') || '<tr><td colspan="7" class="l">No markets reachable.</td></tr>'}</tbody>
+            <td class="l">${m.excluded ? `<span class="${m.skipLabel === 'Not counted' ? 'muted' : 'down'}">${esc(m.skipLabel || 'Excluded')}<span class="c-why">: ${esc(m.pausedNote ? m.pausedNote.replace(/^Paused:\s*/, '') : m.excluded)}</span></span>` : '<span class="up">Yes</span>'}</td></tr>`).join('') || '<tr><td colspan="7" class="l">No markets reachable.</td></tr>'}</tbody>
         </table></div>
-        <p style="color:var(--muted);font-size:12px">The XBT price is the volume-weighted average across these markets. BTC- and NEOX-quoted pairs are converted to USD using CoinGecko rates. Markets more than ${esc(String(X.outlierPct ?? 25))}% from the median price are left out.</p>
+        <p style="color:var(--muted);font-size:12px">The XBT price is the volume-weighted average across these markets. Pairs quoted in SPM (the SHA-256 chain, which some sites call BTC), XMR or NEOX are converted to USD. Markets more than ${esc(String(X.outlierPct ?? 25))}% from the median price are left out. Markets with no trades in the last 24 hours, or whose price is copied from another market, are shown but not counted.</p>
         <div class="src">${X.sources.map((s) => `<span>${esc(s.exchange)}: ${s.ok && s.paused ? `<b class="bad">paused</b>` : s.ok ? `<b class="ok">${s.pairs} pair${s.pairs === 1 ? '' : 's'}</b>` : `<b class="bad">offline</b> <span title="${esc(s.error)}">ⓘ</span>`}</span>`).join('')}</div>
       </div>
     </div>
