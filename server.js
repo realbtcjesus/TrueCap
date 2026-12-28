@@ -24,7 +24,7 @@ const SITE = config.siteName || 'TrueCap';
 const stats = require('./lib/stats')(path.join(DATA_DIR, MOCK ? 'stats-mock.json' : 'stats.json'));
 // TrueCap's own price history for every coin (see lib/history.js), and gap-filling from exchange candles.
 const CHARTS = config.charts || {};
-const coinHistory = require('./lib/history')(path.join(DATA_DIR, MOCK ? 'coin-history-mock' : 'coin-history'), { keepHourlyYears: CHARTS.keepHourlyYears || 5 });
+const coinHistory = require('./lib/history')(path.join(DATA_DIR, MOCK ? 'coin-history-mock' : 'coin-history'), { keepHourlyYears: CHARTS.keepHourlyYears ?? 'forever' });
 coinHistory.trackMinutes(config.xbt.id); // XBT's 1-minute chart comes from TrueCap's own blended price
 const backfill = require('./lib/backfill');
 const { group: groupCandles } = require('./lib/exchange-candles');
