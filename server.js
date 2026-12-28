@@ -23,10 +23,14 @@ const HISTORY_FILE = path.join(DATA_DIR, MOCK ? 'history-mock.json' : 'history.j
 const SITE = config.siteName || 'TrueCap';
 const stats = require('./lib/stats')(path.join(DATA_DIR, MOCK ? 'stats-mock.json' : 'stats.json'));
 // TrueCap's own price history for every coin (see lib/history.js), and gap-filling from exchange candles.
-const coinHistory = require('./lib/history')(path.join(DATA_DIR, MOCK ? 'coin-history-mock' : 'coin-history'));
+const CHARTS = config.charts || {};
+const coinHistory = require('./lib/history')(path.join(DATA_DIR, MOCK ? 'coin-history-mock' : 'coin-history'), { keepHourlyYears: CHARTS.keepHourlyYears || 5 });
+coinHistory.trackMinutes(config.xbt.id); // XBT's 1-minute chart comes from TrueCap's own blended price
 const backfill = require('./lib/backfill');
+const { group: groupCandles } = require('./lib/exchange-candles');
 const IND = config.independence || {};
-for (const sig of ['SIGTERM', 'SIGINT']) process.on(sig, () => { stats.save(); coinHistory.save(); process.exit(0); });
+let charts = null; // set up once the live price streams exist (below)
+for (const sig of ['SIGTERM', 'SIGINT']) process.on(sig, () => { stats.save(); coinHistory.save(); if (charts) charts.save(); process.exit(0); });
 
 // /stats is private. On a server, set STATS_PASSWORD; without it, only this computer can open it.
 function statsAllowed(req) {
@@ -60,6 +64,19 @@ const LIVE_STALE = (LIVE.staleSeconds || 900) * 1000;
 function livePrice(id) {
   const p = live && live.prices[id];
   return p && Date.now() - p.t < LIVE_STALE ? p.price : null;
+}
+
+// ---------- charts (see lib/charts.js) ----------
+const snapCoin = (id) => (snapshot.coins || []).find((c) => c.id === id);
+if (live) {
+  charts = require('./lib/charts')({
+    history: coinHistory, live, fetchImpl, cfg: CHARTS,
+    metaFile: path.join(DATA_DIR, MOCK ? 'charts-meta-mock.json' : 'charts-meta.json'),
+    usdt: () => { const t = snapCoin('tether'); return t && t.current_price > 0.9 && t.current_price < 1.1 ? t.current_price : 1; },
+    currentPrice: (id) => livePrice(id) || (snapCoin(id) || {}).current_price,
+    symbolOf: (id) => (snapCoin(id) || {}).symbol || '',
+    cgSeries: (id, days) => coinChart(id, days),
+  });
 }
 
 // CoinGecko has two kinds of key: free "Demo" keys (api.coingecko.com) and paid
@@ -486,9 +503,13 @@ async function loop() {
     }
     computeLiveXbt();
     if (sseClients.size) broadcast('snap', { updatedAt: snapshot.updatedAt });
+    const chartIds = snapshot.coins.filter((c) => !c.isXbt).map((c) => c.id);
+    if (charts) charts.setIds(chartIds);
     if (!backfillTimer) { // first good refresh: fill history gaps in 45 s (once the exchange market lists have loaded), then every 6 hours
       backfillTimer = setTimeout(runBackfill, 45e3);
       setInterval(runBackfill, 6 * 36e5).unref();
+      // Chart history: fill each coin's stored candles from its exchange, in the background.
+      if (charts) setTimeout(() => charts.start(snapshot.coins.filter((c) => !c.isXbt).map((c) => c.id)), 90e3);
     }
   } catch (e) {
     console.error('refresh failed:', e.message);
@@ -501,9 +522,15 @@ async function loop() {
 // ---------- http ----------
 const TYPES = { '.txt': 'text/plain; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.json': 'application/json', '.ico': 'image/x-icon' };
 
+const zlib = require('zlib');
 function send(res, code, body, type = 'application/json') {
-  res.writeHead(code, { 'content-type': type, 'cache-control': 'no-store', 'access-control-allow-origin': '*' });
-  res.end(typeof body === 'string' || Buffer.isBuffer(body) ? body : JSON.stringify(body));
+  let data = typeof body === 'string' || Buffer.isBuffer(body) ? body : JSON.stringify(body);
+  const headers = { 'content-type': type, 'cache-control': 'no-store', 'access-control-allow-origin': '*' };
+  // Compress bigger replies (charts can be 10,000 candles) for browsers that accept it.
+  const accepts = res.req && /\bgzip\b/.test(res.req.headers['accept-encoding'] || '');
+  if (accepts && data.length > 2048 && /json|javascript|html|css|text/.test(type)) { data = zlib.gzipSync(data); headers['content-encoding'] = 'gzip'; headers.vary = 'Accept-Encoding'; }
+  res.writeHead(code, headers);
+  res.end(data);
 }
 
 // ---------- per-coin detail (fetched from CoinGecko only when a coin page is opened) ----------
@@ -566,7 +593,7 @@ async function coinChart(id, days) {
 // log, which follows the live, volume-weighted price across the active exchanges.
 // Daily candles come from xbt.live's daily reference price (config.xbt.candles.dailyUrl),
 // with today's candle from the price log.
-const IV = { '5m': 3e5, '15m': 9e5, '1h': 36e5, '4h': 4 * 36e5, '1d': 864e5 };
+const IV = { '1m': 6e4, '5m': 3e5, '15m': 9e5, '30m': 18e5, '1h': 36e5, '4h': 4 * 36e5, '1d': 864e5 };
 function candlesFromHistory(ms, since = 0) {
   const out = [];
   for (const p of history) {
@@ -599,10 +626,51 @@ async function xbtDaily() {
 }
 
 async function xbtCandles(interval) {
+  const id = config.xbt.id, now = Date.now();
+  if (interval === '1w') return groupCandles(await xbtDaily(), '1w');
   if (interval === '1d') return xbtDaily();
+  if (interval === '1m') return coinHistory.minuteCandles(id, now - 1440 * 6e4); // recorded since this version started
   const ms = IV[interval] || 36e5;
-  // 5m/15m only from the detailed last 8 days of the log; older entries are hourly.
-  return candlesFromHistory(ms, ms < 36e5 ? Date.now() - 8 * 864e5 : 0);
+  // 5m–30m from the detailed last 8 days of the log; older entries are hourly.
+  if (ms < 36e5) return candlesFromHistory(ms, now - 8 * 864e5);
+  // 1h / 4h: TrueCap's stored hourly candles, with the older log before they start.
+  const win = (CHARTS.windows || {})[interval] || 10000;
+  const own = coinHistory.series(id, interval, now - win * ms);
+  const first = own.length ? own[0].t : Infinity;
+  return [...candlesFromHistory(ms, now - win * ms).filter((k) => k.t < first), ...own];
+}
+// XBT chart in the same shape as other coins' (/api/candles/<id>).
+async function xbtChart(interval) {
+  const list = await xbtCandles(interval);
+  const p = livePrice(config.xbt.id) || (snapshot.xbt && snapshot.xbt.coin && snapshot.xbt.coin.current_price);
+  if (p > 0 && list.length) { // the newest candle follows the live blended price
+    const step = interval === '1w' ? 7 * 864e5 : IV[interval];
+    const last = list[list.length - 1], bucket = interval === '1w' ? groupCandles([{ t: Date.now(), o: p, h: p, l: p, c: p }], '1w')[0].t : Math.floor(Date.now() / step) * step;
+    if (last.t === bucket) list[list.length - 1] = { ...last, h: Math.max(last.h, p), l: Math.min(last.l, p), c: p };
+    else if (last.t < bucket) list.push({ t: bucket, o: last.c, h: Math.max(last.c, p), l: Math.min(last.c, p), c: p });
+  }
+  const daily = interval === '1d' || interval === '1w';
+  return {
+    candles: list,
+    source: { exchange: 'TrueCap', pair: 'XBT blended price', volumeUnit: daily ? 'USD' : '' },
+    note: daily ? 'Daily candles from xbt.live\'s reference price, with volume across XBT markets.' : interval === '1m' ? 'Built from TrueCap\'s live blended price, recorded since this version started.' : 'Built from TrueCap\'s blended price across the XBT markets.',
+  };
+}
+const CHART_INTERVALS = ['1m', '5m', '15m', '30m', '1h', '4h', '1d', '1w'];
+async function candlesFor(id, interval) {
+  if (!CHART_INTERVALS.includes(interval)) interval = '1h';
+  const isXbt = id === config.xbt.id || id === 'xbt';
+  const r = isXbt ? await xbtChart(interval) : charts ? await charts.chart(id, interval) : { candles: [], unavailable: 'Charts are off.' };
+  const hasExchange = isXbt || (charts && charts.chartExchange(id));
+  // Candles go out as plain lists [time, open, high, low, close, volume] to keep the download small.
+  const sig = (v, n) => (v == null || !isFinite(v) ? null : Number(v.toPrecision(n)));
+  return {
+    interval, ...r,
+    candles: r.candles.map((k) => [k.t, sig(k.o, 8), sig(k.h, 8), sig(k.l, 8), sig(k.c, 8), sig(k.v, 5)]),
+    format: ['t', 'o', 'h', 'l', 'c', 'v'],
+    hasVolume: r.candles.some((k) => k.v != null && k.v > 0),
+    available: hasExchange ? CHART_INTERVALS : ['1h', '4h', '1d', '1w'],
+  };
 }
 
 async function coinOhlc(id, days) {
@@ -674,7 +742,7 @@ function serve() {
     }
     if (url.pathname === '/api/selfcheck') { // private: how TrueCap's own numbers compare with CoinGecko's
       if (!statsAllowed(req)) return statsDenied(res);
-      return send(res, 200, { ...selfcheck, historyCoins: coinHistory.coinCount(), streams: live ? live.status : null, backfilling });
+      return send(res, 200, { ...selfcheck, historyCoins: coinHistory.coinCount(), historyDisk: coinHistory.diskUsage(), charts: charts ? charts.status() : null, streams: live ? live.status : null, backfilling });
     }
     if (url.pathname === '/api/snapshot') return send(res, 200, liveSnapshot());
     if (url.pathname === '/api/live') return serveLive(req, res, url.searchParams);
@@ -687,10 +755,12 @@ function serve() {
     }
     // Simple, CoinGecko-shaped endpoints so other tools can consume XBT data.
     if (url.pathname === '/xbt-logo.png') return serveLogo(res);
-    if (url.pathname === '/api/xbt/candles') {
-      const iv = ['5m', '15m', '1h', '4h', '1d'].includes(url.searchParams.get('interval')) ? url.searchParams.get('interval') : '1h';
-      return xbtCandles(iv).then((d) => send(res, 200, d), (e) => send(res, 502, { error: 'Could not load XBT candles: ' + e.message }));
+    if (url.pathname === '/api/xbt/candles') { // older endpoint: XBT candles as a plain list
+      const iv = CHART_INTERVALS.includes(url.searchParams.get('interval')) ? url.searchParams.get('interval') : '1h';
+      return xbtChart(iv).then((d) => send(res, 200, d.candles), (e) => send(res, 502, { error: 'Could not load XBT candles: ' + e.message }));
     }
+    const cc = url.pathname.match(/^\/api\/candles\/([a-z0-9-]+)$/);
+    if (cc) return candlesFor(cc[1], url.searchParams.get('interval')).then((d) => send(res, 200, d), (e) => send(res, 502, { error: 'Could not load the chart: ' + e.message }));
     const cm = url.pathname.match(/^\/api\/coin\/([a-z0-9-]+)(?:\/(chart|ohlc))?$/);
     if (cm) return apiCoin(res, cm[1], cm[2], url.searchParams);
     if (url.pathname === '/api/v1/supply/xbt') return send(res, 200, String(snapshot.xbt?.supply?.supply ?? ''), 'text/plain');

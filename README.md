@@ -63,7 +63,7 @@ TrueCap is gradually moving off CoinGecko (see "The plan" below). Right now:
   - **Prices:** the live exchange prices above.
   - **1h, 24h and 7d % changes, the 7-day sparklines, and the 24h high and low:** from TrueCap's own price history.
   - **Ranks:** sorted by market cap at TrueCap's own prices.
-- **Still from CoinGecko:** 24h volume, supply, names, logos, coin descriptions and charts. It also gives the price of the coins no tracked exchange lists, which are mostly tokenized funds, stocks, gold and stablecoins.
+- **Still from CoinGecko:** 24h volume, supply, names, logos, and coin descriptions and markets. It also gives the price of the coins no tracked exchange lists, which are mostly tokenized funds, stocks, gold and stablecoins.
 - **The price history:** every price TrueCap shows is recorded, as 5-minute prices for 8 days and hourly open/high/low/close kept for 14 months.
   - It's stored on the data disk in `coin-history`: one file per month, about 8 MB each.
   - Gaps, like the first start or a restart, are filled from Kraken, Coinbase and Gate.io candles: up to 30–41 days of hourly prices and 1–3 days of 5-minute prices. That happens 45 seconds after starting, then every 6 hours. It never overwrites a price TrueCap recorded itself.
@@ -72,7 +72,7 @@ TrueCap is gradually moving off CoinGecko (see "The plan" below). Right now:
   - Each such case is listed in a private report at **/api/selfcheck**, which uses the same password as the stats page. The report also shows how many coins use TrueCap's own numbers and the typical difference from CoinGecko's.
 - **The plan:**
   1. Own prices, changes and ranks. **Done.**
-  2. Own charts and coin pages, from TrueCap's history and exchange candles, with descriptions kept on TrueCap.
+  2. Own charts (**done**: see "Advanced charts") and coin pages, with descriptions kept on TrueCap.
   3. Own supply for the big coins, where a reliable public source exists.
   4. Own volume. This probably needs a server in Europe, where Binance and Bybit (the biggest exchanges, which block US servers) can be reached.
   5. Move to CoinGecko's free plan before the paid year ends: set `refreshSeconds` to 3600 and `checkAgainstCoinGecko` to false.
@@ -84,10 +84,39 @@ At the top of the home page: the 5 biggest gainers and 5 biggest losers over 24h
 Data comes from CoinGecko and is fetched when someone opens the page, then kept for about 10 minutes: an all-time high and low, the 24h range, 30-day and 1-year changes, the top 25 markets (with CoinGecko's trust rating for each exchange), a short description (or your own, from `descriptionOverrides`), and links.
 
 ### Advanced charts (every coin)
-- Candles or a line chart. XBT has 5m, 15m, 1H, 4H and 1D candles (see above); other coins have 1D, 7D, 1M, 3M and 1Y from CoinGecko. CoinGecko's free and Basic plans don't include volume per candle, so only XBT shows volume bars.
+- **Candle sizes on every chart:** 1m, 5m, 15m, 30m, 1H, 4H, 1D and 1W, as candles or a line. The size a visitor picks is remembered for every chart.
+
+| Candles | How far back | Where they come from |
+|---|---|---|
+| 1m | about 1 day | the coin's exchange, when the chart is opened |
+| 5m | about 5 days | the coin's exchange, when the chart is opened |
+| 15m | about 2 weeks | the coin's exchange, when the chart is opened |
+| 30m | about 1 month | the coin's exchange, when the chart is opened |
+| 1H | about 14 months, growing to 5 years | stored by TrueCap |
+| 4H | about 4½ years | stored by TrueCap |
+| 1D | full history (Bitcoin back to 2013 on Gate.io) | stored by TrueCap |
+| 1W | full history | built from the daily candles |
+
+- **One exchange per chart:** each coin's chart uses the candles of one exchange, the busiest of Gate.io and Coinbase for that coin (or Kraken if it's the only one). It stays on that exchange so the chart is consistent.
+  - A line under the chart names the exchange and pair, and the volume bars show that exchange's volume, in the coin.
+  - The newest candle moves live with the price shown at the top of the page.
+- **Stored history:**
+  - When a coin is first seen, TrueCap fills its chart history from the exchange, as far back as the exchange goes. This happens in the background after starting; a chart opened before then fills that coin first, in a few seconds.
+  - Every 15 minutes it adds the latest hourly candles, with volume.
+  - Hourly candles are kept 5 years (`keepHourlyYears`), then condensed into 4-hour and daily candles, which are kept forever.
+  - It's stored in compact files on the data disk under `coin-history`: about 175 KB per coin per year of hourly candles, roughly 130 MB to start and about 45 MB more each year.
+- **Coins no tracked exchange lists** (mostly tokenized funds, gold and stablecoins) have 1H, 4H, 1D and 1W charts only; the minute sizes are greyed out. Their charts use the prices TrueCap records, with CoinGecko's price history filling in before that. That history isn't stored and has closing prices only, so it draws as a flat line.
+- **XBT's chart** is built from TrueCap's blended price across the XBT markets.
+  - Its 1-minute candles are recorded from that live price.
+  - The 5m–30m candles reach about 8 days back.
+  - The daily and weekly candles use xbt.live's daily reference price, with volume across XBT markets.
 - **Indicators:** any number of EMAs and SMAs (each with its own length and color), Bollinger Bands (adjustable length and width), volume, RSI, and MACD.
 - **Drawing tools:** ray, trend line and horizontal line. The 🧲 **Snap** option locks points to the nearest candle's open, high, low or close, or to the ends of other drawings. Drawings can be selected, dragged, and deleted.
 - **Moving around:** scroll to zoom (pinch on phones), drag to pan, double-click or double-tap to reset.
+- **Full screen:** the button at the end of the chart toolbar.
+  - On computers, Android phones and iPads it uses the browser's full screen. On iPhones, which only allow full screen for videos, the chart fills the browser window instead.
+  - Press the button again or Esc to go back.
+  - The candle size, zoom, indicators and drawings carry over, and the live candle keeps moving. Turning a phone sideways gives the widest view.
 - Indicator settings are saved in the visitor's browser. Drawings are saved per coin.
 
 ### Phones and dark mode
@@ -149,6 +178,7 @@ Set on Render as the environment variable `COINGECKO_API_KEY`. The site works ou
 | `refreshSeconds` | How often every coin's data refreshes from CoinGecko (60 = once a minute) |
 | `live` | Live prices: `enabled` (true / false), `maxDiffPct` (how far an exchange's price may be from CoinGecko's before it's ignored, default 10), `skipStablecoins`, `exclude` (CoinGecko ids never to stream), the Kraken, Coinbase, Gate.io (with `minVolumeUsd`) and NonKYC feeds, `throttleMs` (most frequent update sent to pages, default 1000), and `pollSeconds` (how often to check Kraken when its stream isn't available, default 5) |
 | `independence` | `ownNumbers`: use TrueCap's own prices, % changes, sparklines and 24h high/low where it has them (true / false). `checkAgainstCoinGecko`: show CoinGecko's figure when TrueCap's is far off, and list it at /api/selfcheck (turn off once CoinGecko only updates hourly) |
+| `charts` | `windows`: how many candles each chart size loads (0 = all). `keepHourlyYears`: how long hourly candles are kept before being condensed (default 5). `topUpMinutes`: how often the latest hourly candles are added (default 15). `cacheSeconds`: how long a minute chart is reused before asking the exchange again |
 | `topCoins` | How many coins to list (default 250, including XBT) |
 | `xbt.name`, `xbt.symbol` | XBT's display name and ticker |
 | `xbt.marketCapSupply` | `"total"` (all coins mined so far) or `"max"` (21M) for XBT's market cap |
@@ -172,7 +202,8 @@ Set on Render as the environment variable `COINGECKO_API_KEY`. The site works ou
 | `/api/xbt` | XBT detail: supply source and block height, per-market prices, and source status |
 | `/api/xbt/history?days=7` | XBT's recorded price history (up to 35 days) |
 | `/api/live?ids=bitcoin,ethereum` | Live price stream (Server-Sent Events) for the listed CoinGecko ids, or every live coin without `ids` |
-| `/api/xbt/candles?interval=1h` | XBT candles: `5m`, `15m`, `1h`, `4h` or `1d` |
+| `/api/candles/ethereum?interval=1h` | Chart candles for any coin (CoinGecko id, or `bitcoin-blake2b` for XBT): `1m`, `5m`, `15m`, `30m`, `1h`, `4h`, `1d` or `1w`. Candles are lists of [time, open, high, low, close, volume], plus the exchange they come from |
+| `/api/xbt/candles?interval=1h` | XBT candles as a plain list (older format) |
 | `/api/coin/{id}`, `/api/coin/{id}/ohlc?days=30` | Coin details and candles (from CoinGecko, cached) |
 | `/healthz` | Status check used by Render |
 | `/stats`, `/api/stats?days=30` | Private traffic stats (password) |
@@ -189,7 +220,9 @@ lib/supply.js          XBT supply: block height → coins issued
 lib/markets.js         reads each exchange's price format and averages the prices
 lib/live.js            live price streams from Kraken, Coinbase, Gate.io and NonKYC (XBT)
 lib/history.js         TrueCap's own price history for every coin
-lib/backfill.js        fills history gaps from exchange candles
+lib/backfill.js        fills gaps in recent price history from exchange candles
+lib/exchange-candles.js  reads candles from Gate.io, Coinbase and Kraken
+lib/charts.js          chart candles for every coin, and filling the stored chart history
 lib/mockfetch.js       demo data for the preview mode
 lib/stats.js           private visit counting
 lib/stats.html         the /stats page
