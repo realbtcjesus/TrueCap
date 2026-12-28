@@ -307,7 +307,7 @@ function renderChrome() {
   }
   $('#demo').hidden = !S.mock;
   $('#ticker').innerHTML = `
-    <span>Cryptos: <b>${num(g.activeCryptos)}</b></span>
+    <span>Coins: <b>${num(g.coinCount ?? g.activeCryptos)}</b></span>
     <span>Market Cap: <b>${usd(g.totalMarketCap, { compact: true })}</b></span>
     <span>24h Vol: <b>${usd(g.totalVolume, { compact: true })}</b></span>
     <span>Dominance: <b>${esc(g.btcLabel || 'BTC')} ${g.btcDominance?.toFixed(1)}%</b> · <b>ETH ${g.ethDominance?.toFixed(1)}%</b> · <b>XBT ${g.xbtDominance?.toFixed(2)}%</b></span>
@@ -386,11 +386,11 @@ function renderList() {
 
   $('#app').innerHTML = `
     <h1>Today's Cryptocurrency Prices by Market Cap</h1>
-    <p class="sub">The global crypto market cap is <b>${usd(g.totalMarketCap, { compact: true })}</b>${g.cgChange24h != null ? `, ${pct(g.cgChange24h)} over the last day` : ''}.
+    <p class="sub">The total market cap of the ${num(g.coinCount || 250)} coins on ${esc(S.siteName || 'TrueCap')} is <b>${usd(g.totalMarketCap, { compact: true })}</b>${(g.change24h ?? g.cgChange24h) != null ? `, ${pct(g.change24h ?? g.cgChange24h)} over the last day` : ''}.
       XBT is listed here at <b>#${x.rank}</b> with a supply of <b>${num(x.circulating_supply)} XBT</b>.</p>
     <div class="cards">
-      <div class="card"><div class="k">Market Cap</div><div class="v">${usd(g.totalMarketCap, { compact: true })}</div><div class="s">${pct(g.cgChange24h)}</div></div>
-      <div class="card"><div class="k">24h Trading Volume</div><div class="v">${usd(g.totalVolume, { compact: true })}</div></div>
+      <div class="card" title="Every coin on ${esc(S.siteName || 'TrueCap')} added up, at ${esc(S.siteName || 'TrueCap')}'s prices"><div class="k">Market Cap</div><div class="v">${usd(g.totalMarketCap, { compact: true })}</div><div class="s">${pct(g.change24h ?? g.cgChange24h)}</div></div>
+      <div class="card" title="All crypto trading in the last 24 hours, each trade counted once (CoinGecko's figure, plus XBT's markets)"><div class="k">24h Trading Volume</div><div class="v">${usd(g.totalVolume, { compact: true })}</div></div>
       <div class="card"><div class="k">${esc(g.btcLabel || 'BTC')} Dominance</div><div class="v">${g.btcDominance?.toFixed(2)}%</div><div class="s muted">ETH ${g.ethDominance?.toFixed(2)}%</div></div>
       <a class="card" id="xbtcard" href="#xbt" style="border-color:var(--accent)"><div class="k">XBT</div><div class="v">${usd(x.current_price)}</div><div class="s">Cap ${usd(x.market_cap, { compact: true })} · rank #${x.rank}</div></a>
     </div>
@@ -625,6 +625,7 @@ async function loadCoinDetail(c) {
       <div class="card"><div class="k">24h range</div><div class="v" style="font-size:14px">${usd(d.low24)} – ${usd(d.high24)}</div></div>
       <div class="card"><div class="k">30d / 1y change</div><div class="v" style="font-size:14px">${pct(d.change30d)} / ${pct(d.change1y)}</div></div>
     </div>
+    ${d.statsSource === 'TrueCap' ? `<p style="color:var(--muted);font-size:12px;margin:6px 2px 0">All-time high and low and the 30-day / 1-year change come from ${esc(S.siteName || 'TrueCap')}'s price history (closing prices${d.historySince ? `, since ${fmtDate(d.historySince)}` : ''}).</p>` : ''}
     ${desc ? `<div class="note"><h3>About ${esc(d.name)}</h3>
       <p id="desc">${esc(short)}</p>
       ${desc.length > short.length ? `<p><a href="#" id="more"><u>Read more</u></a></p>` : ''}
