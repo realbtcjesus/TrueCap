@@ -77,6 +77,8 @@
       "1w": 300
     }
   },
+  "ownLogos": true,
+  "_ownLogosNote": "true: coin logos are downloaded once (weekly refresh) and served from TrueCap at /logo/<coin id>, instead of loading from CoinGecko's image servers.",
   "topCoins": 250,
   "vsCurrency": "usd",
   "coingecko": {

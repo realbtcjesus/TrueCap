@@ -63,25 +63,32 @@ TrueCap is gradually moving off CoinGecko (see "The plan" below). Right now:
   - **Prices:** the live exchange prices above.
   - **1h, 24h and 7d % changes, the 7-day sparklines, and the 24h high and low:** from TrueCap's own price history.
   - **Ranks:** sorted by market cap at TrueCap's own prices.
-- **Still from CoinGecko:** 24h volume, supply, names, logos, and coin descriptions and markets. It also gives the price of the coins no tracked exchange lists, which are mostly tokenized funds, stocks, gold and stablecoins.
-- **The price history:** every price TrueCap shows is recorded, as 5-minute prices for 8 days and hourly open/high/low/close kept for 14 months.
-  - It's stored on the data disk in `coin-history`: one file per month, about 8 MB each.
-  - Gaps, like the first start or a restart, are filled from Kraken, Coinbase and Gate.io candles: up to 30–41 days of hourly prices and 1–3 days of 5-minute prices. That happens 45 seconds after starting, then every 6 hours. It never overwrites a price TrueCap recorded itself.
+  - **Charts:** every candle size (see "Advanced charts").
+  - **All-time high and low, and the 30-day and 1-year change on coin pages:** from TrueCap's price history, using hourly and daily closing prices rather than candle wicks, so a momentary spike on one exchange can't become an all-time high. CoinGecko's figure is used only where TrueCap's history doesn't reach back far enough, such as an all-time low from before the coin's exchange listing. Coin pages say which applies.
+  - **Total market cap:** every coin on TrueCap added up (XBT included) at TrueCap's prices, counting everything, the way CoinGecko does. Dominance and the 24h change are calculated from that total.
+  - **Logos:** downloaded once and served from truecap.net (`/logo/<coin id>`), refreshed weekly, so pages don't depend on CoinGecko's image servers.
+  - **XBT's quote prices:** the SPM, XMR, USDT and USDC prices used to convert XBT's pairs come from TrueCap's own live prices. CoinGecko is only asked about a currency TrueCap doesn't list, such as NEOX.
+- **Still from CoinGecko:**
+  - each coin's 24h volume;
+  - total volume, which counts each trade once; XBT's markets are added on top;
+  - supply, names, coin descriptions and links, and the coin-page markets table;
+  - which coins are in the top 250;
+  - prices for the coins no tracked exchange lists, which are mostly tokenized funds, stocks, gold and stablecoins.
 - **Safety check:** while the paid CoinGecko plan updates every minute, TrueCap compares each of its own % changes with CoinGecko's.
   - If one is far off (more than 3 percentage points and more than half the size), CoinGecko's figure is shown instead.
-  - Each such case is listed in a private report at **/api/selfcheck**, which uses the same password as the stats page. The report also shows how many coins use TrueCap's own numbers and the typical difference from CoinGecko's.
+  - Each such case is listed in a private report at **/api/selfcheck**, which uses the same password as the stats page. The report also shows how many coins use TrueCap's own numbers, the typical difference from CoinGecko's, the chart history fill, and disk use.
 - **The plan:**
-  1. Own prices, changes and ranks. **Done.**
-  2. Own charts (**done**: see "Advanced charts") and coin pages, with descriptions kept on TrueCap.
-  3. Own supply for the big coins, where a reliable public source exists.
-  4. Own volume. This probably needs a server in Europe, where Binance and Bybit (the biggest exchanges, which block US servers) can be reached.
-  5. Move to CoinGecko's free plan before the paid year ends: set `refreshSeconds` to 3600 and `checkAgainstCoinGecko` to false.
+  1. Own prices, changes, ranks, charts, all-time highs, totals and logos. **Done.**
+  2. Own volume, counting each trade once across about 10 exchanges. This needs a server in Europe, where Binance, Bybit and OKX (which block US servers) can be reached.
+  3. Own supply for the biggest 30–50 coins, where a reliable public source exists, with CoinGecko as the backup.
+  4. Coin pages: links, categories and markets kept on TrueCap, and TrueCap's own descriptions over time.
+  5. Keep CoinGecko only for spotting which coins belong in the top 250, checked once a day, and move to CoinGecko's free plan before the paid year ends.
 
 ### Top movers
 At the top of the home page: the 5 biggest gainers and 5 biggest losers over 24h or 7d, among listed coins with at least $250K of 24h trading volume. It updates live: as prices stream in, the panel re-sorts itself (at most every 2 seconds), so coins can move in and out of the top 5 without a refresh.
 
 ### Other coin pages
-Data comes from CoinGecko and is fetched when someone opens the page, then kept for about 10 minutes: an all-time high and low, the 24h range, 30-day and 1-year changes, the top 25 markets (with CoinGecko's trust rating for each exchange), a short description (or your own, from `descriptionOverrides`), and links.
+Fetched when someone opens the page, then kept for about 10 minutes. The all-time high and low and the 30-day and 1-year changes come from TrueCap's price history where it reaches back far enough (see above), and the 24h range from TrueCap's own prices. From CoinGecko: the top 25 markets (with CoinGecko's trust rating for each exchange), a short description (or your own, from `descriptionOverrides`), and links.
 
 ### Advanced charts (every coin)
 - **Candle sizes on every chart:** 1m, 5m, 15m, 30m, 1H, 4H, 1D and 1W, as candles or a line. The size a visitor picks is remembered for every chart.
@@ -179,6 +186,7 @@ Set on Render as the environment variable `COINGECKO_API_KEY`. The site works ou
 | `live` | Live prices: `enabled` (true / false), `maxDiffPct` (how far an exchange's price may be from CoinGecko's before it's ignored, default 10), `skipStablecoins`, `exclude` (CoinGecko ids never to stream), the Kraken, Coinbase, Gate.io (with `minVolumeUsd`) and NonKYC feeds, `throttleMs` (most frequent update sent to pages, default 1000), and `pollSeconds` (how often to check Kraken when its stream isn't available, default 5) |
 | `independence` | `ownNumbers`: use TrueCap's own prices, % changes, sparklines and 24h high/low where it has them (true / false). `checkAgainstCoinGecko`: show CoinGecko's figure when TrueCap's is far off, and list it at /api/selfcheck (turn off once CoinGecko only updates hourly) |
 | `charts` | `windows`: how many candles each chart size loads (0 = all). `keepHourlyYears`: `"forever"` (the default) keeps hourly candles forever; a number of years condenses older ones into 4h and daily candles. `topUpMinutes`: how often the latest hourly candles are added (default 15). `cacheSeconds`: how long a minute chart is reused before asking the exchange again |
+| `ownLogos` | `true`: serve coin logos from TrueCap (downloaded once, refreshed weekly); `false`: load them from CoinGecko |
 | `topCoins` | How many coins to list (default 250, including XBT) |
 | `xbt.name`, `xbt.symbol` | XBT's display name and ticker |
 | `xbt.marketCapSupply` | `"total"` (all coins mined so far) or `"max"` (21M) for XBT's market cap |
@@ -207,6 +215,7 @@ Set on Render as the environment variable `COINGECKO_API_KEY`. The site works ou
 | `/api/coin/{id}`, `/api/coin/{id}/ohlc?days=30` | Coin details and candles (from CoinGecko, cached) |
 | `/healthz` | Status check used by Render |
 | `/stats`, `/api/stats?days=30` | Private traffic stats (password) |
+| `/logo/bitcoin` | A coin's logo, served from TrueCap |
 | `/api/selfcheck` | Private: how TrueCap's own % changes compare with CoinGecko's, and the state of each live price stream (same password) |
 
 ---

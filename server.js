@@ -205,6 +205,31 @@ function priceAgo(ms) {
 
 // ---------- refresh ----------
 let snapshot = { status: 'starting', updatedAt: null, mock: MOCK };
+let cgVolume = null; // CoinGecko's total 24h volume (each trade counted once), until TrueCap has its own
+
+// Market-wide totals, at TrueCap's own prices: total market cap = every coin on TrueCap added up
+// (XBT included), dominance and the 24h change from that. Total volume: CoinGecko's figure plus XBT's markets.
+function globalTotals(coins, xbtCoin) {
+  const cap = (c) => (c && c.market_cap > 0 ? c.market_cap : 0);
+  const totalCap = coins.reduce((s, c) => s + cap(c), 0);
+  let before = 0, now = 0; // the same coins' market cap 24 hours ago, from each coin's 24h change
+  for (const c of coins) {
+    const p = c.price_change_percentage_24h_in_currency;
+    if (cap(c) && p != null && isFinite(p) && p > -100) { now += cap(c); before += cap(c) / (1 + p / 100); }
+  }
+  const btc = coins.find((c) => c.id === 'bitcoin'), eth = coins.find((c) => c.id === 'ethereum');
+  const xbt = xbtCoin || coins.find((c) => c.isXbt);
+  return {
+    totalMarketCap: totalCap,
+    totalVolume: cgVolume ? cgVolume.total + ((xbt && xbt.total_volume) || 0) : null,
+    btcDominance: btc && totalCap ? (cap(btc) / totalCap) * 100 : null,
+    btcLabel: btc ? btc.symbol.toUpperCase() : 'BTC',
+    ethDominance: eth && totalCap ? (cap(eth) / totalCap) * 100 : null,
+    xbtDominance: xbt && totalCap ? (cap(xbt) / totalCap) * 100 : null,
+    coinCount: coins.length,
+    change24h: before ? (now / before - 1) * 100 : null,
+  };
+}
 let xbtBase = null; // the exchange rows from the last refresh, re-priced as live trades come in
 
 // Live XBT price: the same volume-weighted blend as a full refresh, with NonKYC's
@@ -245,7 +270,8 @@ function withLive(c) {
 function liveSnapshot() {
   if (!live || snapshot.status !== 'ok') return snapshot;
   const coins = snapshot.coins.map(withLive);
-  return { ...snapshot, coins, xbt: { ...snapshot.xbt, coin: coins.find((c) => c.isXbt) || snapshot.xbt.coin } };
+  const xbtCoin = coins.find((c) => c.isXbt) || snapshot.xbt.coin;
+  return { ...snapshot, coins, global: globalTotals(coins, xbtCoin), xbt: { ...snapshot.xbt, coin: xbtCoin } };
 }
 
 // ---------- pushing live prices to visitors (Server-Sent Events at /api/live) ----------
@@ -428,12 +454,10 @@ async function refresh() {
   for (let p = 1; p <= pages; p++) {
     marketReqs.push(getJson(`${cg}/coins/markets?vs_currency=${vs}&order=market_cap_desc&per_page=${Math.min(250, config.topCoins)}&page=${p}&sparkline=true&price_change_percentage=1h,24h,7d`));
   }
-  const quoteIds = [...new Set(Object.values(config.xbt.quotePricing).filter((v) => !v.startsWith('$')))];
-  const [marketsPages, global, simple] = await Promise.all([
+  const [marketsPages, global] = await Promise.all([
     Promise.all(marketReqs),
-    // Market-wide totals and quote-currency prices change slowly: refresh every 10 min to save API credits.
+    // CoinGecko's total volume (each trade counted once) changes slowly: refresh every 10 min to save API credits.
     cached('cg:global', 10 * 60e3, () => getJson(`${cg}/global`)).catch(() => null),
-    cached('cg:simple', 10 * 60e3, () => getJson(`${cg}/simple/price?ids=${quoteIds.join(',')}&vs_currencies=${vs}`)).catch(() => ({})),
   ]);
   let coins = marketsPages.flat().filter((c) => c.id !== config.xbt.id);
   // Display-name changes from config.json, e.g. Bitcoin -> Bitcoin SHA-256
@@ -442,6 +466,8 @@ async function refresh() {
   coins.forEach((c) => {
     if (renames[c.id]) c.name = renames[c.id];
     if (resym[c.id]) { c.origSymbol = c.symbol; c.symbol = resym[c.id]; }
+    // Logos are served from TrueCap (see getCoinLogo); CoinGecko's link is kept for downloading.
+    if (c.image && config.ownLogos !== false) { c.imageSrc = c.image; c.image = '/logo/' + c.id; }
   });
 
   // Tell the live streams which coins to follow (matched by ticker, checked against CoinGecko's price).
@@ -449,11 +475,19 @@ async function refresh() {
   // TrueCap's own prices, changes and sparklines (CoinGecko's where TrueCap doesn't have them yet).
   if (IND.ownNumbers !== false) applyOwn(coins);
 
-  const quoteUsd = {};
+  // USD prices for XBT's quote currencies (SPM, XMR, USDT…): TrueCap's own live/list prices.
+  // CoinGecko is only asked for a currency TrueCap doesn't list (e.g. NEOX), every 10 minutes.
+  const quoteUsd = {}, missing = [];
   for (const [sym, src] of Object.entries(config.xbt.quotePricing)) {
-    if (src.startsWith('$')) quoteUsd[sym] = Number(src.slice(1));
-    else if (simple[src] && simple[src][vs]) quoteUsd[sym] = simple[src][vs];
-    else { const c = coins.find((k) => k.id === src); if (c) quoteUsd[sym] = c.current_price; }
+    if (src.startsWith('$')) { quoteUsd[sym] = Number(src.slice(1)); continue; }
+    const c = coins.find((k) => k.id === src);
+    const p = livePrice(src) || (c && c.current_price);
+    if (p > 0) quoteUsd[sym] = p; else missing.push([sym, src]);
+  }
+  if (missing.length) {
+    const ids = [...new Set(missing.map(([, src]) => src))].sort().join(',');
+    const simple = await cached('cg:simple:' + ids, 10 * 60e3, () => getJson(`${cg}/simple/price?ids=${ids}&vs_currencies=${vs}`)).catch(() => ({}));
+    for (const [sym, src] of missing) if (simple[src] && simple[src][vs]) quoteUsd[sym] = simple[src][vs];
   }
 
   const xbt = await buildXbt(quoteUsd);
@@ -469,25 +503,12 @@ async function refresh() {
   if (!coins.includes(xbt.coin)) coins[coins.length - 1] = xbt.coin;
   coins.forEach((c, i) => { c.rank = i + 1; });
 
-  // Global stats, with XBT added on top of CoinGecko's totals.
+  // CoinGecko's total volume counts each trade once; XBT's markets are added on top.
   const g = global && global.data;
-  const xbtCap = xbt.coin.market_cap || 0;
-  const totalCap = (g ? g.total_market_cap[vs] : coins.reduce((s, c) => s + (c.market_cap || 0), 0)) + xbtCap;
-  const totalVol = (g ? g.total_volume[vs] : coins.reduce((s, c) => s + (c.total_volume || 0), 0)) + (xbt.coin.total_volume || 0);
-  const btc = coins.find((c) => c.id === 'bitcoin');
-  const eth = coins.find((c) => c.id === 'ethereum');
-
+  cgVolume = g ? { total: g.total_volume[vs], at: Date.now() } : cgVolume;
   snapshot = {
     status: 'ok', mock: MOCK, siteName: SITE, updatedAt: new Date().toISOString(), vs,
-    global: {
-      totalMarketCap: totalCap, totalVolume: totalVol,
-      btcDominance: btc ? (btc.market_cap / totalCap) * 100 : null,
-      btcLabel: btc ? btc.symbol.toUpperCase() : 'BTC',
-      ethDominance: eth ? (eth.market_cap / totalCap) * 100 : null,
-      xbtDominance: (xbtCap / totalCap) * 100,
-      activeCryptos: g ? g.active_cryptocurrencies + 1 : coins.length,
-      cgChange24h: g ? g.market_cap_change_percentage_24h_usd : null,
-    },
+    global: globalTotals(coins, xbt.coin),
     coins,
     xbt: { ...xbt.detail, rank: xbt.coin.rank, coin: xbt.coin, resources: config.xbtResources || null },
   };
@@ -510,6 +531,7 @@ async function loop() {
       setInterval(runBackfill, 6 * 36e5).unref();
       // Chart history: fill each coin's stored candles from its exchange, in the background.
       if (charts) setTimeout(() => charts.start(snapshot.coins.filter((c) => !c.isXbt).map((c) => c.id)), 90e3);
+      if (config.ownLogos !== false) setTimeout(prefetchLogos, 20e3);
     }
   } catch (e) {
     console.error('refresh failed:', e.message);
@@ -681,6 +703,46 @@ async function coinOhlc(id, days) {
   });
 }
 
+// All-time high/low and the 30-day / 1-year change from TrueCap's own price history:
+// hourly closes where TrueCap has them, daily closes before that (closes, not candle wicks,
+// so a momentary spike on one exchange can't become an all-time high).
+// Used when that history reaches back past CoinGecko's all-time high/low date (or TrueCap
+// has at least two years and CoinGecko has none); otherwise CoinGecko's values stay.
+function longStats(id, price) {
+  const DAY = 864e5, now = Date.now();
+  const daily = coinHistory.series(id, '1d', 0);
+  if (daily.length < 30 || !(price > 0)) return null;
+  const hourly = coinHistory.series(id, '1h', 0);
+  const firstHour = hourly.length ? hourly[0].t : Infinity;
+  let hi = { v: price, t: now }, lo = { v: price, t: now };
+  const see = (v, t) => { if (!(v > 0)) return; if (v > hi.v) hi = { v, t }; if (v < lo.v) lo = { v, t }; };
+  for (const k of daily) if (k.t + DAY <= firstHour) see(k.c, k.t);
+  for (const k of hourly) see(k.c, k.t);
+  const closeAt = (t) => { let best = null; for (const k of daily) { if (k.t > t) break; best = k; } return best && t - best.t < 3 * DAY ? best.c : null; };
+  const c30 = closeAt(now - 30 * DAY), c1y = closeAt(now - 365 * DAY);
+  return {
+    since: daily[0].t,
+    ath: hi.v, athDate: new Date(hi.t).toISOString(), athChange: (price / hi.v - 1) * 100,
+    atl: lo.v, atlDate: new Date(lo.t).toISOString(), atlChange: (price / lo.v - 1) * 100,
+    change30d: c30 ? (price / c30 - 1) * 100 : null, change1y: c1y ? (price / c1y - 1) * 100 : null,
+  };
+}
+function withOwnStats(id, d) {
+  const c = (snapshot.coins || []).find((k) => k.id === id);
+  const price = livePrice(id) || (c && c.current_price);
+  const own = longStats(id, price);
+  const out = { ...d };
+  if (c) { out.high24 = c.high_24h ?? d.high24; out.low24 = c.low_24h ?? d.low24; }
+  if (!own) return { ...out, statsSource: 'CoinGecko' };
+  const covers = (iso) => (iso ? own.since <= Date.parse(iso) : own.since <= Date.now() - 2 * 365 * 864e5);
+  let used = 0;
+  if (covers(d.athDate)) { Object.assign(out, { ath: own.ath, athDate: own.athDate, athChange: own.athChange }); used++; }
+  if (covers(d.atlDate)) { Object.assign(out, { atl: own.atl, atlDate: own.atlDate, atlChange: own.atlChange }); used++; }
+  if (own.change30d != null) { out.change30d = own.change30d; used++; }
+  if (own.change1y != null) { out.change1y = own.change1y; used++; }
+  return { ...out, statsSource: used ? 'TrueCap' : 'CoinGecko', historySince: new Date(own.since).toISOString() };
+}
+
 async function apiCoin(res, id, sub, params) {
   try {
     if (sub === 'ohlc') {
@@ -691,7 +753,7 @@ async function apiCoin(res, id, sub, params) {
       const days = [1, 7, 30, 365].includes(Number(params.get('days'))) ? Number(params.get('days')) : 7;
       return send(res, 200, await coinChart(id, days));
     }
-    return send(res, 200, await coinDetail(id));
+    return send(res, 200, withOwnStats(id, await coinDetail(id)));
   } catch (e) {
     const busy = /^429/.test(e.message);
     return send(res, busy ? 429 : 502, { error: busy ? 'CoinGecko is busy. Try again in a minute.' : 'Could not load details: ' + e.message });
@@ -699,6 +761,69 @@ async function apiCoin(res, id, sub, params) {
 }
 
 // XBT logo: downloaded once from config.xbt.logoUrl (Neoxa) and kept in data/.
+// ---------- coin logos, kept on TrueCap (/logo/<coin id>) ----------
+// Each logo is downloaded once from the link CoinGecko gives, saved to the data disk, and served
+// from truecap.net, so pages don't depend on CoinGecko's image servers. Refreshed weekly, or when
+// the link changes. If a download fails, the page is sent to the original link instead.
+const LOGOS_DIR = path.join(DATA_DIR, MOCK ? 'logos-mock' : 'logos');
+const LOGO_TYPES = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp', 'image/gif': 'gif', 'image/svg+xml': 'svg' };
+let logoIndex = {};
+try { logoIndex = JSON.parse(fs.readFileSync(path.join(LOGOS_DIR, 'index.json'), 'utf8')); } catch { logoIndex = {}; }
+const logoJobs = new Map();
+const saveLogoIndex = () => { try { fs.mkdirSync(LOGOS_DIR, { recursive: true }); fs.writeFileSync(path.join(LOGOS_DIR, 'index.json'), JSON.stringify(logoIndex)); } catch { /* next time */ } };
+function getCoinLogo(id) {
+  const c = (snapshot.coins || []).find((k) => k.id === id);
+  const src = c && c.imageSrc, m = logoIndex[id];
+  const file = m && path.join(LOGOS_DIR, m.file);
+  const have = m && fs.existsSync(file);
+  if (have && (!src || (m.src === src && Date.now() - m.at < 7 * 864e5))) return Promise.resolve(m);
+  if (!src) return Promise.resolve(null);
+  if (logoJobs.has(id)) return logoJobs.get(id);
+  const job = (async () => {
+    try {
+      const r = await fetchImpl(src, { headers: { 'user-agent': 'Mozilla/5.0 (TrueCap logos)' } });
+      const type = (r.headers && r.headers.get && r.headers.get('content-type') || '').split(';')[0].trim();
+      if (!r.ok || !LOGO_TYPES[type]) throw new Error('not an image');
+      const buf = Buffer.from(await r.arrayBuffer());
+      if (!buf.length || buf.length > 1024 * 1024) throw new Error('bad size');
+      fs.mkdirSync(LOGOS_DIR, { recursive: true });
+      const name = id.replace(/[^a-z0-9._-]/gi, '_') + '.' + LOGO_TYPES[type];
+      fs.writeFileSync(path.join(LOGOS_DIR, name), buf);
+      if (m && m.file !== name) { try { fs.unlinkSync(path.join(LOGOS_DIR, m.file)); } catch { /* gone */ } }
+      logoIndex[id] = { file: name, type, src, at: Date.now() };
+      saveLogoIndex();
+      return logoIndex[id];
+    } catch { return have ? m : null; } // keep the older copy if there is one
+    finally { logoJobs.delete(id); }
+  })();
+  logoJobs.set(id, job);
+  return job;
+}
+async function serveCoinLogo(res, id) {
+  const m = await getCoinLogo(id);
+  if (m) {
+    try {
+      const buf = fs.readFileSync(path.join(LOGOS_DIR, m.file));
+      res.writeHead(200, { 'content-type': m.type, 'cache-control': 'public, max-age=86400', 'access-control-allow-origin': '*' });
+      return res.end(buf);
+    } catch { /* fall through */ }
+  }
+  const c = (snapshot.coins || []).find((k) => k.id === id);
+  if (c && c.imageSrc) { res.writeHead(302, { location: c.imageSrc, 'cache-control': 'no-store' }); return res.end(); }
+  return send(res, 404, { error: 'No logo for this coin.' });
+}
+// After the first refresh: fetch every logo in the background, one at a time.
+let logosPrefetched = false;
+async function prefetchLogos() {
+  if (logosPrefetched) return;
+  logosPrefetched = true;
+  for (const c of snapshot.coins || []) {
+    if (!c.imageSrc) continue;
+    await getCoinLogo(c.id);
+    await new Promise((r) => setTimeout(r, 250));
+  }
+}
+
 const LOGO_FILE = path.join(DATA_DIR, 'xbt-logo.png');
 async function serveLogo(res) {
   try {
@@ -755,6 +880,8 @@ function serve() {
     }
     // Simple, CoinGecko-shaped endpoints so other tools can consume XBT data.
     if (url.pathname === '/xbt-logo.png') return serveLogo(res);
+    const lg = url.pathname.match(/^\/logo\/([a-z0-9._-]+)$/i);
+    if (lg) return serveCoinLogo(res, lg[1]);
     if (url.pathname === '/api/xbt/candles') { // older endpoint: XBT candles as a plain list
       const iv = CHART_INTERVALS.includes(url.searchParams.get('interval')) ? url.searchParams.get('interval') : '1h';
       return xbtChart(iv).then((d) => send(res, 200, d.candles), (e) => send(res, 502, { error: 'Could not load XBT candles: ' + e.message }));
