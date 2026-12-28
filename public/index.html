@@ -497,7 +497,7 @@ async function renderXbt() {
       <div>
         <h2 style="margin:0">XBT price</h2>
         <div id="xchart"></div>
-        <p style="color:var(--muted);font-size:12px;margin:6px 2px 0">5m–4H candles are built from TrueCap's own price log (the blended price below, recorded every minute). The newest candle moves live as trades happen. 1D candles use <a href="https://xbt.live/data/" target="_blank" rel="noopener"><u>xbt.live's daily reference price</u></a>.</p>
+        <p style="color:var(--muted);font-size:12px;margin:6px 2px 0">XBT's candles are built from TrueCap's blended price across the markets below, and the newest candle moves live as trades happen. Daily and weekly candles use <a href="https://xbt.live/data/" target="_blank" rel="noopener"><u>xbt.live's daily reference price</u></a>.</p>
 
         <h2>Markets</h2>
         <div class="tablewrap"><table class="cmp">
@@ -517,15 +517,28 @@ async function renderXbt() {
     </div>
     ${resourcesHtml(X)}`;
   new XChart($('#xchart'), {
-    key: 'xbt', hasVolume: true, timeframe: '1h',
-    timeframes: [{ id: '5m', label: '5m' }, { id: '15m', label: '15m' }, { id: '1h', label: '1H' }, { id: '4h', label: '4H' }, { id: '1d', label: '1D' }],
-    load: async (tf) => {
-      const r = await fetch('/api/xbt/candles?interval=' + tf); const j = await r.json();
-      if (!r.ok) throw new Error(j.error || 'Chart unavailable.');
-      return j;
-    },
+    key: 'xbt', hasVolume: true, timeframe: '1h', timeframes: CANDLE_SIZES,
+    load: (tf) => loadCandles(c.id, tf),
   });
   syncLive();
+}
+
+// The candle sizes every chart offers, and how a chart gets its candles (/api/candles/<coin>).
+const CANDLE_SIZES = [
+  { id: '1m', label: '1m', title: '1-minute candles (about the last day)' },
+  { id: '5m', label: '5m', title: '5-minute candles (about the last 5 days)' },
+  { id: '15m', label: '15m', title: '15-minute candles (about the last 2 weeks)' },
+  { id: '30m', label: '30m', title: '30-minute candles (about the last month)' },
+  { id: '1h', label: '1H', title: 'Hourly candles (up to about 14 months)' },
+  { id: '4h', label: '4H', title: '4-hour candles (up to about 4½ years)' },
+  { id: '1d', label: '1D', title: 'Daily candles (full history)' },
+  { id: '1w', label: '1W', title: 'Weekly candles (full history)' },
+];
+async function loadCandles(id, tf) {
+  const r = await fetch(`/api/candles/${encodeURIComponent(id)}?interval=${tf}`);
+  const j = await r.json();
+  if (!r.ok) throw new Error(j.error || 'Chart unavailable.');
+  return j;
 }
 
 function drawChart(pts) {
@@ -585,13 +598,8 @@ function renderCoin(id) {
       <div id="mkts"></div>
     </div></div>`;
   new XChart($('#xchart'), {
-    key: c.id, hasVolume: false, timeframe: '30', candleTimeIsEnd: true,
-    timeframes: [{ id: '1', label: '1D' }, { id: '7', label: '7D' }, { id: '30', label: '1M' }, { id: '90', label: '3M' }, { id: '365', label: '1Y' }],
-    load: async (days) => {
-      const r = await fetch(`/api/coin/${encodeURIComponent(c.id)}/ohlc?days=${days}`); const j = await r.json();
-      if (!r.ok) throw new Error(j.error || 'Chart unavailable.');
-      return j;
-    },
+    key: c.id, hasVolume: true, timeframe: '1h', timeframes: CANDLE_SIZES,
+    load: (tf) => loadCandles(c.id, tf),
   });
   loadCoinDetail(c);
   syncLive();

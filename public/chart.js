@@ -103,9 +103,20 @@
   .xc-bar button{border:0;background:none;color:var(--muted);font:inherit;font-size:12px;font-weight:700;padding:5px 9px;border-radius:6px;cursor:pointer;line-height:1.2}
   .xc-bar button:hover{color:var(--fg)}
   .xc-bar button.on{background:var(--bg);color:var(--fg);box-shadow:0 1px 2px rgba(0,0,0,.1)}
+  .xc-bar button:disabled{opacity:.35;cursor:not-allowed}
+  .xc-grp[data-g=tf] button{padding:5px 7px}
+  .xc-src{font-size:11.5px;color:var(--muted);padding:6px 12px 0}
+  .xc-src:empty{display:none}
   .xc-sp{flex:1}
   .xc canvas{display:block;width:100%;touch-action:none}
   .xc-body{position:relative}
+  .xc-bar button[data-act=full]{display:inline-flex;align-items:center;padding:5px 7px}
+  .xc-bar button[data-act=full] svg{width:15px;height:15px}
+  /* Full screen: the browser's own (computers, Android, iPad), or filling the window (iPhone) */
+  .xc:fullscreen{margin:0;border:0;border-radius:0;width:100%;height:100%;overflow:auto;background:var(--bg)}
+  .xc:-webkit-full-screen{margin:0;border:0;border-radius:0;width:100%;height:100%;overflow:auto;background:var(--bg)}
+  @media (max-height:500px){ .xc:fullscreen .xc-hint,.xc.xc-full .xc-hint{display:none} } /* short screens: more room for the chart */
+  .xc.xc-full{position:fixed;inset:0;z-index:1000;margin:0;border:0;border-radius:0;overflow:auto;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
   .xc-legend{position:absolute;left:12px;top:10px;max-width:calc(100% - 100px);font-size:11.5px;pointer-events:none;line-height:1.55;color:var(--muted);text-shadow:0 0 3px var(--bg)}
   .xc-legend b{color:var(--fg);font-weight:600}
   .xc-msg{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font-size:13px;pointer-events:none}
@@ -129,6 +140,8 @@
   }
   @media (min-width:761px){ .xc-hint .mob{display:none} }
   `;
+  const ICON_FULL = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"/></svg>';
+  const ICON_EXIT = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2v4H2M14 6h-4V2M10 14v-4h4M2 10h4v4"/></svg>';
   function injectCss() {
     if (document.getElementById('xc-css')) return;
     const s = document.createElement('style'); s.id = 'xc-css'; s.textContent = css; document.head.appendChild(s);
@@ -137,15 +150,20 @@
   // ---------- chart ----------
   class XChart {
     /**
-     * opts: { key, timeframes:[{id,label}], timeframe, load(tfId) -> Promise<candles>, hasVolume }
+     * opts: { key, timeframes:[{id,label}], timeframe, load(tfId) -> Promise<candles | details>, hasVolume }
      * candles: [{t (ms), o, h, l, c, v?}]
+     * details: { candles (objects, or lists in the order given by `format`), source: {exchange, pair, volumeUnit},
+     *            hasVolume, available: [timeframe ids this coin has], unavailable: message, note }
      */
     constructor(host, opts) {
       injectCss();
       this.host = host; this.opts = opts; host._xchart = this;
       this.ind = Object.assign(JSON.parse(JSON.stringify(DEFAULT_IND)), store.get('xbtcap.ind', {}));
       this.type = store.get('xbtcap.ctype', 'candles');
-      this.tf = opts.timeframe;
+      // The candle size last picked on any chart, if this chart has it.
+      const saved = store.get('xbtcap.tf', null);
+      this.tf = opts.timeframes.some((t) => t.id === saved) ? saved : opts.timeframe;
+      this.meta = {}; this.hasVol = !!opts.hasVolume;
       this.tool = 'cursor'; this.magnet = store.get('xbtcap.magnet', true);
       this.drawings = store.get('xbtcap.draw.' + opts.key, []);
       this.data = []; this.barW = 8; this.end = 0; this.mouse = null; this.pending = null; this.sel = -1; this.drag = null;
@@ -159,7 +177,7 @@
       const root = document.createElement('div'); root.className = 'xc'; this.root = root;
       root.innerHTML = `
         <div class="xc-bar">
-          <div class="xc-grp" data-g="tf">${o.timeframes.map((t) => `<button data-tf="${t.id}">${t.label}</button>`).join('')}</div>
+          <div class="xc-grp" data-g="tf">${o.timeframes.map((t) => `<button data-tf="${t.id}" title="${t.title || t.label + ' candles'}">${t.label}</button>`).join('')}</div>
           <div class="xc-grp" data-g="type"><button data-type="candles" title="Candlesticks">Candles</button><button data-type="line" title="Line">Line</button></div>
           <button data-act="ind" title="Indicators">ƒx Indicators</button>
           <span class="xc-sp"></span>
@@ -171,10 +189,12 @@
           </div>
           <button data-act="magnet" title="Magnet: snap points to candle open/high/low/close">🧲 Snap</button>
           <button data-act="clear" title="Remove all drawings on this coin">Clear</button>
+          <button data-act="full" title="Full screen (Esc to exit)" aria-label="Full screen">${ICON_FULL}</button>
         </div>
         <div class="xc-body"><canvas></canvas>
         <div class="xc-legend"></div>
         <div class="xc-msg">Loading chart…</div></div>
+        <div class="xc-src"></div>
         <div class="xc-hint"><span class="desk">Scroll to zoom · drag to move · double-click to reset · select a drawing and press Delete to remove it</span><span class="mob">Pinch to zoom · drag to move · double-tap to reset · tap a drawing, then <button class="xc-add" data-act="delsel" style="padding:1px 6px">Delete</button></span></div>`;
       this.host.appendChild(root);
       this.cv = root.querySelector('canvas'); this.ctx = this.cv.getContext('2d');
@@ -182,12 +202,13 @@
 
       root.querySelector('.xc-bar').addEventListener('click', (e) => {
         const b = e.target.closest('button'); if (!b) return;
-        if (b.dataset.tf) this.loadTf(b.dataset.tf);
+        if (b.dataset.tf) { store.set('xbtcap.tf', b.dataset.tf); this.loadTf(b.dataset.tf); }
         else if (b.dataset.type) { this.type = b.dataset.type; store.set('xbtcap.ctype', this.type); this.syncBar(); this.draw(); }
         else if (b.dataset.tool) { this.tool = b.dataset.tool; this.pending = null; this.syncBar(); this.draw(); }
         else if (b.dataset.act === 'magnet') { this.magnet = !this.magnet; store.set('xbtcap.magnet', this.magnet); this.syncBar(); }
         else if (b.dataset.act === 'clear') { if (this.drawings.length) { this.drawings = []; this.sel = -1; this.saveDrawings(); this.draw(); } }
         else if (b.dataset.act === 'ind') this.togglePanel();
+        else if (b.dataset.act === 'full') this.toggleFull();
       });
       this.syncBar();
       root.querySelector('.xc-hint').addEventListener('click', (e) => {
@@ -207,13 +228,47 @@
         if (/INPUT|TEXTAREA/.test(document.activeElement && document.activeElement.tagName)) return;
         if ((e.key === 'Delete' || e.key === 'Backspace') && this.sel >= 0) {
           this.drawings.splice(this.sel, 1); this.sel = -1; this.saveDrawings(); this.draw(); e.preventDefault();
-        } else if (e.key === 'Escape') { this.pending = null; this.sel = -1; this.tool = 'cursor'; this.syncBar(); this.draw(); }
+        } else if (e.key === 'Escape') {
+          if (this.root.classList.contains('xc-full')) { this.toggleFull(); return; } // leave window-filling full screen
+          this.pending = null; this.sel = -1; this.tool = 'cursor'; this.syncBar(); this.draw();
+        }
       };
       document.addEventListener('keydown', this.keyHandler);
+      this.fsHandler = () => { // entering or leaving the browser's full screen (also by Esc or a system gesture)
+        if (!document.body.contains(this.root)) { document.removeEventListener('fullscreenchange', this.fsHandler); document.removeEventListener('webkitfullscreenchange', this.fsHandler); return; }
+        this.syncFull(); this.draw();
+      };
+      document.addEventListener('fullscreenchange', this.fsHandler);
+      document.addEventListener('webkitfullscreenchange', this.fsHandler);
       this.ro = new ResizeObserver(() => this.draw());
       this.themeHandler = () => { if (!document.body.contains(this.root)) window.removeEventListener('themechange', this.themeHandler); else this.draw(); };
       window.addEventListener('themechange', this.themeHandler);
       this.ro.observe(this.root);
+    }
+
+    // ---------- full screen ----------
+    isFull() {
+      const fe = document.fullscreenElement || document.webkitFullscreenElement;
+      return fe === this.root || this.root.classList.contains('xc-full');
+    }
+    toggleFull() {
+      const fe = document.fullscreenElement || document.webkitFullscreenElement;
+      if (fe === this.root) { (document.exitFullscreen || document.webkitExitFullscreen).call(document); return; }
+      if (this.root.classList.contains('xc-full')) { // leave window-filling mode
+        this.root.classList.remove('xc-full'); document.body.style.overflow = this.bodyOverflow || '';
+        this.syncFull(); this.draw(); return;
+      }
+      const req = this.root.requestFullscreen || this.root.webkitRequestFullscreen;
+      const fill = () => { // iPhone Safari only allows full screen for videos: fill the window instead
+        this.bodyOverflow = document.body.style.overflow; document.body.style.overflow = 'hidden';
+        this.root.classList.add('xc-full'); this.syncFull(); this.draw();
+      };
+      if (!req) return fill();
+      try { const p = req.call(this.root); if (p && p.catch) p.catch(fill); } catch { fill(); }
+    }
+    syncFull() {
+      const b = this.root.querySelector('[data-act=full]'), on = this.isFull();
+      if (b) { b.innerHTML = on ? ICON_EXIT : ICON_FULL; b.title = on ? 'Exit full screen (Esc)' : 'Full screen (Esc to exit)'; b.setAttribute('aria-label', b.title); b.classList.toggle('on', on); }
     }
 
     syncBar() {
@@ -230,9 +285,20 @@
       this.msg.style.display = 'grid'; this.msg.textContent = 'Loading chart…';
       this.loading = true;
       try {
-        const d = await this.opts.load(tf);
+        let d = await this.opts.load(tf);
         if (tf !== this.tf) return;
         this.loading = false;
+        if (d && !Array.isArray(d)) { // details: candles plus where they come from
+          this.meta = d;
+          const f = d.format;
+          d = (d.candles || []).map((r) => (Array.isArray(r) ? { t: r[0], o: r[1], h: r[2], l: r[3], c: r[4], v: f && f[5] ? r[5] : undefined } : r));
+          this.applyMeta();
+          if (this.meta.available && !this.meta.available.includes(tf)) { // this coin doesn't have that candle size
+            const alt = this.meta.available.includes('1h') ? '1h' : this.meta.available[0];
+            if (alt && alt !== tf) return this.loadTf(alt);
+          }
+          if (this.meta.unavailable) throw new Error(this.meta.unavailable);
+        }
         if (!d || d.length < 2) throw new Error('No chart data for this timeframe yet.');
         this.data = d; this.msg.style.display = 'none';
         this.step = this.medianStep(); this.compute(); this.resetView();
@@ -241,6 +307,22 @@
         this.loading = false;
         this.data = []; this.msg.textContent = e.message || 'Chart unavailable.'; this.draw();
       }
+    }
+
+    // Grey out candle sizes this coin doesn't have; show where the candles come from.
+    applyMeta() {
+      const m = this.meta || {};
+      this.hasVol = m.hasVolume != null ? !!m.hasVolume : !!this.opts.hasVolume;
+      this.root.querySelectorAll('[data-tf]').forEach((b) => {
+        const off = m.available && !m.available.includes(b.dataset.tf);
+        b.disabled = !!off;
+        b.title = off ? 'Not available for this coin' : (this.opts.timeframes.find((t) => t.id === b.dataset.tf) || {}).title || b.textContent + ' candles';
+      });
+      const s = m.source, parts = [];
+      if (s && s.exchange) parts.push(`Candles: ${s.exchange}${s.pair ? ' ' + s.pair : ''}`);
+      if (this.hasVol && s && s.exchange) parts.push(`volume on ${s.exchange}${s.volumeUnit ? ' in ' + s.volumeUnit : ''}`);
+      if (m.note) parts.push(m.note);
+      this.root.querySelector('.xc-src').textContent = parts.join(' · ');
     }
 
     medianStep() {
@@ -293,8 +375,14 @@
     layout() {
       const W = this.root.clientWidth, dpr = window.devicePixelRatio || 1;
       const sub = (this.ind.rsi.on ? 1 : 0) + (this.ind.macd.on ? 1 : 0);
-      const mainH = W < 500 ? Math.round(Math.max(240, W * 0.75)) : Math.max(260, Math.min(420, Math.round(W * 0.48)));
-      const subH = W < 500 ? 80 : 96, axisH = 24, H = mainH + sub * subH + axisH;
+      const subH = W < 500 ? 80 : 96, axisH = 24;
+      let mainH = W < 500 ? Math.round(Math.max(240, W * 0.75)) : Math.max(260, Math.min(420, Math.round(W * 0.48)));
+      if (this.isFull()) { // use all the height the toolbar and notes leave
+        const used = [...this.root.children].filter((el) => !el.classList.contains('xc-body') && getComputedStyle(el).position !== 'absolute').reduce((h, el) => h + el.offsetHeight, 0);
+        const cs = getComputedStyle(this.root), pad = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
+        mainH = Math.max(200, Math.floor(this.root.clientHeight - pad - used - sub * subH - axisH - 2));
+      }
+      const H = mainH + sub * subH + axisH;
       if (this.cv.width !== Math.round(W * dpr) || this.cv.height !== Math.round(H * dpr)) {
         this.cv.width = Math.round(W * dpr); this.cv.height = Math.round(H * dpr); this.cv.style.height = H + 'px';
       }
@@ -380,7 +468,7 @@
       }
 
       // volume
-      if (this.ind.volume.on && this.opts.hasVolume) {
+      if (this.ind.volume.on && this.hasVol) {
         let vmax = 0; for (let i = i0; i <= i1; i++) vmax = Math.max(vmax, d[i].v || 0);
         const vh = m.h * 0.2, bw = Math.max(1, this.barW * 0.7);
         for (let i = i0; i <= i1; i++) {
@@ -558,7 +646,7 @@
       // legend
       const k = d[i], prev = d[i - 1], ch = prev ? (k.c / prev.c - 1) * 100 : 0, col = ch >= 0 ? C.up : C.down;
       const parts = [`<b>${fmtTime(k.t, this.step)}</b>`,
-        `O <b>${fmtPrice(k.o)}</b> H <b>${fmtPrice(k.h)}</b> L <b>${fmtPrice(k.l)}</b> C <b style="color:${col}">${fmtPrice(k.c)}</b> <span style="color:${col}">${ch >= 0 ? '+' : ''}${ch.toFixed(2)}%</span>${this.opts.hasVolume && k.v != null ? ` · Vol <b>${k.v.toLocaleString('en-US', { maximumFractionDigits: 2 })}</b>` : ''}`];
+        `O <b>${fmtPrice(k.o)}</b> H <b>${fmtPrice(k.h)}</b> L <b>${fmtPrice(k.l)}</b> C <b style="color:${col}">${fmtPrice(k.c)}</b> <span style="color:${col}">${ch >= 0 ? '+' : ''}${ch.toFixed(2)}%</span>${this.hasVol && k.v != null ? ` · Vol <b>${k.v.toLocaleString('en-US', { maximumFractionDigits: 2 })}${this.meta.source && this.meta.source.volumeUnit ? ' ' + this.meta.source.volumeUnit : ''}</b>` : ''}`];
       const ov = [];
       this.ind.ema.forEach((e, j) => this.calc.ema[j] && ov.push(`<span style="color:${e.color}">EMA ${e.period} <b>${fmtPrice(this.calc.ema[j][i])}</b></span>`));
       this.ind.sma.forEach((e, j) => this.calc.sma[j] && ov.push(`<span style="color:${e.color}">SMA ${e.period} <b>${fmtPrice(this.calc.sma[j][i])}</b></span>`));
@@ -726,7 +814,7 @@
           <input type="number" min="0.5" max="5" step="0.5" data-k="bb.mult" value="${I.bb.mult}">
           <input type="color" data-k="bb.color" value="${I.bb.color}"></div>
         <h4>Panels</h4>
-        ${this.opts.hasVolume ? `<div class="xc-row"><input type="checkbox" data-k="volume.on" ${I.volume.on ? 'checked' : ''}><label>Volume</label></div>` : ''}
+        ${this.hasVol ? `<div class="xc-row"><input type="checkbox" data-k="volume.on" ${I.volume.on ? 'checked' : ''}><label>Volume</label></div>` : ''}
         <div class="xc-row"><input type="checkbox" data-k="rsi.on" ${I.rsi.on ? 'checked' : ''}><label>RSI length</label>
           <input type="number" min="2" max="200" data-k="rsi.period" value="${I.rsi.period}"></div>
         <div class="xc-row"><input type="checkbox" data-k="macd.on" ${I.macd.on ? 'checked' : ''}><label>MACD</label>
