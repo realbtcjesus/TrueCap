@@ -22,6 +22,11 @@ const DATA_DIR = process.env.DATA_DIR || path.join(ROOT, 'data');
 const HISTORY_FILE = path.join(DATA_DIR, MOCK ? 'history-mock.json' : 'history.json');
 const SITE = config.siteName || 'TrueCap';
 const stats = require('./lib/stats')(path.join(DATA_DIR, MOCK ? 'stats-mock.json' : 'stats.json'));
+// TrueCap's own price history for every coin (see lib/history.js), and gap-filling from exchange candles.
+const coinHistory = require('./lib/history')(path.join(DATA_DIR, MOCK ? 'coin-history-mock' : 'coin-history'));
+const backfill = require('./lib/backfill');
+const IND = config.independence || {};
+for (const sig of ['SIGTERM', 'SIGINT']) process.on(sig, () => { stats.save(); coinHistory.save(); process.exit(0); });
 
 // /stats is private. On a server, set STATS_PASSWORD; without it, only this computer can open it.
 function statsAllowed(req) {
@@ -249,7 +254,12 @@ function broadcast(event, data) {
   for (const c of sseClients) c.res.write(msg);
 }
 if (live) {
-  live.on('price', (id) => { queueLive(id); if (id === 'bitcoin') computeLiveXbt(); });
+  live.on('price', (id) => {
+    const p = livePrice(id);
+    if (p) coinHistory.record(id, p);
+    queueLive(id);
+    if (id === 'bitcoin') computeLiveXbt();
+  });
   live.on('nonkyc', computeLiveXbt);
   setInterval(() => {
     if (!pendingLive.size) return;
@@ -328,6 +338,71 @@ async function buildXbt(quoteUsd) {
   };
 }
 
+// ---------- TrueCap's own numbers ----------
+// Each coin's price comes from the live exchange streams where there is one. Its 1h/24h/7d
+// changes, 7-day sparkline and 24h high/low come from TrueCap's own price history once it
+// covers that period. CoinGecko's figures are the fallback, and (while checkAgainstCoinGecko
+// is on) a safety check: if TrueCap's own figure is far off CoinGecko's, CoinGecko's is shown
+// and the difference is listed in the private self-check report (/api/selfcheck).
+const HOUR_MS = 36e5, DAY_MS = 864e5;
+let selfcheck = null;
+const CHANGES = [['1h', 'price_change_percentage_1h_in_currency', HOUR_MS], ['24h', 'price_change_percentage_24h_in_currency', DAY_MS], ['7d', 'price_change_percentage_7d_in_currency', 7 * DAY_MS]];
+function applyOwn(coins) {
+  const now = Date.now();
+  const sc = { at: new Date(now).toISOString(), coins: coins.length, livePrice: 0, own: { '1h': 0, '24h': 0, '7d': 0, sparkline: 0 }, coinGecko: { '1h': 0, '24h': 0, '7d': 0, sparkline: 0 }, mismatches: [], diffs: { '1h': [], '24h': [], '7d': [] } };
+  const check = IND.checkAgainstCoinGecko !== false;
+  for (const c of coins) {
+    const lp = livePrice(c.id);
+    if (lp && c.current_price > 0) {
+      const k = lp / c.current_price;
+      const adj = (v) => (v == null || !isFinite(v) ? v : ((1 + v / 100) * k - 1) * 100);
+      c.current_price = lp;
+      if (c.market_cap != null) c.market_cap *= k;
+      if (c.fully_diluted_valuation != null) c.fully_diluted_valuation *= k;
+      for (const [, key] of CHANGES) c[key] = adj(c[key]); // CoinGecko's changes, moved to the same price
+      c.priceSource = live.prices[c.id].src; sc.livePrice++;
+    } else c.priceSource = 'CoinGecko';
+    if (!(c.current_price > 0)) continue;
+    coinHistory.record(c.id, c.current_price, now);
+    for (const [name, key, ms] of CHANGES) {
+      const own = coinHistory.change(c.id, c.current_price, ms, now), ref = c[key];
+      if (own == null) { sc.coinGecko[name]++; continue; }
+      if (check && ref != null && isFinite(ref) && Math.abs(own - ref) > Math.max(3, Math.abs(ref) * 0.5)) {
+        sc.coinGecko[name]++; sc.mismatches.push({ id: c.id, change: name, own: +own.toFixed(2), coinGecko: +ref.toFixed(2) }); continue;
+      }
+      if (ref != null && isFinite(ref)) sc.diffs[name].push(Math.abs(own - ref));
+      c[key] = own; if (name === '24h') c.price_change_percentage_24h = own;
+      sc.own[name]++;
+    }
+    const sp = coinHistory.sparkline(c.id, 168, now);
+    if (sp) { sp[sp.length - 1] = c.current_price; c.sparkline_in_7d = { price: sp }; sc.own.sparkline++; } else sc.coinGecko.sparkline++;
+    const r = coinHistory.range(c.id, DAY_MS, now);
+    if (r) { c.high_24h = Math.max(r.high, c.current_price); c.low_24h = Math.min(r.low, c.current_price); }
+  }
+  const median = (a) => { if (!a.length) return null; const b = [...a].sort((x, y) => x - y); return +b[Math.floor(b.length / 2)].toFixed(3); };
+  sc.typicalDifference = Object.fromEntries(Object.entries(sc.diffs).map(([k, v]) => [k, median(v)]));
+  delete sc.diffs;
+  sc.mismatches = sc.mismatches.slice(0, 40);
+  selfcheck = sc;
+}
+
+// Fill gaps in the price history from exchange candles: shortly after starting, then every 6 hours.
+let backfilling = false;
+async function runBackfill() {
+  if (backfilling || !live || snapshot.status !== 'ok') return;
+  backfilling = true;
+  try {
+    const tether = snapshot.coins.find((c) => c.id === 'tether');
+    const prefer = (id) => {
+      let best = null;
+      for (const [s, q] of Object.entries(live.quotes[id] || {})) if (!best || q.vol > best.vol) best = { s: s.toLowerCase(), vol: q.vol };
+      return best && best.s;
+    };
+    await backfill({ ids: snapshot.coins.filter((c) => !c.isXbt).map((c) => c.id), history: coinHistory, marketsFor: live.marketsFor, prefer, fetchImpl, usdt: tether ? tether.current_price : 1 });
+  } catch (e) { console.error('Price history backfill failed:', e.message); }
+  backfilling = false;
+}
+
 async function refresh() {
   const cg = config.coingecko.base;
   const vs = config.vsCurrency;
@@ -353,7 +428,9 @@ async function refresh() {
   });
 
   // Tell the live streams which coins to follow (matched by ticker, checked against CoinGecko's price).
-  if (live) live.setCoins(coins.map((c) => ({ id: c.id, symbol: c.origSymbol || c.symbol, price: c.current_price })));
+  if (live) live.setCoins(coins.map((c) => ({ id: c.id, symbol: c.origSymbol || c.symbol, price: c.current_price })), { usdt: (coins.find((c) => c.id === 'tether') || {}).current_price });
+  // TrueCap's own prices, changes and sparklines (CoinGecko's where TrueCap doesn't have them yet).
+  if (IND.ownNumbers !== false) applyOwn(coins);
 
   const quoteUsd = {};
   for (const [sym, src] of Object.entries(config.xbt.quotePricing)) {
@@ -364,6 +441,7 @@ async function refresh() {
 
   const xbt = await buildXbt(quoteUsd);
   if (xbt.coin.current_price != null) {
+    coinHistory.record(xbt.coin.id, xbt.coin.current_price);
     recordHistory({ t: Date.now(), price: xbt.coin.current_price, cap: xbt.coin.market_cap, volume: xbt.coin.total_volume, height: xbt.detail.supply.height });
   }
 
@@ -399,6 +477,7 @@ async function refresh() {
   console.log(`[${new Date().toISOString()}] refreshed: ${coins.length} coins, XBT $${xbt.coin.current_price?.toFixed(2)} rank #${xbt.coin.rank}, supply ${xbt.detail.supply.supply.toLocaleString()} (${xbt.detail.supply.method})`);
 }
 
+let backfillTimer = null;
 async function loop() {
   try {
     await refresh();
@@ -407,6 +486,10 @@ async function loop() {
     }
     computeLiveXbt();
     if (sseClients.size) broadcast('snap', { updatedAt: snapshot.updatedAt });
+    if (!backfillTimer) { // first good refresh: fill history gaps in 45 s (once the exchange market lists have loaded), then every 6 hours
+      backfillTimer = setTimeout(runBackfill, 45e3);
+      setInterval(runBackfill, 6 * 36e5).unref();
+    }
   } catch (e) {
     console.error('refresh failed:', e.message);
     if (snapshot.status !== 'ok') snapshot = { ...snapshot, status: 'error', error: e.message };
@@ -588,6 +671,10 @@ function serve() {
         return send(res, 200, stats.summary(d));
       }
       return fs.readFile(path.join(ROOT, 'lib', 'stats.html'), (err, buf) => send(res, err ? 500 : 200, err ? 'missing stats page' : buf, 'text/html; charset=utf-8'));
+    }
+    if (url.pathname === '/api/selfcheck') { // private: how TrueCap's own numbers compare with CoinGecko's
+      if (!statsAllowed(req)) return statsDenied(res);
+      return send(res, 200, { ...selfcheck, historyCoins: coinHistory.coinCount(), streams: live ? live.status : null, backfilling });
     }
     if (url.pathname === '/api/snapshot') return send(res, 200, liveSnapshot());
     if (url.pathname === '/api/live') return serveLive(req, res, url.searchParams);

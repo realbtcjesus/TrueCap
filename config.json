@@ -13,7 +13,7 @@
   "refreshSeconds": 60,
   "live": {
     "enabled": true,
-    "_note": "Live prices between refreshes. Every coin Kraken or Coinbase lists against USD streams from there (matched by ticker, and only used while within maxDiffPct of CoinGecko's price; stablecoins skipped). XBT streams from NonKYC's trades, blended with the other XBT markets. Pages get new prices at most once a second (throttleMs).",
+    "_note": "Live prices between refreshes. Every coin Kraken or Coinbase lists against USD, or Gate.io against USDT, streams from there (matched by ticker, and only used while within maxDiffPct of CoinGecko's price; stablecoins skipped). XBT streams from NonKYC's trades, blended with the other XBT markets. Pages get new prices at most once a second (throttleMs).",
     "throttleMs": 1000,
     "pollSeconds": 5,
     "staleSeconds": 900,
@@ -30,6 +30,13 @@
       "url": "wss://ws-feed.exchange.coinbase.com",
       "products": "https://api.exchange.coinbase.com/products"
     },
+    "gate": {
+      "url": "wss://api.gateio.ws/ws/v4/",
+      "pairs": "https://api.gateio.ws/api/v4/spot/currency_pairs",
+      "tickers": "https://api.gateio.ws/api/v4/spot/tickers",
+      "minVolumeUsd": 25000,
+      "_note": "USDT pairs, converted to USD with CoinGecko's Tether price. Pairs with under $25,000 of 24h volume are ignored (Gate lists many small tokens that share tickers with bigger coins)."
+    },
     "nonkyc": {
       "exchange": "NonKYC",
       "url": "wss://ws.nonkyc.io",
@@ -39,6 +46,11 @@
       ],
       "rest": "https://api.nonkyc.io/api/v2/market/getbysymbol/"
     }
+  },
+  "independence": {
+    "_note": "TrueCap's own numbers. ownNumbers: prices from the live exchange streams, and 1h/24h/7d changes, 7-day sparklines and 24h high/low from TrueCap's own price history (kept in the data folder under coin-history). CoinGecko's figures fill in where TrueCap doesn't have them yet. checkAgainstCoinGecko: while CoinGecko updates every minute, show CoinGecko's figure if TrueCap's is far off, and list the difference at /api/selfcheck (same password as the stats page). Turn it off once CoinGecko only updates hourly.",
+    "ownNumbers": true,
+    "checkAgainstCoinGecko": true
   },
   "topCoins": 250,
   "vsCurrency": "usd",
