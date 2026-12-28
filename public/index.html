@@ -312,7 +312,7 @@ function renderChrome() {
     <span>24h Vol: <b>${usd(g.totalVolume, { compact: true })}</b></span>
     <span>Dominance: <b>${esc(g.btcLabel || 'BTC')} ${g.btcDominance?.toFixed(1)}%</b> · <b>ETH ${g.ethDominance?.toFixed(1)}%</b> · <b>XBT ${g.xbtDominance?.toFixed(2)}%</b></span>
     <span style="margin-left:auto">Updated <b>${ago(S.updatedAt)}</b></span>`;
-  $('#foot').innerHTML = `${esc(S.siteName || 'TrueCap')} lists the top ${S.coins.length} coins by market cap. Prices come from CoinGecko, updated live between refreshes from Kraken or Coinbase trades for the coins they list; XBT is computed from its exchanges and on-chain supply.
+  $('#foot').innerHTML = `${esc(S.siteName || 'TrueCap')} lists the top ${S.coins.length} coins by market cap. Prices come live from Kraken, Coinbase and Gate.io trades for the coins they list, and from CoinGecko for the rest; % changes and charts use TrueCap's own price history where it has one. Volume and supply come from CoinGecko. XBT is computed from its exchanges and on-chain supply.
     Market cap = price × supply. Prices are not financial advice. JSON: <a href="/api/v1/coins/markets"><u>/api/v1/coins/markets</u></a> · <a href="/api/xbt"><u>/api/xbt</u></a> · <a href="/api/v1/supply/xbt"><u>/api/v1/supply/xbt</u></a>`;
   const P = S.xbt && S.xbt.resources && S.xbt.resources.partner;
   if (P) $('#foot').insertAdjacentHTML('afterbegin', `<div class="foot-partner">More on XBT: news, guides, tools and data at <a href="${esc(P.url)}" target="_blank" rel="noopener"><b>${esc(P.name)}</b> ↗</a></div>`);
@@ -667,7 +667,7 @@ async function load(first) {
 // The server pushes new prices as trades happen over /api/live: every coin Kraken or
 // Coinbase lists, plus XBT. Every other coin moves when the server's regular refresh lands.
 const LIVE = {}; // coin id -> { p, t, src }
-const LIVE_SRC = { Kraken: 'Kraken', Coinbase: 'Coinbase', exchanges: 'XBT exchanges', demo: 'demo data' };
+const LIVE_SRC = { Kraken: 'Kraken', Coinbase: 'Coinbase', Gate: 'Gate.io', exchanges: 'XBT exchanges', demo: 'demo data' };
 function liveBadge(id) {
   const c = S && S.coins.find((k) => k.id === id);
   const src = (LIVE[id] && LIVE[id].src) || (c && c.live);
