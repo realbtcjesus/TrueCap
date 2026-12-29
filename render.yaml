@@ -18,7 +18,29 @@ services:
         sync: false          # Render will ask you to paste your free CoinGecko key
       - key: STATS_PASSWORD
         sync: false          # password for the private /stats page
+      - key: RELAY_URL
+        sync: false          # the Frankfurt helper's address (see truecap-relay below)
+      - key: RELAY_KEY
+        sync: false          # the same password as the helper's RELAY_KEY
     disk:
       name: truecap-data
       mountPath: /var/data
       sizeGB: 1
+
+  # TrueCap's helper in Frankfurt: reads Binance and Bybit (they refuse US servers) and passes
+  # their prices on to the main site. Give both services the same RELAY_KEY (a long random password),
+  # and give the main site RELAY_URL = this helper's address (e.g. https://truecap-relay.onrender.com).
+  - type: web
+    name: truecap-relay
+    runtime: node
+    region: frankfurt
+    plan: starter
+    buildCommand: echo "No build step needed"
+    startCommand: node relay.js
+    healthCheckPath: /healthz
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: RELAY_KEY
+        sync: false          # the shared password (paste the same one into the main site)

@@ -79,6 +79,25 @@ if (live) {
   });
 }
 
+// ---------- TrueCap's own volume, the Frankfurt helper and CoinPaprika (see lib/volume.js, relay.js, lib/paprika.js) ----------
+const VOL = config.volume || {};
+const RELAY = { url: process.env.RELAY_URL || '', key: process.env.RELAY_KEY || '' };
+const volume = VOL.enabled === false ? null : require('./lib/volume')({
+  fetchImpl, cfg: VOL, relay: RELAY, mock: MOCK,
+  coins: () => (snapshot.coins || []).filter((c) => !c.isXbt).map((c) => ({ id: c.id, symbol: c.origSymbol || c.symbol, price: livePrice(c.id) || c.current_price })),
+});
+const PAP = config.coinpaprika || {};
+const paprika = PAP.enabled === false ? null : require('./lib/paprika')({ fetchImpl, cfg: PAP });
+const relayLive = live && !MOCK && RELAY.url && RELAY.key && VOL.helperLivePrices !== false
+  ? require('./lib/relay-client')({ url: RELAY.url, key: RELAY.key, live }) : null;
+// The volume shown: TrueCap's own once volume.mode is "total" or "all" (and enough exchanges answered).
+function ownVolume() {
+  const v = volume && volume.get();
+  if (!v || !['total', 'all'].includes(VOL.mode)) return null;
+  if (Date.now() - Date.parse(v.at) > 15 * 60e3 || v.exchangesOk < (VOL.minExchanges || 10)) return null;
+  return v;
+}
+
 // CoinGecko has two kinds of key: free "Demo" keys (api.coingecko.com) and paid
 // keys (pro-api.coingecko.com). At startup we try the key on the paid address;
 // if CoinGecko accepts it there we use that, otherwise the free address.
@@ -221,7 +240,7 @@ function globalTotals(coins, xbtCoin) {
   const xbt = xbtCoin || coins.find((c) => c.isXbt);
   return {
     totalMarketCap: totalCap,
-    totalVolume: cgVolume ? cgVolume.total + ((xbt && xbt.total_volume) || 0) : null,
+    ...volumeTotals(xbt),
     btcDominance: btc && totalCap ? (cap(btc) / totalCap) * 100 : null,
     btcLabel: btc ? btc.symbol.toUpperCase() : 'BTC',
     ethDominance: eth && totalCap ? (cap(eth) / totalCap) * 100 : null,
@@ -229,6 +248,14 @@ function globalTotals(coins, xbtCoin) {
     coinCount: coins.length,
     change24h: before ? (now / before - 1) * 100 : null,
   };
+}
+function volumeTotals(xbt) {
+  const xv = (xbt && xbt.total_volume) || 0, own = ownVolume();
+  if (own) {
+    return { totalVolume: own.total + xv, volumeSource: 'TrueCap', volumeExchanges: own.exchangesOk, volumeDex: own.dexOk,
+      volumeBreakdown: { exchanges: own.exchanges.filter((e) => e.ok).map((e) => ({ name: e.name, volume: Math.round(e.volume) })), dex: Math.round(own.dex), xbt: Math.round(xv) } };
+  }
+  return { totalVolume: cgVolume ? cgVolume.total + xv : null, volumeSource: 'CoinGecko' };
 }
 let xbtBase = null; // the exchange rows from the last refresh, re-priced as live trades come in
 
@@ -429,6 +456,28 @@ function applyOwn(coins) {
   selfcheck = sc;
 }
 
+// Self-check: TrueCap's own volume next to CoinGecko's.
+function volumeCheck() {
+  const v = volume && volume.get();
+  if (!v) return { mode: VOL.mode || 'check', note: volume ? 'first count not finished yet' : 'turned off' };
+  const ratios = [];
+  const top = (snapshot.coins || []).filter((c) => !c.isXbt).slice(0, 30).map((c) => {
+    const cg = c.cgVolume || c.total_volume, own = v.coins[c.id] || 0;
+    if (cg > 0 && own > 0) ratios.push(own / cg);
+    return { id: c.id, truecap: Math.round(own), coinGecko: Math.round(cg), ratio: cg > 0 ? +(own / cg).toFixed(2) : null };
+  });
+  ratios.sort((a, b) => a - b);
+  return {
+    mode: VOL.mode || 'check', shownOnSite: ownVolume() ? 'TrueCap' : 'CoinGecko', at: v.at,
+    total: Math.round(v.total), exchanges: Math.round(v.cex), dex: Math.round(v.dex), dexError: v.dexError || undefined,
+    coinGeckoTotal: cgVolume ? Math.round(cgVolume.total) : null, vsCoinGecko: cgVolume ? +(v.total / cgVolume.total).toFixed(3) : null,
+    exchangesAnswering: `${v.exchangesOk} of ${v.exchangesTracked}`,
+    byExchange: v.exchanges.map((e) => (e.ok ? { name: e.name, volume: Math.round(e.volume), pairs: e.pairs, via: e.via, warning: e.warning } : { name: e.name, error: e.error })),
+    typicalCoinVsCoinGecko: ratios.length ? +ratios[Math.floor(ratios.length / 2)].toFixed(2) : null, top30: top,
+    skippedPairs: v.skippedPairs, unpricedPairs: v.unpricedPairs, quoteRates: v.quoteRates,
+  };
+}
+
 // Fill gaps in the price history from exchange candles: shortly after starting, then every 6 hours.
 let backfilling = false;
 async function runBackfill() {
@@ -474,6 +523,13 @@ async function refresh() {
   if (live) live.setCoins(coins.map((c) => ({ id: c.id, symbol: c.origSymbol || c.symbol, price: c.current_price })), { usdt: (coins.find((c) => c.id === 'tether') || {}).current_price });
   // TrueCap's own prices, changes and sparklines (CoinGecko's where TrueCap doesn't have them yet).
   if (IND.ownNumbers !== false) applyOwn(coins);
+  // Each coin's volume from TrueCap's exchanges (volume.mode "all"); CoinGecko's where TrueCap has none.
+  const ov = VOL.mode === 'all' && ownVolume();
+  for (const c of coins) {
+    if (ov && ov.coins[c.id] > 0) { c.cgVolume = c.total_volume; c.total_volume = ov.coins[c.id]; c.volumeSource = 'TrueCap'; }
+    else c.volumeSource = 'CoinGecko';
+  }
+  if (relayLive) relayLive.update();
 
   // USD prices for XBT's quote currencies (SPM, XMR, USDT…): TrueCap's own live/list prices.
   // CoinGecko is only asked for a currency TrueCap doesn't list (e.g. NEOX), every 10 minutes.
@@ -532,6 +588,8 @@ async function loop() {
       // Chart history: fill each coin's stored candles from its exchange, in the background.
       if (charts) setTimeout(() => charts.start(snapshot.coins.filter((c) => !c.isXbt).map((c) => c.id)), 90e3);
       if (config.ownLogos !== false) setTimeout(prefetchLogos, 20e3);
+      if (volume) { const runVol = () => volume.run().catch((e) => console.error('Volume count failed:', e.message)); setTimeout(runVol, MOCK ? 2e3 : 15e3); setInterval(runVol, (VOL.everySeconds || 120) * 1000).unref(); }
+      if (paprika) { setTimeout(paprika.run, 30e3); setInterval(paprika.run, 60e3).unref(); }
     }
   } catch (e) {
     console.error('refresh failed:', e.message);
@@ -867,7 +925,9 @@ function serve() {
     }
     if (url.pathname === '/api/selfcheck') { // private: how TrueCap's own numbers compare with CoinGecko's
       if (!statsAllowed(req)) return statsDenied(res);
-      return send(res, 200, { ...selfcheck, historyCoins: coinHistory.coinCount(), historyDisk: coinHistory.diskUsage(), charts: charts ? charts.status() : null, streams: live ? live.status : null, backfilling });
+      return send(res, 200, { ...selfcheck, volume: volumeCheck(), coinPaprika: paprika && snapshot.coins ? paprika.compare(snapshot.coins, snapshot.global) : null,
+        frankfurtHelper: { configured: !!(RELAY.url && RELAY.key), livePrices: relayLive ? relayLive.status : null },
+        historyCoins: coinHistory.coinCount(), historyDisk: coinHistory.diskUsage(), charts: charts ? charts.status() : null, streams: live ? live.status : null, backfilling });
     }
     if (url.pathname === '/api/snapshot') return send(res, 200, liveSnapshot());
     if (url.pathname === '/api/live') return serveLive(req, res, url.searchParams);
@@ -930,6 +990,11 @@ async function check() {
         console.log(`✔ ${m.exchange} ${r.pair}: last ${r.last}, 24h base vol ${r.baseVolume}${note}`);
       }
     } catch (e) { console.log(`✘ ${m.exchange}: ${e.message}  (${m.endpoint})`); }
+  }
+  const { EXCHANGES, fetchPairs } = require('./lib/tickers');
+  for (const k of (VOL.exchanges || Object.keys(EXCHANGES))) {
+    try { const p = await fetchPairs(fetchImpl, k); console.log(`✔ ${EXCHANGES[k].name}: ${p.length} pairs`); }
+    catch (e) { console.log(`${EXCHANGES[k].relay ? '–' : '✘'} ${EXCHANGES[k].name}: ${e.message}${EXCHANGES[k].relay || e.status === 451 || e.status === 403 ? ' (read through the Frankfurt helper on the live site)' : ''}`); }
   }
   try {
     const s = await resolveSupply(x, fetchImpl);

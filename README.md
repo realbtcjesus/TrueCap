@@ -41,7 +41,7 @@ It's plain Node.js 18 or newer, with no packages to install and no outside chart
 - **Logo:** downloaded once from Neoxa, then kept on disk.
 
 ### Live prices
-- **Prices update live, with no page refresh,** for every coin that Kraken or Coinbase trades against the US dollar, or Gate.io against USDT, plus XBT. That's about 80% of the coins that aren't stablecoins (164 of 204 when this was written), including nearly all of the actively traded ones. When a trade happens:
+- **Prices update live, with no page refresh,** for every coin that Kraken or Coinbase trades against the US dollar, or Gate.io against USDT, plus XBT. Once the Frankfurt helper is connected, Binance's and Bybit's USDT prices are added (see "The Frankfurt helper"). That's about 80% of the coins that aren't stablecoins (164 of 204 when this was written), including nearly all of the actively traded ones. When a trade happens:
   - the price changes and flashes green or red;
   - the % changes and market cap update;
   - the newest chart candle moves.
@@ -68,9 +68,9 @@ TrueCap is gradually moving off CoinGecko (see "The plan" below). Right now:
   - **Total market cap:** every coin on TrueCap added up (XBT included) at TrueCap's prices, counting everything, the way CoinGecko does. Dominance and the 24h change are calculated from that total.
   - **Logos:** downloaded once and served from truecap.net (`/logo/<coin id>`), refreshed weekly, so pages don't depend on CoinGecko's image servers.
   - **XBT's quote prices:** the SPM, XMR, USDT and USDC prices used to convert XBT's pairs come from TrueCap's own live prices. CoinGecko is only asked about a currency TrueCap doesn't list, such as NEOX.
+- **Being tested (own volume):** TrueCap counts its own 24h volume (see "TrueCap's own volume" below) and compares it with CoinGecko's in the self-check report. The site keeps showing CoinGecko's volume until `volume.mode` is switched to `"total"` or `"all"`.
 - **Still from CoinGecko:**
-  - each coin's 24h volume;
-  - total volume, which counts each trade once; XBT's markets are added on top;
+  - each coin's 24h volume and the total volume (until own volume is switched on); XBT's markets are added on top;
   - supply, names, coin descriptions and links, and the coin-page markets table;
   - which coins are in the top 250;
   - prices for the coins no tracked exchange lists, which are mostly tokenized funds, stocks, gold and stablecoins.
@@ -79,10 +79,30 @@ TrueCap is gradually moving off CoinGecko (see "The plan" below). Right now:
   - Each such case is listed in a private report at **/api/selfcheck**, which uses the same password as the stats page. The report also shows how many coins use TrueCap's own numbers, the typical difference from CoinGecko's, the chart history fill, and disk use.
 - **The plan:**
   1. Own prices, changes, ranks, charts, all-time highs, totals and logos. **Done.**
-  2. Own volume, counting each trade once across about 10 exchanges. This needs a server in Europe, where Binance, Bybit and OKX (which block US servers) can be reached.
+  2. Own volume, counting each trade once across 14 exchanges plus decentralized exchanges, with a helper server in Frankfurt for the exchanges that block US servers. **Round 1 built** (volume, helper, CoinPaprika cross-check); round 2 is steadier blended prices and deeper Binance charts.
   3. Own supply for the biggest 30–50 coins, where a reliable public source exists, with CoinGecko as the backup.
   4. Coin pages: links, categories and markets kept on TrueCap, and TrueCap's own descriptions over time.
   5. Keep CoinGecko only for spotting which coins belong in the top 250, checked once a day, and move to CoinGecko's free plan before the paid year ends.
+
+### TrueCap's own volume
+- **What's counted:** every pair on 14 exchanges (Binance, Bybit, OKX, Coinbase, Bitget, Upbit, MEXC, Gate, HTX, KuCoin, Kraken, Crypto.com, Bitfinex, Bitstamp), read from each exchange's full price list every 2 minutes, plus DefiLlama's total for decentralized exchanges (DEXs, every 15 minutes) and XBT's own markets.
+- **Each trade once:** the total counts a BTC/USDT trade once. A coin's own volume counts every pair it's on, on either side, the usual way (so USDT's volume is large).
+- **Dollar values:** stablecoins and coins at TrueCap's prices. Other quote currencies (EUR, KRW, TRY…) are worked out from the exchanges' own pairs. A pair whose price is more than 25% off the coin's TrueCap price is left out; it's usually a different coin with the same ticker.
+- **What's shown:** set by `volume.mode` in config.json:
+  - `"check"` (now): counted and compared in the self-check report; the site shows CoinGecko's.
+  - `"total"`: the site's total volume is TrueCap's own, labelled "14 exchanges + DEXs", with a per-exchange breakdown on hover.
+  - `"all"`: each coin's volume too (DEXs aren't included per coin; coins those exchanges don't list keep CoinGecko's figure).
+  - If fewer than `minExchanges` (10) exchanges answer, the site shows CoinGecko's figure until they're back.
+- **Expect a smaller number than CoinGecko's:** CoinGecko adds up hundreds of exchanges, so TrueCap's total will be lower. The self-check report shows the ratio.
+
+### The Frankfurt helper (`relay.js`)
+Binance and Bybit refuse servers in the US, where truecap.net runs. A second, small Render service in Frankfurt (`truecap-relay`, Starter plan) reads them and passes the data on:
+- their full price lists, for the volume count;
+- live Binance prices (every 2 seconds) and Bybit prices (every 10 seconds), added to the live price streams.
+Any other exchange that starts refusing US servers is read through the helper automatically. The helper has no web pages, and answers only requests carrying the shared password (`RELAY_KEY`). Without it, everything else keeps working; Binance and Bybit are just left out.
+
+### CoinPaprika cross-check
+CoinPaprika's free list of the top 2,000 coins (every 10 minutes) and its market totals (every 30 minutes), no key needed, about 5,800 of the free plan's 20,000 requests a month. It's a second opinion in the self-check report: coins whose price differs by more than 5%, the typical price difference, and how TrueCap's total market cap and volume compare. Nothing on the site uses it yet.
 
 ### Top movers
 At the top of the home page: the 5 biggest gainers and 5 biggest losers over 24h or 7d, among listed coins with at least $250K of 24h trading volume. It updates live: as prices stream in, the panel re-sorts itself (at most every 2 seconds), so coins can move in and out of the top 5 without a refresh.
@@ -168,6 +188,20 @@ Open **https://truecap.net/stats** to see visitors today and active now, daily v
 - **Your own visits** aren't counted on any browser where you've opened /stats. A checkbox there turns this on or off.
 - The totals are kept in `stats.json` on the Render disk for about 400 days.
 
+### Frankfurt helper setup (one time)
+1. **Make a password:** a long random one (at least 16 characters, letters and numbers), e.g. from a password manager. This is `RELAY_KEY`.
+2. **Create the helper:** in Render, click **New → Web Service**, pick the TrueCap repository, and set:
+   - **Name:** `truecap-relay`
+   - **Region:** **Frankfurt (EU Central)**
+   - **Build command:** `echo "No build step needed"`
+   - **Start command:** `node relay.js`
+   - **Instance type:** Starter
+   - **Environment:** add `RELAY_KEY` (the password) and `NODE_VERSION` = `22`
+   - **Health check path** (under Advanced): `/healthz`
+3. **Copy its address** from the top of its page, e.g. `https://truecap-relay.onrender.com`.
+4. **Connect the main site:** open the **truecap** service → **Environment**, add `RELAY_URL` (the address) and `RELAY_KEY` (the same password), and save. The site restarts.
+5. **Check:** open https://truecap.net/api/selfcheck: `frankfurtHelper.livePrices.state` should say `connected`, and under `volume`, Binance and Bybit should show `"via": "Frankfurt helper"`.
+
 ### CoinGecko key
 Set on Render as the environment variable `COINGECKO_API_KEY`. The site works out on its own whether the key is a free **Demo** key or a **paid** key, and uses the matching CoinGecko address. The startup log says which. Normal use takes about 30,000 requests a month, plus whatever visitors use opening coin pages. Your usage is shown in CoinGecko's Developer Dashboard.
 
@@ -183,9 +217,11 @@ Set on Render as the environment variable `COINGECKO_API_KEY`. The site works ou
 | `descriptionOverrides` | Your own "About" text for a coin, in place of CoinGecko's |
 | `xbtResources` | The wallets / spend / exchanges / explorers / learn lists on the XBT page, and the safety tips |
 | `refreshSeconds` | How often every coin's data refreshes from CoinGecko (60 = once a minute) |
-| `live` | Live prices: `enabled` (true / false), `maxDiffPct` (how far an exchange's price may be from CoinGecko's before it's ignored, default 10), `skipStablecoins`, `exclude` (CoinGecko ids never to stream), the Kraken, Coinbase, Gate.io (with `minVolumeUsd`) and NonKYC feeds, `throttleMs` (most frequent update sent to pages, default 1000), and `pollSeconds` (how often to check Kraken when its stream isn't available, default 5) |
+| `live` | Live prices: `enabled` (true / false), `maxDiffPct` (how far an exchange's price may be from CoinGecko's before it's ignored, default 10), `skipStablecoins`, `exclude` (CoinGecko ids never to stream), the Kraken, Coinbase, Gate.io, Binance and Bybit (with `minVolumeUsd`) and NonKYC feeds, `throttleMs` (most frequent update sent to pages, default 1000), and `pollSeconds` (how often to check Kraken when its stream isn't available, default 5) |
 | `independence` | `ownNumbers`: use TrueCap's own prices, % changes, sparklines and 24h high/low where it has them (true / false). `checkAgainstCoinGecko`: show CoinGecko's figure when TrueCap's is far off, and list it at /api/selfcheck (turn off once CoinGecko only updates hourly) |
 | `charts` | `windows`: how many candles each chart size loads (0 = all). `keepHourlyYears`: `"forever"` (the default) keeps hourly candles forever; a number of years condenses older ones into 4h and daily candles. `topUpMinutes`: how often the latest hourly candles are added (default 15). `cacheSeconds`: how long a minute chart is reused before asking the exchange again |
+| `volume` | TrueCap's own volume: `mode` (`"check"`, `"total"` or `"all"`, see "TrueCap's own volume"), `everySeconds` (default 120), `minExchanges` (default 10), `maxDiffPct` (default 25), `exchanges` (which to count), `defillama` and `dexEverySeconds` (DEX total), `helperLivePrices` (live Binance and Bybit prices through the helper) |
+| `coinpaprika` | The CoinPaprika cross-check: `enabled`, `everySeconds` (default 600), `globalEverySeconds` (default 1800) |
 | `ownLogos` | `true`: serve coin logos from TrueCap (downloaded once, refreshed weekly); `false`: load them from CoinGecko |
 | `topCoins` | How many coins to list (default 250, including XBT) |
 | `xbt.name`, `xbt.symbol` | XBT's display name and ticker |
@@ -197,7 +233,7 @@ Set on Render as the environment variable `COINGECKO_API_KEY`. The site works ou
 | `xbt.candles.dailyUrl` | Where daily XBT candles come from (xbt.live) |
 | `xbt.logoUrl` | Where the XBT logo is downloaded from |
 
-**Environment variables** (set on Render): `COINGECKO_API_KEY`; `STATS_PASSWORD`, which turns on the /stats page; `DATA_DIR`, the folder for price history (XBT's and every coin's), visitor stats and the logo (`/var/data`, a persistent disk); and `PORT`.
+**Environment variables** (set on Render): `COINGECKO_API_KEY`; `STATS_PASSWORD`, which turns on the /stats page; `RELAY_URL` and `RELAY_KEY`, which connect the Frankfurt helper; `DATA_DIR`, the folder for price history (XBT's and every coin's), visitor stats and the logo (`/var/data`, a persistent disk); and `PORT`.
 
 ---
 
@@ -216,7 +252,7 @@ Set on Render as the environment variable `COINGECKO_API_KEY`. The site works ou
 | `/healthz` | Status check used by Render |
 | `/stats`, `/api/stats?days=30` | Private traffic stats (password) |
 | `/logo/bitcoin` | A coin's logo, served from TrueCap |
-| `/api/selfcheck` | Private: how TrueCap's own % changes compare with CoinGecko's, and the state of each live price stream (same password) |
+| `/api/selfcheck` | Private: how TrueCap's own % changes and volume compare with CoinGecko's and CoinPaprika's, the Frankfurt helper, and the state of each live price stream (same password) |
 
 ---
 
@@ -227,7 +263,13 @@ server.js              the server: fetches data, ranks coins, serves the site an
 config.json            settings (see above)
 lib/supply.js          XBT supply: block height → coins issued
 lib/markets.js         reads each exchange's price format and averages the prices
-lib/live.js            live price streams from Kraken, Coinbase, Gate.io and NonKYC (XBT)
+lib/live.js            live price streams from Kraken, Coinbase, Gate.io and NonKYC (XBT), plus Binance and Bybit via the helper
+lib/tickers.js         reads the full price list of each of the 14 exchanges
+lib/volume.js          TrueCap's own 24h volume
+lib/relay-client.js    live Binance and Bybit prices from the Frankfurt helper
+lib/paprika.js         the CoinPaprika cross-check
+relay.js               the Frankfurt helper (a separate small service)
+render.yaml            Render settings for both services
 lib/history.js         TrueCap's own price history for every coin
 lib/backfill.js        fills gaps in recent price history from exchange candles
 lib/exchange-candles.js  reads candles from Gate.io, Coinbase and Kraken
