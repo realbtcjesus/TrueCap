@@ -68,9 +68,9 @@ TrueCap is gradually moving off CoinGecko (see "The plan" below). Right now:
   - **Total market cap:** every coin on TrueCap added up (XBT included) at TrueCap's prices, counting everything, the way CoinGecko does. Dominance and the 24h change are calculated from that total.
   - **Logos:** downloaded once and served from truecap.net (`/logo/<coin id>`), refreshed weekly, so pages don't depend on CoinGecko's image servers.
   - **XBT's quote prices:** the SPM, XMR, USDT and USDC prices used to convert XBT's pairs come from TrueCap's own live prices. CoinGecko is only asked about a currency TrueCap doesn't list, such as NEOX.
-- **Being tested (own volume):** TrueCap counts its own 24h volume (see "TrueCap's own volume" below) and compares it with CoinGecko's in the self-check report. The site keeps showing CoinGecko's volume until `volume.mode` is switched to `"total"` or `"all"`.
+- **Total 24h volume:** TrueCap's own count across 28 exchanges plus DEXs (see "TrueCap's own volume" below).
 - **Still from CoinGecko:**
-  - each coin's 24h volume and the total volume (until own volume is switched on); XBT's markets are added on top;
+  - each coin's 24h volume;
   - supply, names, coin descriptions and links, and the coin-page markets table;
   - which coins are in the top 250;
   - prices for the coins no tracked exchange lists, which are mostly tokenized funds, stocks, gold and stablecoins.
@@ -93,8 +93,8 @@ TrueCap is gradually moving off CoinGecko (see "The plan" below). Right now:
 - **Dollar values:** stablecoins and coins at TrueCap's prices. Other quote currencies (EUR, KRW, TRY…) are worked out from the exchanges' own pairs. A pair whose price is more than 25% off the coin's TrueCap price is left out; it's usually a different coin with the same ticker.
 - **Only real coins:** a pair is counted only if its coin is on TrueCap or in CoinPaprika's top 2,000 (price-checked the same way, and not counting the tokenized stocks CoinPaprika also lists). That leaves out exchanges' own tokenized stocks (Bitget alone reports well over $100B a day on those, which CoinGecko doesn't count) and tiny tokens. The self-check report shows how much was left out on each exchange (`leftOut`). Set `volume.onlyKnownCoins` to `false` to count everything.
 - **What's shown:** set by `volume.mode` in config.json:
-  - `"check"` (now): counted and compared in the self-check report; the site shows CoinGecko's.
-  - `"total"`: the site's total volume is TrueCap's own, labelled "28 exchanges + DEXs" (the number that answered), with a per-exchange breakdown on hover.
+  - `"check"`: counted and compared in the self-check report; the site shows CoinGecko's.
+  - `"total"` (now, since Dec 29, 2026): the site's total volume is TrueCap's own, labelled "28 exchanges + DEXs" (the number that answered), with a per-exchange breakdown on hover.
   - `"all"`: each coin's volume too (DEXs aren't included per coin; coins those exchanges don't list keep CoinGecko's figure).
   - If fewer than `minExchanges` (20) exchanges answer, the site shows CoinGecko's figure until they're back.
 - **Expect a smaller number than CoinGecko's:** CoinGecko adds up hundreds of exchanges, so TrueCap's total will be lower. The self-check report shows the ratio.
