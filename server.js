@@ -81,13 +81,14 @@ if (live) {
 
 // ---------- TrueCap's own volume, the Frankfurt helper and CoinPaprika (see lib/volume.js, relay.js, lib/paprika.js) ----------
 const VOL = config.volume || {};
+const PAP = config.coinpaprika || {};
+const paprika = PAP.enabled === false ? null : require('./lib/paprika')({ fetchImpl, cfg: PAP });
 const RELAY = { url: process.env.RELAY_URL || '', key: process.env.RELAY_KEY || '' };
 const volume = VOL.enabled === false ? null : require('./lib/volume')({
   fetchImpl, cfg: VOL, relay: RELAY, mock: MOCK,
   coins: () => (snapshot.coins || []).filter((c) => !c.isXbt).map((c) => ({ id: c.id, symbol: c.origSymbol || c.symbol, price: livePrice(c.id) || c.current_price })),
+  known: () => (paprika ? paprika.list() : []),
 });
-const PAP = config.coinpaprika || {};
-const paprika = PAP.enabled === false ? null : require('./lib/paprika')({ fetchImpl, cfg: PAP });
 const relayLive = live && !MOCK && RELAY.url && RELAY.key && VOL.helperLivePrices !== false
   ? require('./lib/relay-client')({ url: RELAY.url, key: RELAY.key, live }) : null;
 // The volume shown: TrueCap's own once volume.mode is "total" or "all" (and enough exchanges answered).
@@ -472,8 +473,9 @@ function volumeCheck() {
     total: Math.round(v.total), exchanges: Math.round(v.cex), dex: Math.round(v.dex), dexError: v.dexError || undefined,
     coinGeckoTotal: cgVolume ? Math.round(cgVolume.total) : null, vsCoinGecko: cgVolume ? +(v.total / cgVolume.total).toFixed(3) : null,
     exchangesAnswering: `${v.exchangesOk} of ${v.exchangesTracked}`,
-    byExchange: v.exchanges.map((e) => (e.ok ? { name: e.name, volume: Math.round(e.volume), pairs: e.pairs, via: e.via, warning: e.warning } : { name: e.name, error: e.error })),
+    byExchange: v.exchanges.map((e) => (e.ok ? { name: e.name, volume: Math.round(e.volume), pairs: e.pairs, leftOut: Math.round(e.leftOut || 0), via: e.via, warning: e.warning } : { name: e.name, error: e.error })),
     typicalCoinVsCoinGecko: ratios.length ? +ratios[Math.floor(ratios.length / 2)].toFixed(2) : null, top30: top,
+    onlyKnownCoins: v.onlyKnownCoins, knownCoins: v.knownCoins, leftOutUnknownTokens: { pairs: v.unknownPairs, volume: Math.round(v.unknownUsd) },
     skippedPairs: v.skippedPairs, unpricedPairs: v.unpricedPairs, quoteRates: v.quoteRates,
   };
 }
@@ -588,8 +590,8 @@ async function loop() {
       // Chart history: fill each coin's stored candles from its exchange, in the background.
       if (charts) setTimeout(() => charts.start(snapshot.coins.filter((c) => !c.isXbt).map((c) => c.id)), 90e3);
       if (config.ownLogos !== false) setTimeout(prefetchLogos, 20e3);
-      if (volume) { const runVol = () => volume.run().catch((e) => console.error('Volume count failed:', e.message)); setTimeout(runVol, MOCK ? 2e3 : 15e3); setInterval(runVol, (VOL.everySeconds || 120) * 1000).unref(); }
-      if (paprika) { setTimeout(paprika.run, 30e3); setInterval(paprika.run, 60e3).unref(); }
+      if (volume) { const runVol = () => volume.run().catch((e) => console.error('Volume count failed:', e.message)); setTimeout(runVol, MOCK ? 5e3 : 45e3); setInterval(runVol, (VOL.everySeconds || 120) * 1000).unref(); }
+      if (paprika) { setTimeout(paprika.run, MOCK ? 1e3 : 10e3); setInterval(paprika.run, 60e3).unref(); }
     }
   } catch (e) {
     console.error('refresh failed:', e.message);
