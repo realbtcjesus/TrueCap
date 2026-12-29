@@ -248,6 +248,13 @@ let S = null, page = 1, sortKey = 'rank', sortDir = 1, query = '', chartDays = 7
 const PER = 100;
 
 // ---------- formatting ----------
+// Hover text for the 24h volume: where it comes from, and (TrueCap's own) the breakdown by exchange.
+function volTitle(g) {
+  if (g.volumeSource !== 'TrueCap' || !g.volumeBreakdown) return "All crypto trading in the last 24 hours, each trade counted once (CoinGecko's figure, plus XBT's markets)";
+  const b = g.volumeBreakdown, line = (n, v) => `${n}: ${usd(v, { compact: true })}`;
+  return [`All trading in the last 24 hours on ${b.exchanges.length} exchanges${b.dex ? ' and decentralized exchanges (DEXs)' : ''}, each trade counted once:`, '',
+    ...b.exchanges.map((e) => line(e.name, e.volume)), ...(b.dex ? [line('DEXs (DefiLlama)', b.dex)] : []), ...(b.xbt ? [line('XBT markets', b.xbt)] : [])].join('\n');
+}
 function usd(v, opts = {}) {
   if (v == null || !isFinite(v)) return '—';
   const a = Math.abs(v);
@@ -309,7 +316,7 @@ function renderChrome() {
   $('#ticker').innerHTML = `
     <span>Coins: <b>${num(g.coinCount ?? g.activeCryptos)}</b></span>
     <span>Market Cap: <b>${usd(g.totalMarketCap, { compact: true })}</b></span>
-    <span>24h Vol: <b>${usd(g.totalVolume, { compact: true })}</b></span>
+    <span title="${esc(volTitle(g))}">24h Vol: <b>${usd(g.totalVolume, { compact: true })}</b></span>
     <span>Dominance: <b>${esc(g.btcLabel || 'BTC')} ${g.btcDominance?.toFixed(1)}%</b> · <b>ETH ${g.ethDominance?.toFixed(1)}%</b> · <b>XBT ${g.xbtDominance?.toFixed(2)}%</b></span>
     <span style="margin-left:auto">Updated <b>${ago(S.updatedAt)}</b></span>`;
   $('#foot').innerHTML = `${esc(S.siteName || 'TrueCap')} lists the top ${S.coins.length} coins by market cap. Prices come live from Kraken, Coinbase and Gate.io trades for the coins they list, and from CoinGecko for the rest; % changes and charts use TrueCap's own price history where it has one. Volume and supply come from CoinGecko. XBT is computed from its exchanges and on-chain supply.
@@ -382,6 +389,9 @@ function renderList() {
   const pages = Math.max(1, Math.ceil(list.length / PER));
   page = Math.min(page, pages);
   const rows = list.slice((page - 1) * PER, page * PER);
+  const volColTitle = () => (S.coins || []).some((c) => c.volumeSource === 'TrueCap')
+    ? `Each coin's trading in the last 24 hours on the ${g.volumeExchanges || 14} exchanges ${S.siteName || 'TrueCap'} tracks, on either side of a pair (decentralized exchanges not included). Coins those exchanges don't list show CoinGecko's figure.`
+    : "Each coin's trading in the last 24 hours (CoinGecko's figure)";
   const th = (k, label, cls = '') => `<th class="${cls}" data-k="${k}">${label}${sortKey === k ? (sortDir > 0 ? ' ↑' : ' ↓') : ''}</th>`;
 
   $('#app').innerHTML = `
@@ -390,7 +400,7 @@ function renderList() {
       XBT is listed here at <b>#${x.rank}</b> with a supply of <b>${num(x.circulating_supply)} XBT</b>.</p>
     <div class="cards">
       <div class="card" title="Every coin on ${esc(S.siteName || 'TrueCap')} added up, at ${esc(S.siteName || 'TrueCap')}'s prices"><div class="k">Market Cap</div><div class="v">${usd(g.totalMarketCap, { compact: true })}</div><div class="s">${pct(g.change24h ?? g.cgChange24h)}</div></div>
-      <div class="card" title="All crypto trading in the last 24 hours, each trade counted once (CoinGecko's figure, plus XBT's markets)"><div class="k">24h Trading Volume</div><div class="v">${usd(g.totalVolume, { compact: true })}</div></div>
+      <div class="card" title="${esc(volTitle(g))}"><div class="k">24h Trading Volume</div><div class="v">${usd(g.totalVolume, { compact: true })}</div>${g.volumeSource === 'TrueCap' ? `<div class="s muted">${g.volumeExchanges} exchanges${g.volumeDex ? ' + DEXs' : ''}</div>` : ''}</div>
       <div class="card"><div class="k">${esc(g.btcLabel || 'BTC')} Dominance</div><div class="v">${g.btcDominance?.toFixed(2)}%</div><div class="s muted">ETH ${g.ethDominance?.toFixed(2)}%</div></div>
       <a class="card" id="xbtcard" href="#xbt" style="border-color:var(--accent)"><div class="k">XBT</div><div class="v">${usd(x.current_price)}</div><div class="s">Cap ${usd(x.market_cap, { compact: true })} · rank #${x.rank}</div></a>
     </div>
@@ -400,7 +410,7 @@ function renderList() {
       <button data-view="watch" class="${view === 'watch' ? 'on' : ''}">★ Watchlist <span class="cnt" id="wcount">${watch.size}</span></button>
     </div>
     <div class="tablewrap"><table class="coins">
-      <thead><tr><th class="l c-star"></th>${th('rank', '#', 'l c-rank')}${th('name', 'Name', 'l')}${th('price', 'Price')}${th('h1', '1h %', 'c-1h')}${th('h24', '24h %', 'c-24h')}${th('d7', '7d %', 'c-7d')}${th('cap', 'Market Cap')}${th('vol', 'Volume (24h)', 'c-vol')}${th('supply', 'Circulating Supply', 'c-sup')}<th class="c-spark">Last 7 Days</th></tr></thead>
+      <thead><tr><th class="l c-star"></th>${th('rank', '#', 'l c-rank')}${th('name', 'Name', 'l')}${th('price', 'Price')}${th('h1', '1h %', 'c-1h')}${th('h24', '24h %', 'c-24h')}${th('d7', '7d %', 'c-7d')}${th('cap', 'Market Cap')}${th('vol', `<span title="${esc(volColTitle())}">Volume (24h)</span>`, 'c-vol')}${th('supply', 'Circulating Supply', 'c-sup')}<th class="c-spark">Last 7 Days</th></tr></thead>
       <tbody>${rows.map(rowHtml).join('') || `<tr><td colspan="11" class="l empty">${view === 'watch' && !watch.size ? 'Your watchlist is empty. Tap the ☆ next to any coin to add it.' : query ? `No coins match “${esc(query)}”.` : 'None of your watchlist coins are in the current list.'}</td></tr>`}</tbody>
     </table></div>
     <div class="pager">${pages < 2 ? '' : Array.from({ length: pages }, (_, i) => `<button data-p="${i + 1}" class="${i + 1 === page ? 'on' : ''}">${i + 1}</button>`).join('')}</div>`;
