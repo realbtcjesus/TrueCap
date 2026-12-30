@@ -81,6 +81,7 @@ td.rank{color:var(--muted);width:44px}
 .pager{display:flex;justify-content:center;gap:6px;margin:22px 0 40px}
 .pager button{border:1px solid var(--line);background:var(--bg);color:var(--fg);border-radius:8px;padding:6px 12px;font:inherit;font-weight:600;cursor:pointer}
 .pager button.on{background:var(--brand);color:var(--bg)}
+.pager .gap{align-self:center;color:var(--muted)}
 .tablewrap{overflow-x:auto}
 footer{border-top:1px solid var(--line);color:var(--muted);font-size:12px;padding:22px 0 40px}
 .foot-partner{font-size:13.5px;color:var(--fg);margin-bottom:8px}
@@ -98,6 +99,7 @@ span.muted{color:var(--muted)}
 @keyframes flashUp{0%{background:rgba(22,163,74,.28)}100%{background:transparent}}
 @keyframes flashDown{0%{background:rgba(220,38,38,.25)}100%{background:transparent}}
 .livebadge{display:inline-flex;align-items:center;gap:5px;vertical-align:middle;margin-left:10px;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;letter-spacing:.02em;color:var(--up);background:rgba(22,163,74,.12)}
+.livebadge[hidden]{display:none}
 .livebadge i{width:7px;height:7px;border-radius:50%;background:var(--up);animation:livePulse 1.6s infinite}
 @keyframes livePulse{0%{box-shadow:0 0 0 0 rgba(22,163,74,.6)}70%{box-shadow:0 0 0 6px rgba(22,163,74,0)}100%{box-shadow:0 0 0 0 rgba(22,163,74,0)}}
 @media (prefers-reduced-motion:reduce){.flash-up,.flash-down,.livebadge i{animation:none}}
@@ -246,6 +248,40 @@ document.addEventListener('click', (e) => {
 }, true);
 let S = null, page = 1, sortKey = 'rank', sortDir = 1, query = '', chartDays = 7;
 const PER = 100;
+// ---------- the listed tier (CoinPaprika's top 2,000 beyond the full-tier coins) ----------
+// The snapshot carries the full-tier coins plus the few listed coins ranked among them (listedTop);
+// the rest load from /api/listed when needed (page 3 onwards, search, sorting, a listed coin's page).
+let LISTED = null, listedAt = 0, listedJob = null;
+const SPARKS = {}; // listed coin id -> 7-day sparkline
+function allCoins() {
+  const out = [...S.coins], seen = new Set(out.map((c) => c.id));
+  for (const c of LISTED || S.listedTop || []) if (!seen.has(c.id)) { seen.add(c.id); out.push(c); }
+  return out;
+}
+const findCoin = (id) => S && (S.coins.find((k) => k.id === id) || (LISTED || []).find((k) => k.id === id) || (S.listedTop || []).find((k) => k.id === id));
+function loadListed(force) {
+  if (!S || !S.listedCount) return Promise.resolve();
+  if (LISTED && !force && Date.now() - listedAt < 110e3) return Promise.resolve();
+  if (!listedJob) listedJob = fetch('/api/listed').then((r) => r.json()).then((j) => {
+    for (const c of j.coins || []) if (SPARKS[c.id]) c.sparkline_in_7d = { price: SPARKS[c.id] };
+    LISTED = j.coins || []; listedAt = Date.now();
+  }).catch(() => {}).finally(() => { listedJob = null; });
+  return listedJob;
+}
+// Sparklines for the listed coins on screen, fetched for just those rows.
+async function fillSparks() {
+  const ids = [...document.querySelectorAll('tr.coin[data-tier="listed"]')].map((tr) => tr.dataset.id).filter((id) => !SPARKS[id]);
+  if (!ids.length) return;
+  try {
+    const j = await (await fetch('/api/sparks?ids=' + encodeURIComponent(ids.join(',')))).json();
+    for (const [id, arr] of Object.entries(j)) {
+      SPARKS[id] = arr;
+      const c = findCoin(id); if (c) c.sparkline_in_7d = { price: arr };
+      const cell = document.querySelector(`tr.coin[data-id="${CSS.escape(id)}"] .c-spark`);
+      if (cell) cell.innerHTML = sparkSvg(arr);
+    }
+  } catch { /* the rows keep a dash */ }
+}
 
 // ---------- formatting ----------
 // Hover text for the 24h volume: where it comes from, and (TrueCap's own) the breakdown by exchange.
@@ -319,7 +355,8 @@ function renderChrome() {
     <span title="${esc(volTitle(g))}">24h Vol: <b>${usd(g.totalVolume, { compact: true })}</b></span>
     <span>Dominance: <b>${esc(g.btcLabel || 'BTC')} ${g.btcDominance?.toFixed(1)}%</b> · <b>ETH ${g.ethDominance?.toFixed(1)}%</b> · <b>XBT ${g.xbtDominance?.toFixed(2)}%</b></span>
     <span style="margin-left:auto">Updated <b>${ago(S.updatedAt)}</b></span>`;
-  $('#foot').innerHTML = `${esc(S.siteName || 'TrueCap')} lists the top ${S.coins.length} coins by market cap. Prices come live from Kraken, Coinbase and Gate.io trades for the coins they list, and from CoinGecko for the rest; % changes and charts use TrueCap's own price history where it has one. Volume and supply come from CoinGecko. XBT is computed from its exchanges and on-chain supply.
+  const site = esc(S.siteName || 'TrueCap'), gv = S.global || {};
+  $('#foot').innerHTML = `${site} lists ${num(S.coins.length + (S.listedCount || 0))} coins by market cap. The top ${S.coins.length} get live prices from Kraken, Coinbase, Gate.io, Binance and Bybit trades where those exchanges list them (CoinGecko's otherwise), with % changes and charts from ${site}'s own price history where it has one, and supply from CoinGecko.${S.listedCount ? ` The others come from CoinPaprika's list of the top 2,000, priced by ${site} from the exchanges it reads where they trade them, with supply from CoinPaprika.` : ''} ${gv.volumeSource === 'TrueCap' ? `Total volume is ${site}'s own count across ${gv.volumeExchanges} exchanges plus DEXs; each coin's volume comes from CoinGecko or CoinPaprika.` : 'Volume comes from CoinGecko.'} XBT is computed from its exchanges and on-chain supply.
     Market cap = price × supply. Prices are not financial advice. JSON: <a href="/api/v1/coins/markets"><u>/api/v1/coins/markets</u></a> · <a href="/api/xbt"><u>/api/xbt</u></a> · <a href="/api/v1/supply/xbt"><u>/api/v1/supply/xbt</u></a>`;
   const P = S.xbt && S.xbt.resources && S.xbt.resources.partner;
   if (P) $('#foot').insertAdjacentHTML('afterbegin', `<div class="foot-partner">More on XBT: news, guides, tools and data at <a href="${esc(P.url)}" target="_blank" rel="noopener"><b>${esc(P.name)}</b> ↗</a></div>`);
@@ -380,15 +417,22 @@ function moversHtml() {
 
 function renderList() {
   const g = S.global, x = S.xbt.coin;
-  let list = S.coins.filter((c) => (!query || c.name.toLowerCase().includes(query) || c.symbol.toLowerCase().includes(query) || (c.origSymbol || '').toLowerCase().includes(query)) && (view === 'all' || watch.has(c.id)));
+  const total = S.coins.length + (S.listedCount || 0);
+  // Pages past the full tier, a search, a sort or a watchlist with listed coins need the whole list.
+  const needAll = S.listedCount && !LISTED && (page > 2 || query || sortKey !== 'rank' || sortDir !== 1 || (view === 'watch' && [...watch].some((id) => !S.coins.some((c) => c.id === id))));
+  if (needAll) loadListed().then(() => { if (!location.hash || location.hash === '#') renderList(); });
+  let list = allCoins().filter((c) => (!query || c.name.toLowerCase().includes(query) || c.symbol.toLowerCase().includes(query) || (c.origSymbol || '').toLowerCase().includes(query)) && (view === 'all' || watch.has(c.id)));
   list = [...list].sort((a, b) => {
     const A = sortVal(a, sortKey), B = sortVal(b, sortKey);
     if (A == null) return 1; if (B == null) return -1;
     return (A > B ? 1 : A < B ? -1 : 0) * sortDir;
   });
-  const pages = Math.max(1, Math.ceil(list.length / PER));
+  const pages = Math.max(1, Math.ceil((needAll || (!LISTED && view === 'all' && !query) ? Math.max(list.length, total) : list.length) / PER));
   page = Math.min(page, pages);
-  const rows = list.slice((page - 1) * PER, page * PER);
+  const rows = needAll && !list.slice((page - 1) * PER, page * PER).length ? [] : list.slice((page - 1) * PER, page * PER);
+  // Page numbers: the first, the last and the two either side of this one.
+  const pageNums = [];
+  for (let i = 1; i <= pages; i++) if (i === 1 || i === pages || Math.abs(i - page) <= 2) pageNums.push(i); else if (pageNums[pageNums.length - 1] !== '…') pageNums.push('…');
   const volColTitle = () => (S.coins || []).some((c) => c.volumeSource === 'TrueCap')
     ? `Each coin's trading in the last 24 hours on the ${g.volumeExchanges || 14} exchanges ${S.siteName || 'TrueCap'} tracks, on either side of a pair (decentralized exchanges not included). Coins those exchanges don't list show CoinGecko's figure.`
     : "Each coin's trading in the last 24 hours (CoinGecko's figure)";
@@ -411,9 +455,10 @@ function renderList() {
     </div>
     <div class="tablewrap"><table class="coins">
       <thead><tr><th class="l c-star"></th>${th('rank', '#', 'l c-rank')}${th('name', 'Name', 'l')}${th('price', 'Price')}${th('h1', '1h %', 'c-1h')}${th('h24', '24h %', 'c-24h')}${th('d7', '7d %', 'c-7d')}${th('cap', 'Market Cap')}${th('vol', `<span title="${esc(volColTitle())}">Volume (24h)</span>`, 'c-vol')}${th('supply', 'Circulating Supply', 'c-sup')}<th class="c-spark">Last 7 Days</th></tr></thead>
-      <tbody>${rows.map(rowHtml).join('') || `<tr><td colspan="11" class="l empty">${view === 'watch' && !watch.size ? 'Your watchlist is empty. Tap the ☆ next to any coin to add it.' : query ? `No coins match “${esc(query)}”.` : 'None of your watchlist coins are in the current list.'}</td></tr>`}</tbody>
+      <tbody>${rows.map(rowHtml).join('') || `<tr><td colspan="11" class="l empty">${needAll ? 'Loading coins…' : view === 'watch' && !watch.size ? 'Your watchlist is empty. Tap the ☆ next to any coin to add it.' : query ? `No coins match “${esc(query)}”.` : 'None of your watchlist coins are in the current list.'}</td></tr>`}</tbody>
     </table></div>
-    <div class="pager">${pages < 2 ? '' : Array.from({ length: pages }, (_, i) => `<button data-p="${i + 1}" class="${i + 1 === page ? 'on' : ''}">${i + 1}</button>`).join('')}</div>`;
+    <div class="pager">${pages < 2 ? '' : `${page > 1 ? `<button data-p="${page - 1}" aria-label="Previous page">‹</button>` : ''}${pageNums.map((n) => n === '…' ? '<span class="gap">…</span>' : `<button data-p="${n}" class="${n === page ? 'on' : ''}">${n}</button>`).join('')}${page < pages ? `<button data-p="${page + 1}" aria-label="Next page">›</button>` : ''}`}</div>
+    ${S.listedCount && view === 'all' && !query ? `<p class="mv-note" style="text-align:center;margin-top:-26px">The top ${num(S.coins.length)} coins have live prices and full chart history. The others come from CoinPaprika's list of the top 2,000, with ${esc(S.siteName || 'TrueCap')}'s own price where the exchanges it reads trade them.</p>` : ''}`;
 
   $('#app').querySelectorAll('th[data-k]').forEach((el) => el.onclick = () => {
     const k = el.dataset.k; if (sortKey === k) sortDir *= -1; else { sortKey = k; sortDir = k === 'rank' || k === 'name' ? 1 : -1; } renderList();
@@ -423,13 +468,14 @@ function renderList() {
   $('#app').querySelectorAll('.pager button').forEach((b) => b.onclick = () => { page = +b.dataset.p; renderList(); scrollTo(0, 0); });
   $('#app').querySelectorAll('tr.coin').forEach((tr) => tr.onclick = () => location.hash = tr.dataset.href);
   syncLive();
+  fillSparks();
 }
 const priceCell = (c) => `${usd(c.current_price)}<div class="mobchg">${pct(c.price_change_percentage_24h_in_currency)}</div>`;
 const capCell = (c) => `<span class="full">${big(c.market_cap)}</span><span class="short">${usd(c.market_cap, { compact: true })}</span>`;
 function rowHtml(c) {
   const sup = c.circulating_supply, max = c.max_supply;
   const bar = max ? `<div class="bar" title="${((sup / max) * 100).toFixed(1)}% of max supply"><i style="width:${Math.min(100, (sup / max) * 100)}%"></i></div>` : '';
-  return `<tr class="coin ${c.isXbt ? 'xbt' : ''}" data-id="${esc(c.id)}" data-href="${c.isXbt ? 'xbt' : 'coin-' + esc(c.id)}" style="cursor:pointer">
+  return `<tr class="coin ${c.isXbt ? 'xbt' : ''}" data-id="${esc(c.id)}"${c.tier === 'listed' ? ' data-tier="listed"' : ''} data-href="${c.isXbt ? 'xbt' : 'coin-' + esc(c.id)}" style="cursor:pointer">
     <td class="l c-star">${starBtn(c.id)}</td>
     <td class="rank l c-rank">${c.rank}</td>
     <td class="l"><div class="name">${avatar(c)}<span class="nm"><span class="nm1">${esc(c.name).replace(/-/g, '\u2011')}</span>${c.name.toUpperCase() === c.symbol.toUpperCase() ? '' : ` <small>${esc(c.symbol)}</small>`}</span></div></td>
@@ -585,8 +631,17 @@ function drawChart(pts) {
 // ---------- other coin detail ----------
 const fmtDate = (iso) => iso ? new Date(iso).toLocaleDateString([], { year: 'numeric', month: 'short', day: 'numeric' }) : '—';
 function renderCoin(id) {
-  const c = S.coins.find((k) => k.id === id);
-  if (!c) { location.hash = ''; return; }
+  const c = findCoin(id);
+  if (!c) {
+    if (!LISTED && S.listedCount) { $('#app').innerHTML = '<div class="empty">Loading…</div>'; loadListed().then(() => { if (location.hash === '#coin-' + id) renderCoin(id); }); return; }
+    // An older link or watchlist entry may use CoinPaprika's id for a coin TrueCap now lists in full.
+    fetch('/api/paprika-id?id=' + encodeURIComponent(id)).then((r) => r.json()).then((j) => {
+      if (j.id && findCoin(j.id)) { if (watch.has(id)) { watch.delete(id); watch.add(j.id); LS.set('xbtcap.watch', [...watch]); } location.replace('#coin-' + j.id); }
+      else location.hash = '';
+    }).catch(() => { location.hash = ''; });
+    return;
+  }
+  const isListed = c.tier === 'listed';
   $('#app').innerHTML = `
     <div class="crumb"><a href="#">Cryptocurrencies</a> › ${esc(c.name)}</div>
     <div class="dgrid"><div>
@@ -601,6 +656,7 @@ function renderCoin(id) {
           ${c.max_supply ? `<div class="bar" style="width:100%;margin-top:8px"><i style="width:${Math.min(100, (c.circulating_supply / c.max_supply) * 100)}%"></i></div>` : ''}</div>
         <div class="card"><div class="k">Max supply</div><div class="v">${c.max_supply ? num(c.max_supply) : '∞'}</div><div class="s" style="color:var(--muted)">Total ${num(c.total_supply)}</div></div>
       </div>
+      ${isListed ? `<p style="color:var(--muted);font-size:12px;margin:8px 2px 0">${c.priceSource === 'TrueCap' ? `Price: ${esc(S.siteName || 'TrueCap')}'s average across the exchanges it reads (updated every 2 minutes).` : 'Price: CoinPaprika\'s (updated every 10 minutes).'} Market cap, supply and volume: CoinPaprika.</p>` : ''}
       <div id="extra"><div class="note" style="color:var(--muted)">Loading more details…</div></div>
     </div><div>
       <h2 style="margin:0">${esc(c.symbol.toUpperCase())} price</h2>
@@ -635,6 +691,7 @@ async function loadCoinDetail(c) {
       <div class="card"><div class="k">24h range</div><div class="v" style="font-size:14px">${usd(d.low24)} – ${usd(d.high24)}</div></div>
       <div class="card"><div class="k">30d / 1y change</div><div class="v" style="font-size:14px">${pct(d.change30d)} / ${pct(d.change1y)}</div></div>
     </div>
+    ${d.statsSource === 'CoinPaprika' ? `<p style="color:var(--muted);font-size:12px;margin:6px 2px 0">All-time high and the 30-day / 1-year change come from CoinPaprika.</p>` : ''}
     ${d.statsSource === 'TrueCap' ? `<p style="color:var(--muted);font-size:12px;margin:6px 2px 0">All-time high and low and the 30-day / 1-year change come from ${esc(S.siteName || 'TrueCap')}'s price history (closing prices${d.historySince ? `, since ${fmtDate(d.historySince)}` : ''}).</p>` : ''}
     ${desc ? `<div class="note"><h3>About ${esc(d.name)}</h3>
       <p id="desc">${esc(short)}</p>
@@ -650,13 +707,15 @@ async function loadCoinDetail(c) {
   $('#mkts').innerHTML = `
     <h2>Markets</h2>
     <div class="tablewrap"><table class="cmp">
-      <thead><tr><th class="l">Exchange</th><th class="l">Pair</th><th>Price</th><th>Volume (24h)</th><th class="l">Trust</th></tr></thead>
+      <thead><tr><th class="l">Exchange</th><th class="l">Pair</th><th>Price</th><th>Volume (24h)</th>${d.marketsSource === 'TrueCap' ? '' : '<th class="l">Trust</th>'}</tr></thead>
       <tbody>${d.tickers.map((t) => `<tr>
         <td class="l">${t.url ? `<a href="${esc(t.url)}" target="_blank" rel="noopener"><b>${esc(t.exchange)}</b></a>` : `<b>${esc(t.exchange)}</b>`}</td>
         <td class="l">${esc(t.pair)}</td><td>${usd(t.priceUsd)}</td><td><span class="full">${big(t.volumeUsd)}</span><span class="short">${usd(t.volumeUsd, { compact: true })}</span></td>
-        <td class="l">${t.trust ? `<span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${t.trust === 'green' ? 'var(--up)' : t.trust === 'yellow' ? '#eab308' : 'var(--down)'}"></span>` : '—'}</td></tr>`).join('') || '<tr><td colspan="5" class="l">No markets reported.</td></tr>'}</tbody>
+        ${d.marketsSource === 'TrueCap' ? '' : `<td class="l">${t.trust ? `<span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${t.trust === 'green' ? 'var(--up)' : t.trust === 'yellow' ? '#eab308' : 'var(--down)'}"></span>` : '—'}</td>`}</tr>`).join('') || '<tr><td colspan="5" class="l">No markets reported.</td></tr>'}</tbody>
     </table></div>
-    <p style="color:var(--muted);font-size:12px">Top markets by 24h volume, from CoinGecko. <a href="https://www.coingecko.com/en/coins/${esc(id)}" target="_blank" rel="noopener"><u>View on CoinGecko</u></a></p>`;
+    ${d.marketsSource === 'TrueCap'
+    ? `<p style="color:var(--muted);font-size:12px">Its biggest markets on the exchanges ${esc(S.siteName || 'TrueCap')} reads, from their 24h price lists. <a href="https://coinpaprika.com/coin/${esc(d.pid)}/" target="_blank" rel="noopener"><u>View on CoinPaprika</u></a></p>`
+    : `<p style="color:var(--muted);font-size:12px">Top markets by 24h volume, from CoinGecko. <a href="https://www.coingecko.com/en/coins/${esc(id)}" target="_blank" rel="noopener"><u>View on CoinGecko</u></a></p>`}`;
 }
 
 // ---------- routing ----------
@@ -673,6 +732,7 @@ async function load(first) {
   try {
     const prev = S;
     const r = await fetch('/api/snapshot'); S = await r.json();
+    if (LISTED && S.status === 'ok') loadListed().then(() => { if (!location.hash || location.hash === '#') renderList(); });
     if (S.status !== 'ok') { $('#app').innerHTML = `<div class="empty">${S.status === 'error' ? 'Could not load data: ' + esc(S.error) : 'Fetching first prices…'}</div>`; setTimeout(load, 3000); return; }
     renderChrome();
     const h = location.hash;
@@ -733,8 +793,9 @@ function paint(c, old) {
 function refreshDetail(prev) {
   const h = location.hash.replace('#', '');
   const id = h === 'xbt' ? S.xbt.coin.id : h.startsWith('coin-') ? h.slice(5) : null;
-  const c = h === 'xbt' ? S.xbt.coin : S.coins.find((k) => k.id === id);
+  const c = h === 'xbt' ? S.xbt.coin : findCoin(id);
   if (!c) return;
+  if (c.tier === 'listed') { const was = c.current_price; loadListed().then(() => { const n = findCoin(id); if (n) paint(n, was); }); return; }
   const was = (prev.coins || []).find((k) => k.id === id);
   paint(c, was && was.current_price);
 }
