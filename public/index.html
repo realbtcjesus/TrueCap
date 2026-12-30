@@ -782,11 +782,17 @@ async function load(first) {
 // The server pushes new prices as trades happen over /api/live: every coin Kraken or
 // Coinbase lists, plus XBT. Every other coin moves when the server's regular refresh lands.
 const LIVE = {}; // coin id -> { p, t, src }
-const LIVE_SRC = { Kraken: 'Kraken', Coinbase: 'Coinbase', Gate: 'Gate.io', exchanges: 'XBT exchanges', demo: 'demo data' };
+const LIVE_SRC = { Kraken: 'Kraken', Coinbase: 'Coinbase', Gate: 'Gate.io', Binance: 'Binance', Bybit: 'Bybit', exchanges: 'XBT exchanges', demo: 'demo data' };
+// "Binance+Coinbase+Kraken" -> "blended from Binance, Coinbase and Kraken"
+function liveFrom(src) {
+  const names = String(src).split('+').map((s) => LIVE_SRC[s] || s);
+  if (names.length < 2) return 'from ' + names[0];
+  return `blended from ${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}, weighted by their trading volume`;
+}
 function liveBadge(id) {
   const c = S && S.coins.find((k) => k.id === id);
   const src = (LIVE[id] && LIVE[id].src) || (c && c.live);
-  return `<span class="livebadge" id="dlive"${src ? '' : ' hidden'} title="${src ? `Updates as trades happen (from ${esc(LIVE_SRC[src] || src)})` : ''}"><i></i>LIVE</span>`;
+  return `<span class="livebadge" id="dlive"${src ? '' : ' hidden'} title="${src ? `Updates as trades happen (${esc(liveFrom(src))})` : ''}"><i></i>LIVE</span>`;
 }
 function applyPrice(c, p) {
   if (!c || !(p > 0) || !(c.current_price > 0)) return false;
@@ -822,7 +828,7 @@ function paint(c, old) {
     $('#dchg').innerHTML = pct(c.price_change_percentage_24h_in_currency);
     const cap = $('#dcap'); if (cap) cap.textContent = big(c.market_cap);
     const b = $('#dlive'), src = (LIVE[c.id] && LIVE[c.id].src) || c.live;
-    if (b && src) { b.hidden = false; b.title = `Updates as trades happen (from ${LIVE_SRC[src] || src})`; }
+    if (b && src) { b.hidden = false; b.title = `Updates as trades happen (${liveFrom(src)})`; }
     const ch = $('#xchart'); if (ch && ch._xchart) ch._xchart.tick(c.current_price);
   }
 }
