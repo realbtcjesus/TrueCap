@@ -120,6 +120,12 @@ Beyond the top 250, TrueCap lists the rest of CoinPaprika's top 2,000 in the sam
 - **Totals:** the total market cap counts every listed coin. Top movers stay among the top 250.
 - **CoinPaprika requests:** the list every 10 minutes and the totals every 30 use about 5,800 of the free plan's 20,000 a month. Coin pages use at most `listed.callsPerDay` (350) more a day, so the limit can't be reached.
 
+### Page addresses
+Every page has its own address: `truecap.net/` (the list), `truecap.net/coin/<id>` (e.g. `/coin/solana`, or `/coin/shfl-shuffle` for a listed-tier coin) and `truecap.net/xbt`.
+- **For search engines and link previews:** each address comes with its own title, description and a short summary (price, market cap, volume, rank, supply) already in the page, and **/sitemap.xml** lists every page. `robots.txt` points to it.
+- **Old links keep working:** `#coin-<id>` and `#xbt` links move to the new address. A coin that moves from the listed tier to the full tier gets a permanent redirect from its old address.
+- **Tip:** once this is live, add the site to Google Search Console (search.google.com/search-console) and submit `https://truecap.net/sitemap.xml`, so Google finds the coin pages sooner.
+
 ### Top movers
 At the top of the home page: the 5 biggest gainers and 5 biggest losers over 24h or 7d, among listed coins with at least $250K of 24h trading volume. It updates live: as prices stream in, the panel re-sorts itself (at most every 2 seconds), so coins can move in and out of the top 5 without a refresh.
 
@@ -269,6 +275,7 @@ Set on Render as the environment variable `COINGECKO_API_KEY`. The site works ou
 | `/healthz` | Status check used by Render |
 | `/stats`, `/api/stats?days=30` | Private traffic stats (password) |
 | `/logo/bitcoin` | A coin's logo, served from TrueCap |
+| `/sitemap.xml` | Every page address, for search engines |
 | `/api/listed` | Every listed-tier coin (price, market cap, volume, changes, supply) |
 | `/api/sparks?ids=a,b` | 7-day sparklines for listed coins |
 | `/api/selfcheck` | Private: how TrueCap's own % changes and volume compare with CoinGecko's and CoinPaprika's, the Frankfurt helper, and the state of each live price stream (same password) |

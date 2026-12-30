@@ -929,9 +929,85 @@ async function serveLogo(res) {
   }
 }
 
+// ---------- real page addresses (/coin/<id>, /xbt) ----------
+// Every page is the same app (public/index.html), but each address gets its own title, description
+// and a short summary in the page itself, so search engines and link previews see what it's about.
+const SITE_URL = (config.siteUrl || 'https://truecap.net').replace(/\/$/, '');
+let indexTpl = null, indexAt = 0;
+function indexHtml() {
+  const fp = path.join(ROOT, 'public', 'index.html');
+  try { const m = fs.statSync(fp).mtimeMs; if (!indexTpl || m !== indexAt) { indexTpl = fs.readFileSync(fp, 'utf8'); indexAt = m; } } catch { /* keep the last copy */ }
+  return indexTpl || '';
+}
+const attr = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+function fmtUsd(v) {
+  if (v == null || !isFinite(v)) return '—';
+  if (v >= 1e12) return '$' + (v / 1e12).toFixed(2) + 'T';
+  if (v >= 1e9) return '$' + (v / 1e9).toFixed(2) + 'B';
+  if (v >= 1e6) return '$' + (v / 1e6).toFixed(2) + 'M';
+  if (v >= 1) return '$' + v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  return '$' + Number(v.toPrecision(4));
+}
+function pageMeta(p) { // { title, description, path, body }
+  let html = indexHtml();
+  const set = (re, val) => { html = html.replace(re, (m, a, b) => a + attr(val) + b); };
+  html = html.replace(/<title>[^<]*<\/title>/, `<title>${attr(p.title)}</title>`);
+  set(/(<meta name="description" content=")[^"]*(")/, p.description);
+  set(/(<link rel="canonical" href=")[^"]*(")/, SITE_URL + p.path);
+  set(/(<meta property="og:url" content=")[^"]*(")/, SITE_URL + p.path);
+  set(/(<meta property="og:title" content=")[^"]*(")/, p.title);
+  set(/(<meta property="og:description" content=")[^"]*(")/, p.description);
+  set(/(<meta name="twitter:title" content=")[^"]*(")/, p.title);
+  set(/(<meta name="twitter:description" content=")[^"]*(")/, p.description);
+  if (p.body) html = html.replace(/(<main class="wrap" id="app">)[\s\S]*?(<\/main>)/, (m, a, b) => a + p.body + b);
+  return html;
+}
+const allListedCoins = () => [...(snapshot.coins || []), ...(snapshot.listed || [])];
+function findAnyCoin(id) { return (snapshot.coins || []).find((c) => c.id === id) || (listed && listed.get(id)) || null; }
+function servePage(res, pathname) {
+  const site = SITE;
+  if (pathname === '/xbt') {
+    const x = snapshot.xbt && snapshot.xbt.coin;
+    const d = x ? `XBT (Bitcoin BLAKE2b) price today: ${fmtUsd(x.current_price)}, market cap ${fmtUsd(x.market_cap)} at its full on-chain supply, rank #${x.rank}. Markets, chart, wallets and places to spend XBT.` : 'XBT (Bitcoin BLAKE2b) at its full on-chain supply: price, markets, chart, wallets and places to spend it.';
+    return send(res, 200, pageMeta({ title: `XBT price, market cap & chart: Bitcoin BLAKE2b at full supply | ${site}`, description: d, path: '/xbt',
+      body: `<h1>XBT (Bitcoin BLAKE2b)</h1><p>${attr(d)}</p><p><a href="/">All cryptocurrencies</a></p>` }), 'text/html; charset=utf-8');
+  }
+  const m = pathname.match(/^\/coin\/([a-z0-9._-]+)\/?$/i);
+  if (m) {
+    const id = m[1].toLowerCase();
+    if (id === config.xbt.id) { res.writeHead(301, { location: '/xbt' }); return res.end(); }
+    const c = findAnyCoin(id);
+    if (!c) {
+      const moved = listed && listed.idForPaprika(id); // an older address that used CoinPaprika's id
+      if (moved && moved !== id) { res.writeHead(301, { location: moved === config.xbt.id ? '/xbt' : '/coin/' + moved }); return res.end(); }
+      if (snapshot.status !== 'ok') return send(res, 200, pageMeta({ title: site, description: 'Loading…', path: pathname }), 'text/html; charset=utf-8'); // just started
+      return send(res, 404, pageMeta({ title: `Coin not found | ${site}`, description: 'This coin is not on ' + site + '.', path: pathname,
+        body: '<h1>Coin not found</h1><p><a href="/">See all cryptocurrencies</a></p>' }), 'text/html; charset=utf-8');
+    }
+    const price = livePrice(c.id) || c.current_price, sym = String(c.symbol).toUpperCase();
+    const d = `${c.name} (${sym}) price today: ${fmtUsd(price)}, market cap ${fmtUsd(c.market_cap)}, 24h volume ${fmtUsd(c.total_volume)}, rank #${c.rank}. Live chart, markets and supply on ${site}.`;
+    return send(res, 200, pageMeta({ title: `${c.name} (${sym}) price, market cap & chart | ${site}`, description: d, path: '/coin/' + c.id,
+      body: `<div class="crumb"><a href="/">Cryptocurrencies</a> › ${attr(c.name)}</div><h1>${attr(c.name)} (${attr(sym)})</h1><p>${attr(d)}</p>${c.circulating_supply ? `<p>Circulating supply: ${Math.round(c.circulating_supply).toLocaleString('en-US')} ${attr(sym)}.</p>` : ''}` }), 'text/html; charset=utf-8');
+  }
+  // the list
+  const top = allListedCoins().filter((c) => c.rank).sort((a, b) => a.rank - b.rank).slice(0, 100);
+  const n = allListedCoins().length;
+  const d = `Crypto prices and market caps for ${n ? n.toLocaleString('en-US') + ' coins' : 'the top coins'}, with XBT at its full on-chain supply. Live prices, advanced charts, top movers, and XBT wallets and places to spend it.`;
+  return send(res, 200, pageMeta({ title: `${site}: crypto prices & market caps, with XBT at full supply`, description: d, path: '/',
+    body: `<h1>Today's Cryptocurrency Prices by Market Cap</h1><p>${attr(d)}</p><ol>${top.map((c) => `<li><a href="${c.isXbt ? '/xbt' : '/coin/' + attr(c.id)}">${attr(c.name)} (${attr(String(c.symbol).toUpperCase())})</a>: ${fmtUsd(c.current_price)}</li>`).join('')}</ol>` }), 'text/html; charset=utf-8');
+}
+// Every page address for search engines: the list, XBT, and every coin.
+function sitemap() {
+  const day = new Date().toISOString().slice(0, 10);
+  const urls = ['/', '/xbt', ...allListedCoins().filter((c) => !c.isXbt).map((c) => '/coin/' + c.id)];
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `<url><loc>${SITE_URL}${attr(u)}</loc><lastmod>${day}</lastmod><changefreq>${u === '/' ? 'hourly' : 'daily'}</changefreq></url>`).join('\n')}\n</urlset>\n`;
+}
+
 function serve() {
   http.createServer((req, res) => {
     const url = new URL(req.url, 'http://x');
+    if (url.pathname === '/' || url.pathname === '/index.html' || url.pathname === '/xbt' || url.pathname.startsWith('/coin/')) return servePage(res, url.pathname === '/index.html' ? '/' : url.pathname);
+    if (url.pathname === '/sitemap.xml') return send(res, 200, sitemap(), 'application/xml; charset=utf-8');
     if (url.pathname === '/api/hit' && req.method === 'POST') {
       let body = '';
       req.on('data', (c) => { body += c; if (body.length > 2048) req.destroy(); });
