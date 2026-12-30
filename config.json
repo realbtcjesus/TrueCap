@@ -107,9 +107,10 @@
     "globalEverySeconds": 1800
   },
   "listed": {
-    "_note": "The listed tier: CoinPaprika's top maxRank coins beyond the ones TrueCap lists in full, in one list ranked by market cap. Prices are TrueCap's own (a volume-weighted average across the exchanges TrueCap reads for volume) when those exchanges trade the coin for at least minVolumeUsd a day, otherwise CoinPaprika's. Coin pages fetch CoinPaprika's description and a year of daily prices once and keep them; at most callsPerDay such requests a day, so the free plan's 20,000 a month can't run out. Needs coinpaprika.enabled.",
+    "_note": "The listed tier: CoinPaprika's top maxRank coins worth at least minMarketCapUsd, beyond the ones TrueCap lists in full, in one list ranked by market cap. Prices are TrueCap's own (a volume-weighted average across the exchanges TrueCap reads for volume) when those exchanges trade the coin for at least minVolumeUsd a day, otherwise CoinPaprika's. Coin pages fetch CoinPaprika's description and a year of daily prices once and keep them; at most callsPerDay such requests a day, so the free plan's 20,000 a month can't run out. Needs coinpaprika.enabled.",
     "enabled": true,
     "maxRank": 2000,
+    "minMarketCapUsd": 1000000,
     "minVolumeUsd": 5000,
     "callsPerDay": 350
   },
