@@ -108,6 +108,18 @@ Any other exchange that starts refusing US servers is read through the helper au
 ### CoinPaprika cross-check
 CoinPaprika's free list of the top 2,000 coins (every 10 minutes) and its market totals (every 30 minutes), no key needed, about 5,800 of the free plan's 20,000 requests a month. It's a second opinion in the self-check report: coins whose price differs by more than 5%, the typical price difference, and how TrueCap's total market cap and volume compare. Nothing on the site uses it yet.
 
+### The listed tier (about 2,000 coins)
+Beyond the top 250, TrueCap lists the rest of CoinPaprika's top 2,000 in the same list, ranked by market cap (100 per page; search covers them all).
+- **Which coins:** CoinPaprika's list, minus the coins TrueCap already lists in full (same ticker at the same price, or a market cap within 3x, or the same name), and minus wrapped, staked and bridged versions of other coins (stETH, WBTC, WETH, sUSDS…), which CoinGecko also leaves out of its rankings so the same money isn't counted twice. That leaves about 1,700.
+- **Price:** TrueCap's own, a volume-weighted average of the coin's pairs on the exchanges TrueCap reads for volume (every 2 minutes), when they trade it for at least $5,000 a day. Otherwise CoinPaprika's (every 10 minutes).
+- **Market cap, supply, volume:** CoinPaprika's (market cap = price × supply). Each coin page says where its numbers come from.
+- **1h / 24h / 7d change and sparklines:** from a small price record TrueCap keeps for these coins (every 5 minutes for 3 hours, hourly for 8 days, in `listed-prices.json`). Until it covers a period, CoinPaprika's change is shown; sparklines appear once 6 hours are recorded.
+- **Coin pages:** description, links and categories from CoinPaprika, the coin's biggest markets on TrueCap's exchanges, and the all-time high and 30-day / 1-year change from CoinPaprika. Fetched once and kept on disk (`listed/`), refreshed every 14 days.
+- **Charts:** the coin's candles from Coinbase, Gate.io or Kraken when one of them trades it (all 8 sizes, fetched when viewed). Otherwise CoinPaprika's daily prices for the last year (1D, 1W) and TrueCap's own record (1H, 4H).
+- **Moving up:** when a coin enters CoinGecko's top 250 it moves to the full tier automatically (live price, stored history), and old links and watchlist entries follow it.
+- **Totals:** the total market cap counts every listed coin. Top movers stay among the top 250.
+- **CoinPaprika requests:** the list every 10 minutes and the totals every 30 use about 5,800 of the free plan's 20,000 a month. Coin pages use at most `listed.callsPerDay` (350) more a day, so the limit can't be reached.
+
 ### Top movers
 At the top of the home page: the 5 biggest gainers and 5 biggest losers over 24h or 7d, among listed coins with at least $250K of 24h trading volume. It updates live: as prices stream in, the panel re-sorts itself (at most every 2 seconds), so coins can move in and out of the top 5 without a refresh.
 
@@ -225,6 +237,7 @@ Set on Render as the environment variable `COINGECKO_API_KEY`. The site works ou
 | `independence` | `ownNumbers`: use TrueCap's own prices, % changes, sparklines and 24h high/low where it has them (true / false). `checkAgainstCoinGecko`: show CoinGecko's figure when TrueCap's is far off, and list it at /api/selfcheck (turn off once CoinGecko only updates hourly) |
 | `charts` | `windows`: how many candles each chart size loads (0 = all). `keepHourlyYears`: `"forever"` (the default) keeps hourly candles forever; a number of years condenses older ones into 4h and daily candles. `topUpMinutes`: how often the latest hourly candles are added (default 15). `cacheSeconds`: how long a minute chart is reused before asking the exchange again |
 | `volume` | TrueCap's own volume: `mode` (`"check"`, `"total"` or `"all"`, see "TrueCap's own volume"), `everySeconds` (default 120), `minExchanges` (set to 20), `maxDiffPct` (default 25), `onlyKnownCoins` (default true), `exchanges` (which to count), `defillama` and `dexEverySeconds` (DEX total), `helperLivePrices` (live Binance and Bybit prices through the helper) |
+| `listed` | The listed tier: `enabled`, `maxRank` (2000), `minVolumeUsd` (5000, for TrueCap's own price), `callsPerDay` (350), `skipWrapped` (true) |
 | `coinpaprika` | The CoinPaprika cross-check: `enabled`, `everySeconds` (default 600), `globalEverySeconds` (default 1800) |
 | `ownLogos` | `true`: serve coin logos from TrueCap (downloaded once, refreshed weekly); `false`: load them from CoinGecko |
 | `topCoins` | How many coins to list (default 250, including XBT) |
@@ -256,6 +269,8 @@ Set on Render as the environment variable `COINGECKO_API_KEY`. The site works ou
 | `/healthz` | Status check used by Render |
 | `/stats`, `/api/stats?days=30` | Private traffic stats (password) |
 | `/logo/bitcoin` | A coin's logo, served from TrueCap |
+| `/api/listed` | Every listed-tier coin (price, market cap, volume, changes, supply) |
+| `/api/sparks?ids=a,b` | 7-day sparklines for listed coins |
 | `/api/selfcheck` | Private: how TrueCap's own % changes and volume compare with CoinGecko's and CoinPaprika's, the Frankfurt helper, and the state of each live price stream (same password) |
 
 ---
@@ -271,7 +286,8 @@ lib/live.js            live price streams from Kraken, Coinbase, Gate.io and Non
 lib/tickers.js         reads the full price list of each of the 28 exchanges
 lib/volume.js          TrueCap's own 24h volume
 lib/relay-client.js    live Binance and Bybit prices from the Frankfurt helper
-lib/paprika.js         the CoinPaprika cross-check
+lib/paprika.js         CoinPaprika: the cross-check and the list behind the listed tier
+lib/listed.js          the listed tier (coins beyond the top 250)
 relay.js               the Frankfurt helper (a separate small service)
 render.yaml            Render settings for both services
 lib/history.js         TrueCap's own price history for every coin

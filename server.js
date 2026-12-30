@@ -30,7 +30,7 @@ const backfill = require('./lib/backfill');
 const { group: groupCandles } = require('./lib/exchange-candles');
 const IND = config.independence || {};
 let charts = null; // set up once the live price streams exist (below)
-for (const sig of ['SIGTERM', 'SIGINT']) process.on(sig, () => { stats.save(); coinHistory.save(); if (charts) charts.save(); process.exit(0); });
+for (const sig of ['SIGTERM', 'SIGINT']) process.on(sig, () => { stats.save(); coinHistory.save(); if (charts) charts.save(); if (listed) listed.save(); process.exit(0); });
 
 // /stats is private. On a server, set STATS_PASSWORD; without it, only this computer can open it.
 function statsAllowed(req) {
@@ -91,6 +91,12 @@ const volume = VOL.enabled === false ? null : require('./lib/volume')({
 });
 const relayLive = live && !MOCK && RELAY.url && RELAY.key && VOL.helperLivePrices !== false
   ? require('./lib/relay-client')({ url: RELAY.url, key: RELAY.key, live }) : null;
+// The listed tier: CoinPaprika's top 2,000 beyond the full-tier coins (see lib/listed.js).
+const LST = config.listed || {};
+const listed = paprika && LST.enabled !== false && !process.argv.includes('--check') ? require('./lib/listed')({
+  paprika, fetchImpl, live, cfg: LST, dataDir: MOCK ? path.join(DATA_DIR, 'mock-listed') : DATA_DIR,
+  usdt: () => { const t = (snapshot.coins || []).find((c) => c.id === 'tether'); return t ? t.current_price : 1; },
+}) : null;
 // The volume shown: TrueCap's own once volume.mode is "total" or "all" (and enough exchanges answered).
 function ownVolume() {
   const v = volume && volume.get();
@@ -296,11 +302,25 @@ function withLive(c) {
   };
 }
 function liveSnapshot() {
-  if (!live || snapshot.status !== 'ok') return snapshot;
-  const coins = snapshot.coins.map(withLive);
-  const xbtCoin = coins.find((c) => c.isXbt) || snapshot.xbt.coin;
-  return { ...snapshot, coins, global: globalTotals(coins, xbtCoin), xbt: { ...snapshot.xbt, coin: xbtCoin } };
+  const { listed: L = [], ...snap } = snapshot;
+  if (snapshot.status !== 'ok') return snap;
+  // Listed-tier coins come separately (/api/listed); the few ranked among the top 250 come with the snapshot.
+  const extra = { listedCount: L.length, listedTop: L.filter((c) => c.rank <= (config.topCoins || 250)).map(listedFull) };
+  if (!live) return { ...snap, ...extra };
+  const coins = snap.coins.map(withLive);
+  const xbtCoin = coins.find((c) => c.isXbt) || snap.xbt.coin;
+  return { ...snap, ...extra, coins, global: globalTotals([...coins, ...L], xbtCoin), xbt: { ...snap.xbt, coin: xbtCoin } };
 }
+// A listed coin as the pages use it (without the server-side extras).
+const sig = (v, n = 7) => (v == null || !isFinite(v) ? null : Number(Number(v).toPrecision(n)));
+function listedRow(c) {
+  return { id: c.id, pid: c.pid, tier: 'listed', name: c.name, symbol: c.symbol, image: c.image, rank: c.rank,
+    current_price: sig(c.current_price), market_cap: Math.round(c.market_cap), total_volume: c.total_volume != null ? Math.round(c.total_volume) : null,
+    circulating_supply: sig(c.circulating_supply), total_supply: sig(c.total_supply), max_supply: sig(c.max_supply), fully_diluted_valuation: c.fully_diluted_valuation != null ? Math.round(c.fully_diluted_valuation) : null,
+    price_change_percentage_1h_in_currency: sig(c.price_change_percentage_1h_in_currency, 4), price_change_percentage_24h_in_currency: sig(c.price_change_percentage_24h_in_currency, 4),
+    price_change_percentage_7d_in_currency: sig(c.price_change_percentage_7d_in_currency, 4), priceSource: c.priceSource };
+}
+function listedFull(c) { const s = listed && listed.spark(c.id); return { ...listedRow(c), sparkline_in_7d: s ? { price: s.map((v) => sig(v, 6)) } : null }; }
 
 // ---------- pushing live prices to visitors (Server-Sent Events at /api/live) ----------
 // Each open page keeps one connection and says which coins it shows (?ids=a,b,c).
@@ -560,14 +580,17 @@ async function refresh() {
   coins = coins.slice(0, config.topCoins);
   if (!coins.includes(xbt.coin)) coins[coins.length - 1] = xbt.coin;
   coins.forEach((c, i) => { c.rank = i + 1; });
+  // The listed tier (CoinPaprika's top 2,000 beyond these): one list, ranked by market cap.
+  const listedCoins = listed ? listed.build(coins, ((volume && volume.get()) || {}).extra) : [];
+  if (listedCoins.length) [...coins, ...listedCoins].sort((a, b) => (b.market_cap || 0) - (a.market_cap || 0)).forEach((c, i) => { c.rank = i + 1; });
 
   // CoinGecko's total volume counts each trade once; XBT's markets are added on top.
   const g = global && global.data;
   cgVolume = g ? { total: g.total_volume[vs], at: Date.now() } : cgVolume;
   snapshot = {
     status: 'ok', mock: MOCK, siteName: SITE, updatedAt: new Date().toISOString(), vs,
-    global: globalTotals(coins, xbt.coin),
-    coins,
+    global: globalTotals([...coins, ...listedCoins], xbt.coin),
+    coins, listed: listedCoins,
     xbt: { ...xbt.detail, rank: xbt.coin.rank, coin: xbt.coin, resources: config.xbtResources || null },
   };
   console.log(`[${new Date().toISOString()}] refreshed: ${coins.length} coins, XBT $${xbt.coin.current_price?.toFixed(2)} rank #${xbt.coin.rank}, supply ${xbt.detail.supply.supply.toLocaleString()} (${xbt.detail.supply.method})`);
@@ -742,8 +765,9 @@ const CHART_INTERVALS = ['1m', '5m', '15m', '30m', '1h', '4h', '1d', '1w'];
 async function candlesFor(id, interval) {
   if (!CHART_INTERVALS.includes(interval)) interval = '1h';
   const isXbt = id === config.xbt.id || id === 'xbt';
-  const r = isXbt ? await xbtChart(interval) : charts ? await charts.chart(id, interval) : { candles: [], unavailable: 'Charts are off.' };
-  const hasExchange = isXbt || (charts && charts.chartExchange(id));
+  const lc = !isXbt && listed && listed.get(id);
+  const r = isXbt ? await xbtChart(interval) : lc ? await listed.candles(id, interval) : charts ? await charts.chart(id, interval) : { candles: [], unavailable: 'Charts are off.' };
+  const hasExchange = isXbt || (!lc && charts && charts.chartExchange(id));
   // Candles go out as plain lists [time, open, high, low, close, volume] to keep the download small.
   const sig = (v, n) => (v == null || !isFinite(v) ? null : Number(v.toPrecision(n)));
   return {
@@ -751,7 +775,7 @@ async function candlesFor(id, interval) {
     candles: r.candles.map((k) => [k.t, sig(k.o, 8), sig(k.h, 8), sig(k.l, 8), sig(k.c, 8), sig(k.v, 5)]),
     format: ['t', 'o', 'h', 'l', 'c', 'v'],
     hasVolume: r.candles.some((k) => k.v != null && k.v > 0),
-    available: hasExchange ? CHART_INTERVALS : ['1h', '4h', '1d', '1w'],
+    available: r.available || (hasExchange ? CHART_INTERVALS : ['1h', '4h', '1d', '1w']),
   };
 }
 
@@ -813,6 +837,10 @@ async function apiCoin(res, id, sub, params) {
       const days = [1, 7, 30, 365].includes(Number(params.get('days'))) ? Number(params.get('days')) : 7;
       return send(res, 200, await coinChart(id, days));
     }
+    if (listed && listed.get(id)) {
+      const d = await listed.detail(id);
+      return send(res, 200, d);
+    }
     return send(res, 200, withOwnStats(id, await coinDetail(id)));
   } catch (e) {
     const busy = /^429/.test(e.message);
@@ -832,7 +860,7 @@ try { logoIndex = JSON.parse(fs.readFileSync(path.join(LOGOS_DIR, 'index.json'),
 const logoJobs = new Map();
 const saveLogoIndex = () => { try { fs.mkdirSync(LOGOS_DIR, { recursive: true }); fs.writeFileSync(path.join(LOGOS_DIR, 'index.json'), JSON.stringify(logoIndex)); } catch { /* next time */ } };
 function getCoinLogo(id) {
-  const c = (snapshot.coins || []).find((k) => k.id === id);
+  const c = (snapshot.coins || []).find((k) => k.id === id) || (listed && listed.get(id));
   const src = c && c.imageSrc, m = logoIndex[id];
   const file = m && path.join(LOGOS_DIR, m.file);
   const have = m && fs.existsSync(file);
@@ -868,7 +896,7 @@ async function serveCoinLogo(res, id) {
       return res.end(buf);
     } catch { /* fall through */ }
   }
-  const c = (snapshot.coins || []).find((k) => k.id === id);
+  const c = (snapshot.coins || []).find((k) => k.id === id) || (listed && listed.get(id));
   if (c && c.imageSrc) { res.writeHead(302, { location: c.imageSrc, 'cache-control': 'no-store' }); return res.end(); }
   return send(res, 404, { error: 'No logo for this coin.' });
 }
@@ -928,10 +956,24 @@ function serve() {
     if (url.pathname === '/api/selfcheck') { // private: how TrueCap's own numbers compare with CoinGecko's
       if (!statsAllowed(req)) return statsDenied(res);
       return send(res, 200, { ...selfcheck, volume: volumeCheck(), coinPaprika: paprika && snapshot.coins ? paprika.compare(snapshot.coins, snapshot.global) : null,
+        listed: listed ? { coins: listed.size(), withTrueCapPrice: listed.all().filter((c) => c.priceSource === 'TrueCap').length, coinPaprikaRequestsToday: listed.callsToday(),
+          leftOutWrapped: listed.skipped().length, leftOutExamples: listed.skipped().slice(0, 40) } : null,
         frankfurtHelper: { configured: !!(RELAY.url && RELAY.key), livePrices: relayLive ? relayLive.status : null },
         historyCoins: coinHistory.coinCount(), historyDisk: coinHistory.diskUsage(), charts: charts ? charts.status() : null, streams: live ? live.status : null, backfilling });
     }
     if (url.pathname === '/api/snapshot') return send(res, 200, liveSnapshot());
+    if (url.pathname === '/api/listed') { // every listed-tier coin, without sparklines
+      return send(res, 200, { updatedAt: snapshot.updatedAt, coins: (snapshot.listed || []).map(listedRow) });
+    }
+    if (url.pathname === '/api/sparks') { // 7-day sparklines for listed coins (?ids=a,b,c)
+      const ids = String(url.searchParams.get('ids') || '').split(',').filter(Boolean).slice(0, 150), out = {};
+      for (const id of ids) { const s = listed && listed.get(id) && listed.spark(id); if (s) out[id] = s.map((v) => sig(v, 6)); }
+      return send(res, 200, out);
+    }
+    if (url.pathname === '/api/paprika-id') { // CoinPaprika id -> TrueCap id (old links and watchlists)
+      const id = listed && listed.idForPaprika(String(url.searchParams.get('id') || ''));
+      return send(res, id ? 200 : 404, id ? { id } : { error: 'unknown' });
+    }
     if (url.pathname === '/api/live') return serveLive(req, res, url.searchParams);
     if (url.pathname === '/healthz') return send(res, snapshot.status === 'error' ? 503 : 200, { status: snapshot.status, updatedAt: snapshot.updatedAt });
     if (url.pathname === '/api/xbt') return send(res, 200, liveSnapshot().xbt || {});
