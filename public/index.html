@@ -101,6 +101,9 @@ span.muted{color:var(--muted)}
 @keyframes flashDown{0%{background:rgba(220,38,38,.25)}100%{background:transparent}}
 .livebadge{display:inline-flex;align-items:center;gap:5px;vertical-align:middle;margin-left:10px;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;letter-spacing:.02em;color:var(--up);background:rgba(22,163,74,.12)}
 .livebadge[hidden]{display:none}
+.btn{border:1px solid var(--line);background:var(--bg);color:var(--fg);border-radius:8px;padding:7px 14px;font:inherit;font-weight:600;cursor:pointer}
+.btn:hover{border-color:var(--brand)}
+tr.mkmore[hidden]{display:none}
 .livebadge i{width:7px;height:7px;border-radius:50%;background:var(--up);animation:livePulse 1.6s infinite}
 @keyframes livePulse{0%{box-shadow:0 0 0 0 rgba(22,163,74,.6)}70%{box-shadow:0 0 0 6px rgba(22,163,74,0)}100%{box-shadow:0 0 0 0 rgba(22,163,74,0)}}
 @media (prefers-reduced-motion:reduce){.flash-up,.flash-down,.livebadge i{animation:none}}
@@ -752,15 +755,27 @@ async function loadCoinDetail(c) {
     <h2>Markets</h2>
     <div class="tablewrap"><table class="cmp">
       <thead><tr><th class="l">Exchange</th><th class="l">Pair</th><th>Price</th><th>Volume (24h)</th>${d.marketsSource === 'TrueCap' ? '' : '<th class="l">Trust</th>'}</tr></thead>
-      <tbody>${d.tickers.map((t) => `<tr>
+      <tbody>${d.tickers.map((t, i) => `<tr${i >= MKT_SHOW ? ' class="mkmore" hidden' : ''}>
         <td class="l">${t.url ? `<a href="${esc(t.url)}" target="_blank" rel="noopener"><b>${esc(t.exchange)}</b></a>` : `<b>${esc(t.exchange)}</b>`}</td>
         <td class="l">${esc(t.pair)}</td><td>${usd(t.priceUsd)}</td><td><span class="full">${big(t.volumeUsd)}</span><span class="short">${usd(t.volumeUsd, { compact: true })}</span></td>
         ${d.marketsSource === 'TrueCap' ? '' : `<td class="l">${t.trust ? `<span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${t.trust === 'green' ? 'var(--up)' : t.trust === 'yellow' ? '#eab308' : 'var(--down)'}"></span>` : '—'}</td>`}</tr>`).join('') || '<tr><td colspan="5" class="l">No markets reported.</td></tr>'}</tbody>
     </table></div>
+    ${d.tickers.length > MKT_SHOW ? `<p style="margin:8px 2px"><button id="mkall" class="btn" type="button">Show all ${d.tickers.length} markets</button></p>` : ''}
     ${d.marketsSource === 'TrueCap'
-    ? `<p style="color:var(--muted);font-size:12px">Its biggest markets on the exchanges ${esc(S.siteName || 'TrueCap')} reads, from their 24h price lists.${d.pid ? ` <a href="https://coinpaprika.com/coin/${esc(d.pid)}/" target="_blank" rel="noopener"><u>View on CoinPaprika</u></a>` : ''}</p>`
+    ? `<p style="color:var(--muted);font-size:12px">Its markets on the exchanges ${esc(S.siteName || 'TrueCap')} reads, from their 24h price lists.${d.pid ? ` <a href="https://coinpaprika.com/coin/${esc(d.pid)}/" target="_blank" rel="noopener"><u>View on CoinPaprika</u></a>` : ''}</p>`
     : `<p style="color:var(--muted);font-size:12px">Top markets by 24h volume, from CoinGecko. <a href="https://www.coingecko.com/en/coins/${esc(id)}" target="_blank" rel="noopener"><u>View on CoinGecko</u></a></p>`}`;
 }
+
+const MKT_SHOW = 15; // markets shown before "Show all"
+document.addEventListener('click', (e) => {
+  const b = e.target.closest && e.target.closest('#mkall');
+  if (!b) return;
+  const rows = document.querySelectorAll('#mkts tr.mkmore');
+  const open = b.dataset.open !== '1';
+  rows.forEach((r) => { r.hidden = !open; });
+  b.dataset.open = open ? '1' : '';
+  b.textContent = open ? 'Show fewer markets' : `Show all ${rows.length + MKT_SHOW} markets`;
+});
 
 // ---------- routing ----------
 function route() {
