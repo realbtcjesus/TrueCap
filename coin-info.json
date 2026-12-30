@@ -1,0 +1,4041 @@
+{
+ "_note": "TrueCap's own About text and links for coin pages, by CoinGecko id. Each entry is written for TrueCap from the project's own website, CoinGecko and CoinPaprika, and only keeps facts and links the sources agree on. Coins not listed here use CoinPaprika's description.",
+ "coins": {
+  "ethereum": {
+   "about": "Ethereum is a blockchain for running smart contracts: programs that execute exactly as written, which developers use to build tokens, stablecoins, lending markets, exchanges and other applications. ETH pays the network's transaction fees and secures it through staking; Ethereum switched from mining to proof of stake in September 2022. Many other networks, including most layer-2 chains, settle their transactions on Ethereum.",
+   "checked": "2026-12-30",
+   "website": "https://ethereum.org",
+   "explorers": [
+    "https://etherscan.io"
+   ],
+   "links": [
+    {
+     "type": "source_code",
+     "url": "https://github.com/ethereum"
+    },
+    {
+     "type": "twitter",
+     "url": "https://x.com/ethereum"
+    }
+   ],
+   "launched": "2015-07-30",
+   "categories": [
+    "Smart contract platform",
+    "Layer 1"
+   ]
+  },
+  "tether": {
+   "about": "Tether (USDT) is a stablecoin designed to stay worth one US dollar. It is issued by Tether, which holds reserves of cash, US Treasury bills and other assets to back the tokens, and it circulates on many blockchains, most heavily TRON and Ethereum. It is widely used for trading and for sending dollars across borders.",
+   "checked": "2026-12-30",
+   "website": "https://tether.to",
+   "explorers": [
+    "https://etherscan.io/token/0xdac17f958d2ee523a2206206994597c13d831ec7",
+    "https://tronscan.org/#/token20/TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t"
+   ],
+   "links": [
+    {
+     "type": "twitter",
+     "url": "https://x.com/Tether_to"
+    }
+   ],
+   "launched": "2014",
+   "categories": [
+    "Stablecoin",
+    "US dollar"
+   ]
+  },
+  "usd-coin": {
+   "about": "USDC is a US-dollar stablecoin issued by Circle. Each token is meant to be redeemable for one dollar, backed by cash and short-term US Treasuries held in reserve, and it runs on many blockchains including Ethereum, Solana and Base. It launched in 2018 through the Centre consortium of Circle and Coinbase; Circle has issued it on its own since 2023.",
+   "checked": "2026-12-30",
+   "website": "https://www.circle.com/usdc",
+   "explorers": [
+    "https://etherscan.io/token/0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+   ],
+   "links": [
+    {
+     "type": "twitter",
+     "url": "https://x.com/circle"
+    }
+   ],
+   "launched": "2018-09",
+   "categories": [
+    "Stablecoin",
+    "US dollar"
+   ]
+  },
+  "binancecoin": {
+   "about": "BNB is the native coin of BNB Chain, the blockchain network started by the Binance exchange, where it pays transaction fees. It also gives discounts on Binance trading fees and is used across Binance's other products. BNB launched in 2017, and part of the supply is regularly burned (permanently removed) to reduce it over time.",
+   "checked": "2026-12-30",
+   "website": "https://www.bnbchain.org",
+   "explorers": [
+    "https://bscscan.com"
+   ],
+   "links": [
+    {
+     "type": "source_code",
+     "url": "https://github.com/bnb-chain"
+    },
+    {
+     "type": "twitter",
+     "url": "https://x.com/BNBCHAIN"
+    }
+   ],
+   "launched": "2017-07",
+   "categories": [
+    "Smart contract platform",
+    "Exchange token"
+   ]
+  },
+  "ripple": {
+   "about": "XRP is the native asset of the XRP Ledger, a blockchain built for fast, low-cost payments that settles in a few seconds without mining. All 100 billion XRP were created when the ledger launched in 2012, and the company Ripple, which holds a large share in escrow, uses XRP in its cross-border payment services. The ledger also has a built-in exchange and supports issued tokens such as stablecoins.",
+   "checked": "2026-12-30",
+   "website": "https://xrpl.org",
+   "explorers": [
+    "https://livenet.xrpl.org",
+    "https://bithomp.com/explorer"
+   ],
+   "links": [
+    {
+     "type": "source_code",
+     "url": "https://github.com/XRPLF/rippled"
+    },
+    {
+     "type": "twitter",
+     "url": "https://x.com/Ripple"
+    }
+   ],
+   "launched": "2012",
+   "categories": [
+    "Payments",
+    "Layer 1"
+   ]
+  },
+  "solana": {
+   "about": "Solana is a high-speed blockchain for applications such as trading, payments and stablecoins, built to keep fees low by processing transactions in parallel on a single chain rather than through separate layers. SOL pays transaction fees and is staked to secure the network. Solana's main network launched in 2020.",
+   "checked": "2026-12-30",
+   "website": "https://solana.com",
+   "explorers": [
+    "https://explorer.solana.com",
+    "https://solscan.io"
+   ],
+   "links": [
+    {
+     "type": "source_code",
+     "url": "https://github.com/anza-xyz/agave"
+    },
+    {
+     "type": "twitter",
+     "url": "https://x.com/solana"
+    }
+   ],
+   "launched": "2020",
+   "categories": [
+    "Smart contract platform",
+    "Layer 1"
+   ]
+  },
+  "figure-heloc": {
+   "about": "Figure HELOC represents home equity lines of credit (HELOCs) originated by the lender Figure and recorded on the Provenance Blockchain. Figure uses the blockchain to originate, trade and settle these loans through its own marketplaces, so this is a tokenized pool of real-world loans rather than a cryptocurrency used for payments.",
+   "checked": "2026-12-30",
+   "website": "https://www.figure.com",
+   "categories": [
+    "Tokenized assets",
+    "Real-world assets"
+   ]
+  },
+  "tron": {
+   "about": "TRON is a blockchain founded by Justin Sun, used heavily for moving stablecoins, especially USDT, because transfers are cheap and fast. TRX pays for network resources and is staked to vote for the 27 Super Representatives who produce blocks. TRON also runs smart contracts compatible with Ethereum's.",
+   "checked": "2026-12-30",
+   "website": "https://tron.network",
+   "explorers": [
+    "https://tronscan.org"
+   ],
+   "links": [
+    {
+     "type": "source_code",
+     "url": "https://github.com/tronprotocol/java-tron"
+    },
+    {
+     "type": "twitter",
+     "url": "https://x.com/trondao"
+    }
+   ],
+   "launched": "2017",
+   "categories": [
+    "Smart contract platform",
+    "Layer 1"
+   ]
+  },
+  "zcash": {
+   "about": "Zcash is a privacy-focused cryptocurrency that launched in 2016 as the first to use zero-knowledge proofs, which let a transaction be verified without revealing the sender, receiver or amount. Users can choose between shielded (private) and transparent addresses. Like Bitcoin, it is mined and has a maximum supply of 21 million coins.",
+   "checked": "2026-12-30",
+   "website": "https://z.cash",
+   "explorers": [
+    "https://blockchair.com/zcash"
+   ],
+   "links": [
+    {
+     "type": "source_code",
+     "url": "https://github.com/zcash/zcash"
+    },
+    {
+     "type": "twitter",
+     "url": "https://x.com/zcash"
+    }
+   ],
+   "launched": "2016-10-28",
+   "categories": [
+    "Privacy",
+    "Layer 1"
+   ]
+  },
+  "hyperliquid": {
+   "about": "Hyperliquid is a blockchain built around a fully on-chain trading exchange, best known for perpetual futures and spot trading with an order book like a centralized exchange. It also runs HyperEVM, an Ethereum-compatible environment for other applications. HYPE pays fees and is staked to secure the network.",
+   "checked": "2026-12-30",
+   "website": "https://hyperfoundation.org",
+   "explorers": [
+    "https://hypurrscan.io"
+   ],
+   "links": [
+    {
+     "type": "twitter",
+     "url": "https://x.com/HyperliquidX"
+    }
+   ],
+   "launched": "2024-11",
+   "categories": [
+    "Decentralized exchange",
+    "Layer 1"
+   ]
+  },
+  "leo-token": {
+   "about": "LEO is the utility token of iFinex, the company behind the Bitfinex exchange. Holding LEO reduces trading and withdrawal fees on Bitfinex, and iFinex uses part of its revenue to buy back and burn LEO. It launched in 2019 and exists on both Ethereum and EOS.",
+   "checked": "2026-12-30",
+   "website": "https://www.bitfinex.com",
+   "explorers": [
+    "https://etherscan.io/token/0x2af5d2ad76741191d15dfe7bf6ac92d4bd912ca3"
+   ],
+   "links": [
+    {
+     "type": "twitter",
+     "url": "https://x.com/bitfinex"
+    }
+   ],
+   "launched": "2019-05",
+   "categories": [
+    "Exchange token"
+   ]
+  },
+  "usds": {
+   "about": "USDS is the US-dollar stablecoin of Sky, the project formerly known as MakerDAO. It is minted against collateral in Sky's lending system and can be swapped one-for-one with the older DAI; holders can deposit it to earn the Sky Savings Rate. It launched in September 2024.",
+   "checked": "2026-12-30",
+   "website": "https://sky.money",
+   "explorers": [
+    "https://etherscan.io/token/0xdc035d45d973e3ec169d2276ddab16f1e407384f"
+   ],
+   "links": [
+    {
+     "type": "twitter",
+     "url": "https://x.com/SkyEcosystem"
+    }
+   ],
+   "launched": "2024-09",
+   "categories": [
+    "Stablecoin",
+    "DeFi"
+   ]
+  },
+  "monero": {
+   "about": "Monero is a cryptocurrency that makes every transaction private by default, hiding the sender, receiver and amount with techniques such as ring signatures and stealth addresses. It is mined with RandomX, designed to suit ordinary computer processors. Since 2022 a small fixed reward of 0.6 XMR per block continues indefinitely, so there is no maximum supply.",
+   "checked": "2026-12-30",
+   "website": "https://www.getmonero.org",
+   "explorers": [
+    "https://xmrchain.net"
+   ],
+   "links": [
+    {
+     "type": "source_code",
+     "url": "https://github.com/monero-project/monero"
+    },
+    {
+     "type": "twitter",
+     "url": "https://x.com/monero"
+    }
+   ],
+   "launched": "2014-04-18",
+   "categories": [
+    "Privacy",
+    "Layer 1"
+   ]
+  },
+  "dogecoin": {
+   "about": "Dogecoin started in December 2013 as a lighthearted cryptocurrency based on the Shiba Inu \"Doge\" meme, created by Billy Markus and Jackson Palmer. It has grown into a widely used coin for tips and payments, run by a community of volunteers. It is mined together with Litecoin, and 10,000 new DOGE are created with every block, with no maximum supply.",
+   "checked": "2026-12-30",
+   "website": "https://dogecoin.com",
+   "explorers": [
+    "https://blockchair.com/dogecoin"
+   ],
+   "links": [
+    {
+     "type": "source_code",
+     "url": "https://github.com/dogecoin/dogecoin"
+    },
+    {
+     "type": "twitter",
+     "url": "https://x.com/dogecoin"
+    }
+   ],
+   "launched": "2013-12",
+   "categories": [
+    "Payments",
+    "Meme"
+   ]
+  },
+  "whitebit": {
+   "about": "WhiteBIT Coin (WBT) is the utility token of the WhiteBIT cryptocurrency exchange. Holders can stake it for lower trading fees, higher referral rewards and free withdrawals, and it is also the native coin of Whitechain, WhiteBIT's own blockchain network.",
+   "checked": "2026-12-30",
+   "website": "https://whitebit.com/wbt",
+   "explorers": [
+    "https://explorer.whitechain.io"
+   ],
+   "links": [
+    {
+     "type": "twitter",
+     "url": "https://x.com/WhiteBit"
+    }
+   ],
+   "categories": [
+    "Exchange token"
+   ]
+  },
+  "chainlink": {
+   "about": "Chainlink is a network of independent node operators that deliver outside information, such as asset prices, to smart contracts, which can't reach data beyond their own blockchain. Its price feeds are used by many lending and trading applications, and its CCIP system moves tokens and messages between blockchains. LINK pays the node operators and can be staked.",
+   "checked": "2026-12-30",
+   "website": "https://chain.link",
+   "explorers": [
+    "https://etherscan.io/token/0x514910771af9ca656af840dff83e8264ecf986ca"
+   ],
+   "links": [
+    {
+     "type": "source_code",
+     "url": "https://github.com/smartcontractkit/chainlink"
+    },
+    {
+     "type": "twitter",
+     "url": "https://x.com/chainlink"
+    }
+   ],
+   "launched": "2017-09",
+   "categories": [
+    "Oracle",
+    "Infrastructure"
+   ]
+  },
+  "ethena-usde": {
+   "about": "USDe is a synthetic dollar from Ethena. Instead of holding dollars in a bank, it is backed by crypto assets such as ETH and BTC paired with offsetting short futures positions, plus stablecoins, so the value stays close to one dollar. Holders who stake it as sUSDe earn a yield that comes mainly from futures funding payments.",
+   "checked": "2026-12-30",
+   "website": "https://ethena.fi",
+   "explorers": [
+    "https://etherscan.io/token/0x4c9edd5852cd905f086c759e8383e09bff1e68b3"
+   ],
+   "links": [
+    {
+     "type": "twitter",
+     "url": "https://x.com/ethena_labs"
+    }
+   ],
+   "launched": "2024",
+   "categories": [
+    "Stablecoin",
+    "DeFi"
+   ]
+  },
+  "cardano": {
+   "about": "Cardano is a proof-of-stake blockchain for smart contracts and decentralized applications, founded by Charles Hoskinson and known for basing its design on peer-reviewed research. ADA pays transaction fees, and holders can stake it to help run the network without locking their coins. Cardano launched in 2017 and added smart contracts in 2021.",
+   "checked": "2026-12-30",
+   "website": "https://cardano.org",
+   "explorers": [
+    "https://cardanoscan.io",
+    "https://cexplorer.io"
+   ],
+   "links": [
+    {
+     "type": "source_code",
+     "url": "https://github.com/IntersectMBO/cardano-node"
+    },
+    {
+     "type": "twitter",
+     "url": "https://x.com/Cardano"
+    }
+   ],
+   "launched": "2017-09",
+   "categories": [
+    "Smart contract platform",
+    "Layer 1"
+   ]
+  },
+  "dai": {
+   "about": "DAI is a decentralized US-dollar stablecoin created by MakerDAO, now called Sky. Users mint DAI by locking crypto collateral worth more than the DAI they take out, and automatic liquidations protect the peg. DAI can be upgraded one-for-one to Sky's newer USDS.",
+   "checked": "2026-12-30",
+   "website": "https://sky.money",
+   "explorers": [
+    "https://etherscan.io/token/0x6b175474e89094c44da98b954eedeac495271d0f"
+   ],
+   "links": [
+    {
+     "type": "twitter",
+     "url": "https://x.com/SkyEcosystem"
+    }
+   ],
+   "launched": "2017-12",
+   "categories": [
+    "Stablecoin",
+    "DeFi"
+   ]
+  },
+  "canton-network": {
+   "about": "Canton is a blockchain network built for financial institutions, letting separate applications share data and settle with each other while keeping each party's information private. Canton Coin (CC) rewards the operators, app builders and users that keep the network running, based on actual usage, and is burned to pay network fees.",
+   "checked": "2026-12-30",
+   "website": "https://www.canton.network",
+   "links": [
+    {
+     "type": "twitter",
+     "url": "https://x.com/CantonNetwork"
+    }
+   ],
+   "categories": [
+    "Layer 1",
+    "Interoperability"
+   ]
+  },
+  "stellar": {
+   "about": "Stellar is an open-source payments network for sending money and issuing assets, such as stablecoins, quickly and cheaply. It was co-founded in 2014 by Jed McCaleb and Joyce Kim and is supported by the non-profit Stellar Development Foundation. Lumens (XLM) pay the network's small fees and keep accounts open; Stellar also supports smart contracts through Soroban.",
+   "checked": "2026-12-30",
+   "website": "https://stellar.org",
+   "explorers": [
+    "https://stellar.expert/explorer/public"
+   ],
+   "links": [
+    {
+     "type": "source_code",
+     "url": "https://github.com/stellar/stellar-core"
+    },
+    {
+     "type": "twitter",
+     "url": "https://x.com/StellarOrg"
+    }
+   ],
+   "launched": "2014",
+   "categories": [
+    "Payments",
+    "Layer 1"
+   ]
+  },
+  "bitcoin-cash": {
+   "about": "Bitcoin Cash split from Bitcoin on August 1, 2017, after a disagreement over how to scale. It raised the block size limit so more transactions fit in each block, aiming for cheap everyday payments, and did not adopt SegWit. It keeps Bitcoin's proof-of-work mining and 21 million coin limit.",
+   "checked": "2026-12-30",
+   "website": "https://bch.info",
+   "explorers": [
+    "https://blockchair.com/bitcoin-cash"
+   ],
+   "launched": "2017-08-01",
+   "categories": [
+    "Payments",
+    "Bitcoin fork"
+   ]
+  },
+  "near": {
+   "about": "NEAR is a proof-of-stake blockchain designed to scale by splitting the network into shards, with readable account names in place of long addresses. It now presents itself as a blockchain for AI agents and applications. NEAR pays for transactions and storage and is staked to secure the network; mainnet launched in 2020.",
+   "checked": "2026-12-30",
+   "website": "https://near.org",
+   "explorers": [
+    "https://nearblocks.io"
+   ],
+   "links": [
+    {
+     "type": "source_code",
+     "url": "https://github.com/near"
+    },
+    {
+     "type": "twitter",
+     "url": "https://x.com/NEARProtocol"
+    }
+   ],
+   "launched": "2020",
+   "categories": [
+    "Smart contract platform",
+    "Layer 1"
+   ]
+  },
+  "ripple-usd": {
+   "about": "Ripple USD (RLUSD) is a US-dollar stablecoin issued by Standard Custody & Trust Company, a subsidiary of Ripple, under a New York trust charter. Each token is backed by US dollar deposits, short-term Treasuries and cash equivalents, and it runs on both the XRP Ledger and Ethereum. It launched in December 2024.",
+   "checked": "2026-12-30",
+   "website": "https://ripple.com/solutions/stablecoin/",
+   "explorers": [
+    "https://etherscan.io/token/0x8292bb45bf1ee4d140127049757c2e0ff06317ed"
+   ],
+   "links": [
+    {
+     "type": "twitter",
+     "url": "https://x.com/Ripple"
+    }
+   ],
+   "launched": "2024-12",
+   "categories": [
+    "Stablecoin",
+    "US dollar"
+   ]
+  },
+  "litecoin": {
+   "about": "Litecoin is one of the oldest cryptocurrencies, created by Charlie Lee in October 2011 as a lighter version of Bitcoin. It produces a block every 2.5 minutes instead of 10, uses the Scrypt mining algorithm, and has a maximum of 84 million coins. Its MWEB upgrade adds optional private transactions.",
+   "checked": "2026-12-30",
+   "website": "https://litecoin.org",
+   "explorers": [
+    "https://blockchair.com/litecoin"
+   ],
+   "links": [
+    {
+     "type": "source_code",
+     "url": "https://github.com/litecoin-project/litecoin"
+    },
+    {
+     "type": "twitter",
+     "url": "https://x.com/litecoin"
+    }
+   ],
+   "launched": "2011-10",
+   "categories": [
+    "Payments",
+    "Layer 1"
+   ]
+  },
+  "uniswap": {
+   "about": "UNI is the governance token of Uniswap, a decentralized exchange protocol where people trade tokens directly from their own wallets against pools of liquidity instead of an order book. UNI holders vote on changes to the protocol and its treasury. Uniswap launched on Ethereum in 2018 and now runs on many networks; UNI was released in 2020.",
+   "checked": "2026-12-30",
+   "website": "https://uniswap.org",
+   "explorers": [
+    "https://etherscan.io/token/0x1f9840a85d5af5bf1d1762f925bdaddc4201f984"
+   ],
+   "links": [
+    {
+     "type": "source_code",
+     "url": "https://github.com/Uniswap"
+    },
+    {
+     "type": "twitter",
+     "url": "https://x.com/Uniswap"
+    }
+   ],
+   "launched": "2020-09",
+   "categories": [
+    "Decentralized exchange",
+    "DeFi"
+   ]
+  },
+  "tether-gold": {
+   "about": "Tether Gold (XAUT) is a token issued by Tether in which each token represents one troy ounce of physical gold held in a vault in Switzerland. Holders can look up the specific gold bar behind their tokens, and it trades on Ethereum and other blockchains.",
+   "checked": "2026-12-30",
+   "website": "https://gold.tether.to",
+   "explorers": [
+    "https://etherscan.io/token/0x68749665ff8d2d112fa859aa293f07a622782f38"
+   ],
+   "links": [
+    {
+     "type": "twitter",
+     "url": "https://x.com/Tether_to"
+    }
+   ],
+   "launched": "2020-01",
+   "categories": [
+    "Tokenized gold",
+    "Real-world assets"
+   ]
+  },
+  "blackrock-usd-institutional-digital-liquidity-fund": {
+   "about": "BUIDL is BlackRock's tokenized money market fund, launched in March 2024 with the tokenization firm Securitize. It invests in cash, US Treasury bills and repurchase agreements, is held at a steady $1 per token, and pays its yield as new tokens. It is open only to qualified institutional investors and runs on several blockchains.",
+   "checked": "2026-12-30",
+   "website": "https://www.blackrock.com",
+   "explorers": [
+    "https://etherscan.io/token/0x7712c34205737192402172409a8f7ccef8aa2aec"
+   ],
+   "launched": "2024-03",
+   "categories": [
+    "Tokenized fund",
+    "Real-world assets"
+   ]
+  },
+  "global-dollar": {
+   "about": "Global Dollar (USDG) is a US-dollar stablecoin issued by Paxos Digital Singapore under the supervision of the Monetary Authority of Singapore. It is redeemable one-for-one for dollars and is backed by cash and cash equivalents. It launched in November 2024 with a group of partner companies called the Global Dollar Network.",
+   "checked": "2026-12-30",
+   "website": "https://globaldollar.com",
+   "explorers": [
+    "https://etherscan.io/token/0xe343167631d89B6Ffc58B88d6b7fB0228795491D"
+   ],
+   "links": [
+    {
+     "type": "twitter",
+     "url": "https://x.com/global_dollar"
+    }
+   ],
+   "launched": "2024-11",
+   "categories": [
+    "Stablecoin",
+    "US dollar"
+   ]
+  },
+  "hashnote-usyc": {
+   "about": "Circle USYC is a tokenized money market fund that invests in short-term US Treasury bills and repurchase agreements, earning close to the Federal Reserve's short-term rate. It was created by Hashnote, which Circle acquired in 2025, and is designed for institutions, which can move between USYC and USDC.",
+   "checked": "2026-12-30",
+   "website": "https://usyc.hashnote.com",
+   "explorers": [
+    "https://etherscan.io/token/0x136471a34f6ef19fe571effc1ca711fdb8e49f2b"
+   ],
+   "categories": [
+    "Tokenized fund",
+    "Real-world assets"
+   ]
+  },
+  "avalanche-2": {
+   "about": "Avalanche is a smart contract platform built by Ava Labs, known for confirming transactions in about a second. Its main C-Chain runs Ethereum-compatible applications, and projects can launch their own custom blockchains (Avalanche L1s) connected to the network. AVAX pays fees and is staked by validators; mainnet launched in 2020.",
+   "checked": "2026-12-30",
+   "website": "https://www.avax.network",
+   "explorers": [
+    "https://snowtrace.io",
+    "https://avascan.info"
+   ],
+   "links": [
+    {
+     "type": "source_code",
+     "url": "https://github.com/ava-labs"
+    },
+    {
+     "type": "twitter",
+     "url": "https://x.com/avax"
+    }
+   ],
+   "launched": "2020-09",
+   "categories": [
+    "Smart contract platform",
+    "Layer 1"
+   ]
+  },
+  "paypal-usd": {
+   "about": "PayPal USD (PYUSD) is a US-dollar stablecoin offered by PayPal and issued by Paxos Trust Company. It is backed by dollar deposits, short-term US Treasuries and similar cash equivalents, redeemable one-for-one, and can be used within PayPal and Venmo as well as on Ethereum, Solana and other blockchains. It launched in August 2023.",
+   "checked": "2026-12-30",
+   "website": "https://www.paypal.com/us/digital-wallet/manage-money/crypto/pyusd",
+   "explorers": [
+    "https://etherscan.io/token/0x6c3ea9036406852006290770bedfcaba0e23a0e8"
+   ],
+   "links": [
+    {
+     "type": "twitter",
+     "url": "https://x.com/PayPal"
+    }
+   ],
+   "launched": "2023-08",
+   "categories": [
+    "Stablecoin",
+    "US dollar"
+   ]
+  },
+  "spiko-amundi-overnight-swap-fund-eur": {
+   "about": "eurSAFO is the euro share class of the Spiko Amundi Overnight Swap Fund, a tokenized European (UCITS) fund launched by the fintech Spiko and the asset manager Amundi. It aims to earn slightly more than the euro overnight rate (€STR) through fully collateralized swaps, and investors can buy in from as little as one euro.",
+   "checked": "2026-12-30",
+   "website": "https://www.spiko.io",
+   "categories": [
+    "Tokenized fund",
+    "Real-world assets"
+   ]
+  },
+  "ondo-us-dollar-yield": {
+   "about": "Ondo US Dollar Yield (USDY) is a token from Ondo Finance backed by short-term US Treasuries and bank deposits, whose value grows as that yield accrues. It is available to individuals and institutions outside the United States and runs on several blockchains.",
+   "checked": "2026-12-30",
+   "website": "https://ondo.finance",
+   "explorers": [
+    "https://etherscan.io/token/0x96f6ef951840721adbf46ac996b59e0235cb985c"
+   ],
+   "links": [
+    {
+     "type": "twitter",
+     "url": "https://x.com/OndoFinance"
+    }
+   ],
+   "launched": "2023-08",
+   "categories": [
+    "Tokenized fund",
+    "Real-world assets"
+   ]
+  },
+  "sui": {
+   "about": "Sui is a layer-1 blockchain developed by Mysten Labs, a team of former Meta blockchain engineers. It uses the Move programming language and treats assets as individual objects, which lets many transactions run in parallel for high speed and low fees. SUI pays fees and is staked to secure the network; mainnet launched in May 2023.",
+   "checked": "2026-12-30",
+   "website": "https://sui.io",
+   "explorers": [
+    "https://suiscan.xyz/mainnet/home"
+   ],
+   "links": [
+    {
+     "type": "source_code",
+     "url": "https://github.com/MystenLabs/sui"
+    },
+    {
+     "type": "twitter",
+     "url": "https://x.com/SuiNetwork"
+    }
+   ],
+   "launched": "2023-05",
+   "categories": [
+    "Smart contract platform",
+    "Layer 1"
+   ]
+  },
+  "the-open-network": {
+   "about": "TON (The Open Network) is a blockchain first designed by Telegram's founders; after Telegram stepped back in 2020, an independent community continued it. It is closely tied to Telegram, whose wallet and mini apps run on it, and supports fast payments and tokens. Its coin, formerly called Toncoin, now goes by Gram.",
+   "checked": "2026-12-30",
+   "website": "https://ton.org",
+   "explorers": [
+    "https://tonviewer.com",
+    "https://tonscan.org"
+   ],
+   "links": [
+    {
+     "type": "twitter",
+     "url": "https://x.com/ton_blockchain"
+    }
+   ],
+   "categories": [
+    "Smart contract platform",
+    "Layer 1"
+   ]
+  },
+  "hedera-hashgraph": {
+   "about": "Hedera is a public network that uses the hashgraph consensus algorithm, rather than a traditional blockchain, to reach agreement quickly with low, predictable fees. It is governed by a council of large organizations from different industries. HBAR pays network fees and is staked to secure it.",
+   "checked": "2026-12-30",
+   "website": "https://hedera.com",
+   "explorers": [
+    "https://hashscan.io"
+   ],
+   "links": [
+    {
+     "type": "source_code",
+     "url": "https://github.com/hashgraph"
+    },
+    {
+     "type": "twitter",
+     "url": "https://x.com/hedera"
+    }
+   ],
+   "launched": "2019",
+   "categories": [
+    "Layer 1",
+    "Enterprise"
+   ]
+  },
+  "usd1-wlfi": {
+   "about": "USD1 is a US-dollar stablecoin from World Liberty Financial, with reserves held by the custodian BitGo. It is backed by short-term US Treasuries, dollar deposits and other cash equivalents and is redeemable one-for-one. It launched in 2025 and runs mainly on BNB Chain and Ethereum.",
+   "checked": "2026-12-30",
+   "website": "https://www.worldlibertyfinancial.com",
+   "explorers": [
+    "https://bscscan.com/token/0x8d0d000ee44948fc98c9b98a4fa4921476f08b0d"
+   ],
+   "links": [
+    {
+     "type": "twitter",
+     "url": "https://x.com/worldlibertyfi"
+    }
+   ],
+   "launched": "2025-03",
+   "categories": [
+    "Stablecoin",
+    "US dollar"
+   ]
+  },
+  "okb": {
+   "about": "OKB is the utility token of the OKX exchange, giving holders lower trading fees and access to token launches and other OKX services. It is also the token that pays fees on X Layer, OKX's own blockchain network. In 2025 OKX burned a large share of the supply, leaving a fixed total of 21 million OKB.",
+   "checked": "2026-12-30",
+   "website": "https://www.okx.com",
+   "explorers": [
+    "https://www.oklink.com"
+   ],
+   "links": [
+    {
+     "type": "twitter",
+     "url": "https://x.com/okx"
+    }
+   ],
+   "launched": "2018",
+   "categories": [
+    "Exchange token"
+   ]
+  },
+  "united-stables": {
+   "about": "United Stables (U) is a US-dollar stablecoin used for payments and trading, issued mainly on BNB Chain.",
+   "checked": "2026-12-30",
+   "website": "https://u.tech",
+   "explorers": [
+    "https://bscscan.com/token/0xce24439f2d9c6a2289f741120fe202248b666666"
+   ],
+   "links": [
+    {
+     "type": "twitter",
+     "url": "https://x.com/UTechStables"
+    }
+   ],
+   "categories": [
+    "Stablecoin",
+    "US dollar"
+   ]
+  },
+  "bittensor": {
+   "about": "Bittensor is a network for decentralized artificial intelligence. It is split into subnets, each focused on a task such as text generation or data processing, where participants provide AI services, others score their work, and the network pays them in TAO according to how useful it is. Like Bitcoin, TAO has a maximum supply of 21 million and halving rewards.",
+   "checked": "2026-12-30",
+   "website": "https://bittensor.com",
+   "explorers": [
+    "https://taostats.io"
+   ],
+   "links": [
+    {
+     "type": "source_code",
+     "url": "https://github.com/opentensor"
+    },
+    {
+     "type": "twitter",
+     "url": "https://x.com/opentensor"
+    }
+   ],
+   "launched": "2021",
+   "categories": [
+    "Artificial intelligence",
+    "Layer 1"
+   ]
+  },
+  "venice-token": {
+   "about": "Venice Token (VVV) belongs to Venice, a generative AI service focused on privacy that runs open-source models without storing users' conversations. Staking VVV gives developers a share of free access to Venice's AI programming interface. It launched in January 2025 on Base.",
+   "checked": "2026-12-30",
+   "website": "https://venice.ai",
+   "explorers": [
+    "https://basescan.org/token/0xacfe6019ed1a7dc6f7b508c02d1b04ec88cc21bf"
+   ],
+   "links": [
+    {
+     "type": "twitter",
+     "url": "https://x.com/AskVenice"
+    }
+   ],
+   "launched": "2025-01",
+   "categories": [
+    "Artificial intelligence"
+   ]
+  },
+  "shiba-inu": {
+   "about": "Shiba Inu (SHIB) is a meme token launched on Ethereum in August 2020 by an anonymous creator known as Ryoshi, styled as a rival to Dogecoin. Its community has since built a wider ecosystem around it, including the ShibaSwap exchange and Shibarium, its own layer-2 network.",
+   "checked": "2026-12-30",
+   "website": "https://shibatoken.com",
+   "explorers": [
+    "https://etherscan.io/token/0x95ad61b0a150d79219dcf64e1e6cc01f0b64c4ce"
+   ],
+   "links": [
+    {
+     "type": "twitter",
+     "url": "https://x.com/Shibtoken"
+    }
+   ],
+   "launched": "2020-08",
+   "categories": [
+    "Meme"
+   ]
+  },
+  "ethena": {
+   "about": "ENA is the governance token of Ethena, the protocol behind the USDe synthetic dollar. Holders vote on decisions such as which assets back USDe and how risk is managed, and can stake ENA to earn rewards. It launched in April 2024.",
+   "checked": "2026-12-30",
+   "website": "https://ethena.fi",
+   "explorers": [
+    "https://etherscan.io/token/0x57e114b691db790c35207b2e685d4a43181e6061"
+   ],
+   "links": [
+    {
+     "type": "source_code",
+     "url": "https://github.com/ethena-labs"
+    },
+    {
+     "type": "twitter",
+     "url": "https://x.com/ethena_labs"
+    }
+   ],
+   "launched": "2024-04",
+   "categories": [
+    "DeFi",
+    "Governance"
+   ]
+  },
+  "crypto-com-chain": {
+   "about": "CRO is the native coin of Cronos, an Ethereum-compatible blockchain built with the Cosmos SDK and launched by Crypto.com. It pays transaction fees on Cronos and also unlocks benefits in the Crypto.com app, card and exchange. CRO launched in 2018.",
+   "checked": "2026-12-30",
+   "website": "https://cronos.org",
+   "explorers": [
+    "https://explorer.cronos.org"
+   ],
+   "links": [
+    {
+     "type": "twitter",
+     "url": "https://x.com/cryptocom"
+    }
+   ],
+   "launched": "2018-11",
+   "categories": [
+    "Smart contract platform",
+    "Exchange token"
+   ]
+  },
+  "pepe": {
+   "about": "Pepe (PEPE) is a meme token based on the Pepe the Frog internet meme, launched on Ethereum in April 2023. It has no utility beyond its community and trading, a fixed supply, and no transaction tax.",
+   "checked": "2026-12-30",
+   "website": "https://www.pepe.vip",
+   "explorers": [
+    "https://etherscan.io/token/0x6982508145454ce325ddbe47a25d4ec3d2311933"
+   ],
+   "links": [
+    {
+     "type": "twitter",
+     "url": "https://x.com/pepecoineth"
+    }
+   ],
+   "launched": "2023-04",
+   "categories": [
+    "Meme"
+   ]
+  },
+  "quant-network": {
+   "about": "Quant is a London-based company whose Overledger platform connects different blockchains and existing business systems, so banks and enterprises can build applications that work across several networks. QNT is used to pay for Overledger licenses and services. It launched in 2018.",
+   "checked": "2026-12-30",
+   "website": "https://quant.network",
+   "explorers": [
+    "https://etherscan.io/token/0x4a220e6096b25eadb88358cb44068a3248254675"
+   ],
+   "links": [
+    {
+     "type": "twitter",
+     "url": "https://x.com/quant_network"
+    }
+   ],
+   "launched": "2018",
+   "categories": [
+    "Interoperability",
+    "Enterprise"
+   ]
+  },
+  "falcon-finance": {
+   "about": "Falcon USD (USDf) is a synthetic dollar from Falcon Finance, minted by depositing collateral such as stablecoins, major cryptocurrencies or tokenized real-world assets. Holders can stake it as sUSDf to earn a yield from Falcon's trading strategies.",
+   "checked": "2026-12-30",
+   "website": "https://falcon.finance",
+   "explorers": [
+    "https://etherscan.io/token/0xFa2B947eEc368f42195f24F36d2aF29f7c24CeC2"
+   ],
+   "links": [
+    {
+     "type": "twitter",
+     "url": "https://x.com/FalconStable"
+    }
+   ],
+   "categories": [
+    "Stablecoin",
+    "DeFi"
+   ]
+  },
+  "open-usd": {
+   "about": "Open USD (OUSD) is a US-dollar stablecoin built as shared infrastructure for businesses that move money, with the platforms that use it sharing in its economics and governance.",
+   "checked": "2026-12-30",
+   "website": "https://www.joinopenstandard.com",
+   "explorers": [
+    "https://etherscan.io/token/0x9f6F3991D525015a6F8CaF062C83b62fD3AC4436"
+   ],
+   "categories": [
+    "Stablecoin",
+    "US dollar"
+   ]
+  },
+  "pax-gold": {
+   "about": "PAX Gold (PAXG) is a token issued by Paxos in which each token represents one troy ounce of a London Good Delivery gold bar held in professional vaults. Paxos Trust Company holds the gold on behalf of token owners, who can redeem it. It launched in 2019.",
+   "checked": "2026-12-30",
+   "website": "https://paxos.com/paxgold",
+   "explorers": [
+    "https://etherscan.io/token/0x45804880de22913dafe09f4980848ece6ecbaf78"
+   ],
+   "links": [
+    {
+     "type": "twitter",
+     "url": "https://x.com/paxos"
+    }
+   ],
+   "launched": "2019-09",
+   "categories": [
+    "Tokenized gold",
+    "Real-world assets"
+   ]
+  },
+  "usdd": {
+   "about": "USDD is a US-dollar stablecoin on the TRON blockchain, overseen by TRON's reserve organization and backed by over-collateralized crypto assets. It launched in 2022.",
+   "checked": "2026-12-30",
+   "website": "https://usdd.io",
+   "explorers": [
+    "https://tronscan.org/#/token20/TXDk8mbtRbXeYuMNS83CfKPaYYT8XWv9Hz"
+   ],
+   "links": [
+    {
+     "type": "twitter",
+     "url": "https://x.com/usddio"
+    }
+   ],
+   "launched": "2022-05",
+   "categories": [
+    "Stablecoin",
+    "US dollar"
+   ]
+  },
+  "aave": {
+   "about": "Aave is one of the largest lending protocols in decentralized finance: people deposit crypto to earn interest, and borrowers take loans against collateral, all through smart contracts on Ethereum and other networks. AAVE is its governance token, used to vote on changes and staked to help cover shortfalls. It also issues the GHO stablecoin.",
+   "checked": "2026-12-30",
+   "website": "https://aave.com",
+   "explorers": [
+    "https://etherscan.io/token/0x7fc66500c84a76ad7e9c93437bfc5ac33e2ddae9"
+   ],
+   "links": [
+    {
+     "type": "source_code",
+     "url": "https://github.com/aave"
+    },
+    {
+     "type": "twitter",
+     "url": "https://x.com/aave"
+    }
+   ],
+   "launched": "2020-10",
+   "categories": [
+    "Lending",
+    "DeFi"
+   ]
+  },
+  "bfusd": {
+   "about": "BFUSD is a reward-bearing asset on the Binance exchange that can be redeemed for a US-dollar stablecoin. Holders receive daily rewards and can use it as margin for futures trading at the same time. It exists inside Binance accounts rather than on a public blockchain.",
+   "checked": "2026-12-30",
+   "website": "https://www.binance.com/en/bfusd",
+   "links": [
+    {
+     "type": "twitter",
+     "url": "https://x.com/binance"
+    }
+   ],
+   "categories": [
+    "Yield-bearing",
+    "Exchange product"
+   ]
+  },
+  "usdgo": {
+   "about": "USDGO is a regulated US-dollar stablecoin launched in February 2026 by OSL Group, a digital asset company listed in Hong Kong. It is aimed at institutional settlement, company payments and cross-border transfers.",
+   "checked": "2026-12-30",
+   "website": "https://usdgo.com",
+   "explorers": [
+    "https://solscan.io/token/72puLt71H93Z9CzHuBRTwFpL4TG3WZUhnoCC7p8gxigu"
+   ],
+   "launched": "2026-02",
+   "categories": [
+    "Stablecoin",
+    "US dollar"
+   ]
+  },
+  "just": {
+   "about": "JUST (JST) is the token of JUST, a group of decentralized finance services on the TRON blockchain, including the JustLend lending market and sTRX staking. JST holders vote on how the platform is run. It launched in 2020.",
+   "checked": "2026-12-30",
+   "website": "https://just.network",
+   "explorers": [
+    "https://tronscan.org/#/token20/TCFLL5dx5ZJdKnWuesXxi1VPwjLVmWZZy9"
+   ],
+   "launched": "2020-05",
+   "categories": [
+    "DeFi",
+    "TRON"
+   ]
+  },
+  "rain": {
+   "about": "Rain is a decentralized options and prediction market protocol on Arbitrum, where anyone can create and trade custom markets on future outcomes.",
+   "checked": "2026-12-30",
+   "website": "https://rain.one",
+   "explorers": [
+    "https://arbiscan.io/token/0x25118290e6A5f4139381D072181157035864099d"
+   ],
+   "links": [
+    {
+     "type": "twitter",
+     "url": "https://x.com/rain__protocol"
+    }
+   ],
+   "categories": [
+    "Prediction markets",
+    "DeFi"
+   ]
+  },
+  "pump-fun": {
+   "about": "PUMP is the token of Pump.fun, a Solana platform where anyone can create and launch a meme coin in minutes and trade it as it gains buyers. Pump.fun also runs its own exchange for these coins, PumpSwap.",
+   "checked": "2026-12-30",
+   "website": "https://pump.fun",
+   "explorers": [
+    "https://solscan.io/token/pumpCmXqMfrsAkQ5r49WcJnRayYRqmXz6ae8H7H9Dfn"
+   ],
+   "links": [
+    {
+     "type": "twitter",
+     "url": "https://x.com/pumpdotfun"
+    }
+   ],
+   "launched": "2025-07",
+   "categories": [
+    "Launchpad",
+    "Meme"
+   ]
+  },
+  "pieverse": {
+   "about": "Pieverse builds personal AI agents for crypto users and teams, with their own computing environment, memory and secure wallets. PIEVERSE is its token on BNB Chain.",
+   "checked": "2026-12-30",
+   "website": "https://pieverse.io",
+   "explorers": [
+    "https://bscscan.com/token/0x0e63b9c287e32a05e6b9ab8ee8df88a2760225a9"
+   ],
+   "links": [
+    {
+     "type": "twitter",
+     "url": "https://x.com/pieverse_io"
+    }
+   ],
+   "categories": [
+    "Artificial intelligence"
+   ]
+  },
+  "htx-dao": {
+   "about": "HTX is the governance token of HTX DAO, which is linked to the HTX exchange (formerly Huobi). Holders vote on the DAO's proposals and can delegate their votes.",
+   "checked": "2026-12-30",
+   "website": "https://www.htxdao.com",
+   "explorers": [
+    "https://tronscan.org/#/token20/TUPM7K8REVzD2UdV4R5fe5M8XbnR2DdoJ6"
+   ],
+   "links": [
+    {
+     "type": "twitter",
+     "url": "https://x.com/HTX_DAO"
+    }
+   ],
+   "categories": [
+    "Exchange token",
+    "Governance"
+   ]
+  },
+  "memecore": {
+   "about": "MemeCore is a layer-1 blockchain built for meme coins, aiming to turn them into tools for community and culture rather than pure speculation. M is its native coin.",
+   "checked": "2026-12-30",
+   "website": "https://memecore.com",
+   "explorers": [
+    "https://memecorescan.io"
+   ],
+   "links": [
+    {
+     "type": "source_code",
+     "url": "https://github.com/memecore-foundation"
+    },
+    {
+     "type": "twitter",
+     "url": "https://x.com/MemeCore_ORG"
+    }
+   ],
+   "categories": [
+    "Layer 1",
+    "Meme"
+   ]
+  },
+  "algorand": {
+   "about": "Algorand is a proof-of-stake blockchain founded by the MIT professor and Turing Award winner Silvio Micali. Its Pure Proof-of-Stake design picks block producers at random from all ALGO holders, giving fast, final transactions at low cost. Mainnet launched in June 2019.",
+   "checked": "2026-12-30",
+   "website": "https://algorand.foundation",
+   "explorers": [
+    "https://allo.info"
+   ],
+   "links": [
+    {
+     "type": "source_code",
+     "url": "https://github.com/algorand"
+    },
+    {
+     "type": "twitter",
+     "url": "https://x.com/AlgoFoundation"
+    }
+   ],
+   "launched": "2019-06",
+   "categories": [
+    "Smart contract platform",
+    "Layer 1"
+   ]
+  },
+  "morpho": {
+   "about": "Morpho is a decentralized lending platform. Lenders earn interest through Morpho Vaults that spread deposits across lending markets, and borrowers take loans in isolated markets with their own collateral and terms. MORPHO is its governance token.",
+   "checked": "2026-12-30",
+   "website": "https://morpho.org",
+   "explorers": [
+    "https://etherscan.io/token/0x58D97B57BB95320F9a05dC918Aef65434969c2B2"
+   ],
+   "links": [
+    {
+     "type": "source_code",
+     "url": "https://github.com/morpho-org"
+    },
+    {
+     "type": "twitter",
+     "url": "https://x.com/MorphoLabs"
+    }
+   ],
+   "categories": [
+    "Lending",
+    "DeFi"
+   ]
+  },
+  "sky": {
+   "about": "SKY is the governance token of Sky, the 2024 rebrand and upgrade of the Maker Protocol behind the DAI and USDS stablecoins. Holders vote on the protocol's rules, and the older MKR token can be upgraded to SKY.",
+   "checked": "2026-12-30",
+   "website": "https://sky.money",
+   "explorers": [
+    "https://etherscan.io/token/0x56072c95faa701256059aa122697b133aded9279"
+   ],
+   "links": [
+    {
+     "type": "twitter",
+     "url": "https://x.com/SkyEcosystem"
+    }
+   ],
+   "launched": "2024-09",
+   "categories": [
+    "DeFi",
+    "Governance"
+   ]
+  },
+  "aster-2": {
+   "about": "Aster is a decentralized exchange for perpetual futures and spot trading that runs across several blockchains, with features such as hidden orders. It was formed from the merger of Astherus and APX Finance in late 2024, and ASTER is its token.",
+   "checked": "2026-12-30",
+   "website": "https://www.asterdex.com",
+   "explorers": [
+    "https://bscscan.com/token/0x000Ae314E2A2172a039B26378814C252734f556A"
+   ],
+   "links": [
+    {
+     "type": "twitter",
+     "url": "https://x.com/Aster_DEX"
+    }
+   ],
+   "categories": [
+    "Decentralized exchange",
+    "DeFi"
+   ]
+  },
+  "worldcoin-wld": {
+   "about": "Worldcoin (now called World) is a project that verifies people are human using an iris-scanning device called the Orb, giving them a private digital ID (World ID) and WLD tokens. It was started by Tools for Humanity, co-founded by Sam Altman, and runs its own Ethereum layer-2 network, World Chain. WLD launched in July 2023.",
+   "checked": "2026-12-30",
+   "website": "https://worldcoin.org",
+   "explorers": [
+    "https://etherscan.io/token/0x163f8c2467924be0ae7b5347228cabf260318753"
+   ],
+   "links": [
+    {
+     "type": "twitter",
+     "url": "https://x.com/worldcoin"
+    }
+   ],
+   "launched": "2023-07",
+   "categories": [
+    "Identity"
+   ]
+  },
+  "polkadot": {
+   "about": "Polkadot is a network for connecting many specialized blockchains, which share security from its central chain and can pass messages and value between each other. It was founded by Ethereum co-founder Gavin Wood. DOT is used for staking, paying for blockspace and governance; the network launched in 2020.",
+   "checked": "2026-12-30",
+   "website": "https://polkadot.com",
+   "explorers": [
+    "https://polkadot.subscan.io"
+   ],
+   "links": [
+    {
+     "type": "source_code",
+     "url": "https://github.com/paritytech/polkadot-sdk"
+    },
+    {
+     "type": "twitter",
+     "url": "https://x.com/polkadotnetwork"
+    }
+   ],
+   "launched": "2020",
+   "categories": [
+    "Interoperability",
+    "Layer 0"
+   ]
+  },
+  "bitget-token": {
+   "about": "Bitget Token (BGB) launched in 2021 as the utility token of the Bitget exchange, giving fee discounts and access to token launches. It is now also the gas, governance and payment token of the Morph blockchain.",
+   "checked": "2026-12-30",
+   "website": "https://www.bitget.com",
+   "explorers": [
+    "https://etherscan.io/token/0x54d2252757e1672eead234d27b1270728ff90581"
+   ],
+   "links": [
+    {
+     "type": "twitter",
+     "url": "https://x.com/bitgetglobal"
+    }
+   ],
+   "launched": "2021",
+   "categories": [
+    "Exchange token"
+   ]
+  },
+  "internet-computer": {
+   "about": "The Internet Computer is a blockchain from the DFINITY Foundation that runs full applications, including websites and data, directly on-chain as smart contracts called canisters. It now positions itself as a tamper-proof cloud for AI agents and applications. ICP pays for computation and is used in the network's governance; it launched in May 2021.",
+   "checked": "2026-12-30",
+   "website": "https://internetcomputer.org",
+   "explorers": [
+    "https://dashboard.internetcomputer.org"
+   ],
+   "links": [
+    {
+     "type": "source_code",
+     "url": "https://github.com/dfinity/ic"
+    },
+    {
+     "type": "twitter",
+     "url": "https://x.com/dfinity"
+    }
+   ],
+   "launched": "2021-05",
+   "categories": [
+    "Smart contract platform",
+    "Layer 1"
+   ]
+  },
+  "sofiusd": {
+   "about": "SoFiUSD is a US-dollar stablecoin issued by SoFi Bank, N.A., the first US national bank to launch a stablecoin on a public blockchain. It is backed one-for-one by cash held in the bank's account at the Federal Reserve.",
+   "checked": "2026-12-30",
+   "website": "https://www.sofi.com/crypto",
+   "explorers": [
+    "https://etherscan.io/token/0x0CB6d03B0aC88A463F67B7Ad99f9f3ec4678092E"
+   ],
+   "categories": [
+    "Stablecoin",
+    "US dollar"
+   ]
+  },
+  "ethereum-classic": {
+   "about": "Ethereum Classic is the original Ethereum blockchain, continued by those who refused to reverse transactions after the 2016 DAO hack when the rest of Ethereum did. It still uses proof-of-work mining and has a fixed maximum supply of about 210.7 million ETC.",
+   "checked": "2026-12-30",
+   "website": "https://ethereumclassic.org",
+   "explorers": [
+    "https://blockscout.com/etc/mainnet"
+   ],
+   "links": [
+    {
+     "type": "twitter",
+     "url": "https://x.com/eth_classic"
+    }
+   ],
+   "launched": "2015-07-30",
+   "categories": [
+    "Smart contract platform",
+    "Proof of work"
+   ]
+  },
+  "superstate-short-duration-us-government-securities-fund-ustb": {
+   "about": "USTB is a tokenized fund, offered through Superstate, that invests in short-duration US Treasury and government agency securities and aims to earn close to the federal funds rate. It is open only to qualified investors.",
+   "checked": "2026-12-30",
+   "website": "https://superstate.com/assets/ustb",
+   "explorers": [
+    "https://etherscan.io/token/0x43415eb6ff9db7e26a15b704e7a3edce97d31c4e"
+   ],
+   "categories": [
+    "Tokenized fund",
+    "Real-world assets"
+   ]
+  },
+  "gatechain-token": {
+   "about": "GT is the token of the Gate exchange, giving holders lower trading fees, access to token launches and other benefits. It also pays network fees on Gate's own blockchain networks.",
+   "checked": "2026-12-30",
+   "website": "https://www.gatechain.io",
+   "explorers": [
+    "https://gatescan.org"
+   ],
+   "links": [
+    {
+     "type": "twitter",
+     "url": "https://x.com/gatechain_io"
+    }
+   ],
+   "categories": [
+    "Exchange token"
+   ]
+  },
+  "ondo-finance": {
+   "about": "ONDO is the governance token of the Ondo ecosystem, best known for bringing US Treasuries and other traditional assets onto blockchains through products such as USDY. Holders vote through the Ondo DAO, supported by the non-profit Ondo Foundation.",
+   "checked": "2026-12-30",
+   "website": "https://ondo.foundation",
+   "explorers": [
+    "https://etherscan.io/token/0xfaba6f8e4a5e8ab82f62fe7c39859fa577269be3"
+   ],
+   "links": [
+    {
+     "type": "twitter",
+     "url": "https://x.com/OndoFoundation"
+    }
+   ],
+   "launched": "2024-01",
+   "categories": [
+    "Real-world assets",
+    "Governance"
+   ]
+  },
+  "gho": {
+   "about": "GHO is a decentralized US-dollar stablecoin created by the Aave lending protocol. Users mint it by borrowing against collateral they supply to Aave, and Aave's community sets its interest rate. It launched in July 2023.",
+   "checked": "2026-12-30",
+   "website": "https://gho.xyz",
+   "explorers": [
+    "https://etherscan.io/token/0x40d16fc0246ad3160ccc09b8d0d3a2cd28ae6c2f"
+   ],
+   "links": [
+    {
+     "type": "source_code",
+     "url": "https://github.com/aave/gho-core"
+    },
+    {
+     "type": "twitter",
+     "url": "https://x.com/aave"
+    }
+   ],
+   "launched": "2023-07",
+   "categories": [
+    "Stablecoin",
+    "DeFi"
+   ]
+  },
+  "societe-generale-forge-eurcv": {
+   "about": "EUR CoinVertible (EURCV) is a euro stablecoin issued by SG-FORGE, the digital assets arm of the French bank Société Générale. It is backed by euros and runs on Ethereum and Solana.",
+   "checked": "2026-12-30",
+   "website": "https://www.sgforge.com/product/coinvertible",
+   "explorers": [
+    "https://etherscan.io/token/0x5f7827fdeb7c20b443265fc2f40845b715385ff2"
+   ],
+   "links": [
+    {
+     "type": "twitter",
+     "url": "https://x.com/sgforge"
+    }
+   ],
+   "launched": "2023",
+   "categories": [
+    "Stablecoin",
+    "Euro"
+   ]
+  },
+  "midnight-3": {
+   "about": "Midnight is a privacy-focused blockchain that lets applications prove facts with zero-knowledge proofs while revealing only the data they choose. It is developed by Input Output, the company behind Cardano, and its NIGHT token also exists on Cardano.",
+   "checked": "2026-12-30",
+   "website": "https://midnight.network",
+   "explorers": [
+    "https://cardanoscan.io/token/0691b2fecca1ac4f53cb6dfb00b7013e561d1f34403b957cbb5af1fa4e49474854"
+   ],
+   "links": [
+    {
+     "type": "source_code",
+     "url": "https://github.com/midnightntwrk"
+    },
+    {
+     "type": "twitter",
+     "url": "https://x.com/MidnightNtwrk"
+    }
+   ],
+   "categories": [
+    "Privacy",
+    "Layer 1"
+   ]
+  },
+  "arbitrum": {
+   "about": "Arbitrum is a network that makes Ethereum transactions cheaper and faster by processing them separately (an optimistic rollup) and posting the results back to Ethereum. Arbitrum One is its main chain, built by Offchain Labs. ARB is the governance token of the Arbitrum DAO, released in March 2023.",
+   "checked": "2026-12-30",
+   "website": "https://arbitrum.io",
+   "explorers": [
+    "https://arbiscan.io"
+   ],
+   "links": [
+    {
+     "type": "source_code",
+     "url": "https://github.com/OffchainLabs"
+    },
+    {
+     "type": "twitter",
+     "url": "https://x.com/arbitrum"
+    }
+   ],
+   "launched": "2023-03",
+   "categories": [
+    "Layer 2",
+    "Ethereum scaling"
+   ]
+  },
+  "jupiter-exchange-solana": {
+   "about": "Jupiter is the main trading hub on Solana, finding the best prices across Solana's exchanges for token swaps, and also offering limit orders, recurring buys and perpetual futures. JUP is its governance token, launched in January 2024.",
+   "checked": "2026-12-30",
+   "website": "https://jup.ag",
+   "explorers": [
+    "https://solscan.io/token/JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN"
+   ],
+   "links": [
+    {
+     "type": "source_code",
+     "url": "https://github.com/jup-ag"
+    },
+    {
+     "type": "twitter",
+     "url": "https://x.com/JupiterExchange"
+    }
+   ],
+   "launched": "2024-01",
+   "categories": [
+    "Decentralized exchange",
+    "DeFi"
+   ]
+  },
+  "janus-henderson-anemoy-aaa-clo-fund": {
+   "about": "JAAA is a tokenized fund that invests in AAA-rated collateralized loan obligations (CLOs), a type of bond backed by pools of business loans. It is run with the asset manager Janus Henderson by Anemoy, a fund manager built on the Centrifuge network.",
+   "checked": "2026-12-30",
+   "website": "https://www.anemoy.io",
+   "explorers": [
+    "https://etherscan.io/token/0x5a0f93d040de44e78f251b03c43be9cf317dcf64"
+   ],
+   "categories": [
+    "Tokenized fund",
+    "Real-world assets"
+   ]
+  },
+  "pi-network": {
+   "about": "Pi Network is a cryptocurrency that users earn by tapping a button daily in its mobile app, which verifies them as people rather than requiring real mining. It has its own blockchain, whose open mainnet launched in February 2025.",
+   "checked": "2026-12-30",
+   "website": "https://minepi.com",
+   "explorers": [
+    "https://blockexplorer.minepi.com/mainnet"
+   ],
+   "links": [
+    {
+     "type": "twitter",
+     "url": "https://x.com/PiCoreTeam"
+    }
+   ],
+   "launched": "2025-02",
+   "categories": [
+    "Layer 1"
+   ]
+  },
+  "mantle": {
+   "about": "Mantle is an Ethereum layer-2 network that processes transactions cheaply and settles them on Ethereum, alongside related products such as the mETH staking token. MNT pays network fees and is used for governance; Mantle grew out of the BitDAO project.",
+   "checked": "2026-12-30",
+   "website": "https://www.mantle.xyz",
+   "explorers": [
+    "https://explorer.mantle.xyz"
+   ],
+   "links": [
+    {
+     "type": "source_code",
+     "url": "https://github.com/mantlenetworkio"
+    },
+    {
+     "type": "twitter",
+     "url": "https://x.com/0xMantle"
+    }
+   ],
+   "launched": "2023",
+   "categories": [
+    "Layer 2",
+    "Ethereum scaling"
+   ]
+  },
+  "polygon-ecosystem-token": {
+   "about": "POL is the token of the Polygon network, replacing the older MATIC token in 2024. It pays transaction fees on Polygon's main chain and is staked by validators to secure it and Polygon's other connected networks.",
+   "checked": "2026-12-30",
+   "website": "https://polygon.technology",
+   "explorers": [
+    "https://polygonscan.com"
+   ],
+   "links": [
+    {
+     "type": "source_code",
+     "url": "https://github.com/0xPolygon"
+    },
+    {
+     "type": "twitter",
+     "url": "https://x.com/0xPolygon"
+    }
+   ],
+   "launched": "2024-09",
+   "categories": [
+    "Smart contract platform",
+    "Ethereum scaling"
+   ]
+  },
+  "kaspa": {
+   "about": "Kaspa is a proof-of-work cryptocurrency that fair-launched in November 2021 with no pre-mine or pre-sale. Instead of a single chain of blocks it uses a blockDAG, which lets many blocks be created at once and confirms transactions within seconds. New supply follows a smooth monthly reduction rather than sudden halvings.",
+   "checked": "2026-12-30",
+   "website": "https://kaspa.org",
+   "explorers": [
+    "https://explorer.kaspa.org"
+   ],
+   "links": [
+    {
+     "type": "source_code",
+     "url": "https://github.com/kaspanet"
+    },
+    {
+     "type": "twitter",
+     "url": "https://x.com/KaspaCurrency"
+    }
+   ],
+   "launched": "2021-11",
+   "categories": [
+    "Proof of work",
+    "Layer 1"
+   ]
+  },
+  "bianrensheng": {
+   "about": "币安人生 (\"Binance Life\") is a meme token on BNB Chain whose Chinese name plays on the Binance exchange.",
+   "checked": "2026-12-30",
+   "explorers": [
+    "https://bscscan.com/token/0x924fa68a0fc644485b8df8abfa0a41c2e7744444"
+   ],
+   "categories": [
+    "Meme"
+   ]
+  },
+  "lighter": {
+   "about": "Lighter is a decentralized exchange for perpetual futures that proves its order matching and liquidations are correct with zero-knowledge proofs, while aiming to perform like a traditional exchange. LIT is its token.",
+   "checked": "2026-12-30",
+   "website": "https://lighter.xyz",
+   "explorers": [
+    "https://etherscan.io/token/0x232ce3bd40fcd6f80f3d55a522d03f25df784ee2"
+   ],
+   "links": [
+    {
+     "type": "twitter",
+     "url": "https://x.com/Lighter_xyz"
+    }
+   ],
+   "categories": [
+    "Decentralized exchange",
+    "DeFi"
+   ]
+  },
+  "pearl-2": {
+   "about": "Pearl is a layer-1 blockchain where mining is done through useful AI computation: GPUs earn PEARL by performing the matrix multiplications that AI models rely on, instead of solving arbitrary puzzles.",
+   "checked": "2026-12-30",
+   "website": "https://pearlresearch.ai",
+   "explorers": [
+    "https://explorer.pearlresearch.ai"
+   ],
+   "categories": [
+    "Artificial intelligence",
+    "Proof of work"
+   ]
+  },
+  "starknet": {
+   "about": "Starknet is an Ethereum layer-2 network that bundles transactions and proves them correct to Ethereum with STARK zero-knowledge proofs, making them much cheaper. It was developed by StarkWare. STRK pays fees and is used for staking and governance.",
+   "checked": "2026-12-30",
+   "website": "https://www.starknet.io",
+   "explorers": [
+    "https://voyager.online"
+   ],
+   "links": [
+    {
+     "type": "source_code",
+     "url": "https://github.com/starkware-libs"
+    },
+    {
+     "type": "twitter",
+     "url": "https://x.com/Starknet"
+    }
+   ],
+   "launched": "2024-02",
+   "categories": [
+    "Layer 2",
+    "Ethereum scaling"
+   ]
+  },
+  "magma-finance": {
+   "about": "Magma Finance is a decentralized exchange on the Sui blockchain that lets people trade tokens against liquidity pools. MAGMA is its token.",
+   "checked": "2026-12-30",
+   "website": "https://magmafinance.io",
+   "explorers": [
+    "https://suiscan.xyz/mainnet/coin/0x9f854b3ad20f8161ec0886f15f4a1752bf75d22261556f14cc8d3a1c5d50e529::magma::MAGMA/txs"
+   ],
+   "links": [
+    {
+     "type": "twitter",
+     "url": "https://x.com/Magma_Finance"
+    }
+   ],
+   "categories": [
+    "Decentralized exchange",
+    "Sui"
+   ]
+  },
+  "render-token": {
+   "about": "Render is a decentralized network that connects people who have spare GPU power with artists and developers who need it for 3D rendering, visual effects and AI work. RENDER pays for those jobs. The network moved from Ethereum to Solana in 2023.",
+   "checked": "2026-12-30",
+   "website": "https://renderfoundation.com",
+   "explorers": [
+    "https://solscan.io/token/rndrizKT3MK1iimdxRdWabcF7Zg7AR5T4nud4EkHBof"
+   ],
+   "categories": [
+    "Computing",
+    "Artificial intelligence"
+   ]
+  },
+  "beldex": {
+   "about": "Beldex is a privacy-focused project, launched in 2018, building confidential tools for messaging, browsing and payments on its own blockchain, which is secured by masternodes.",
+   "checked": "2026-12-30",
+   "website": "https://www.beldex.io",
+   "explorers": [
+    "https://explorer.beldex.io"
+   ],
+   "launched": "2018",
+   "categories": [
+    "Privacy"
+   ]
+  },
+  "usual-usd": {
+   "about": "Usual USD (USD0) is a US-dollar stablecoin backed one-for-one by real-world assets such as US Treasury bills. It is the core stablecoin of the Usual protocol and can be locked to earn rewards.",
+   "checked": "2026-12-30",
+   "website": "https://usual.money",
+   "explorers": [
+    "https://etherscan.io/token/0x73a15fed60bf67631dc6cd7bc5b6e8da8190acf5"
+   ],
+   "categories": [
+    "Stablecoin",
+    "US dollar"
+   ]
+  },
+  "euro-coin": {
+   "about": "EURC is a euro stablecoin issued by Circle, the company behind USDC, and run on the same reserve model: each token is backed by euros held in banks and redeemable one-for-one. It runs on Ethereum, Solana and other blockchains.",
+   "checked": "2026-12-30",
+   "website": "https://www.circle.com/eurc",
+   "explorers": [
+    "https://etherscan.io/token/0x1abaea1f7c830bd89acc67ec4af516284b1bc33c"
+   ],
+   "links": [
+    {
+     "type": "twitter",
+     "url": "https://x.com/circle"
+    }
+   ],
+   "launched": "2022-06",
+   "categories": [
+    "Stablecoin",
+    "Euro"
+   ]
+  },
+  "xdce-crowd-sale": {
+   "about": "XDC Network is a blockchain built for trade finance and other enterprise uses, combining public and private features with fast, low-cost transactions. XDC pays network fees and is staked by its masternodes.",
+   "checked": "2026-12-30",
+   "website": "https://xinfin.org",
+   "explorers": [
+    "https://xdcscan.com"
+   ],
+   "categories": [
+    "Enterprise",
+    "Layer 1"
+   ]
+  },
+  "nexo": {
+   "about": "NEXO is the token of Nexo, a platform where clients earn interest on crypto, borrow against it and trade. Holding NEXO raises a client's loyalty tier, giving better interest rates and lower borrowing costs.",
+   "checked": "2026-12-30",
+   "website": "https://nexo.com",
+   "explorers": [
+    "https://etherscan.io/token/0xb62132e35a6c13ee1ee0f84dc5d40bad8d815206"
+   ],
+   "links": [
+    {
+     "type": "twitter",
+     "url": "https://x.com/Nexo"
+    }
+   ],
+   "launched": "2018",
+   "categories": [
+    "Exchange token",
+    "Lending"
+   ]
+  },
+  "injective-protocol": {
+   "about": "Injective is a layer-1 blockchain built for finance, with ready-made modules such as an on-chain order book that developers use to build exchanges, prediction markets and lending apps. It supports both Cosmos-style and Ethereum-compatible smart contracts. INJ pays fees and is staked to secure the network, and part of the protocol's revenue is used to buy and burn INJ.",
+   "checked": "2026-12-30",
+   "website": "https://injective.com",
+   "explorers": [
+    "https://explorer.injective.network"
+   ],
+   "links": [
+    {
+     "type": "source_code",
+     "url": "https://github.com/InjectiveLabs"
+    },
+    {
+     "type": "twitter",
+     "url": "https://x.com/injective"
+    }
+   ],
+   "launched": "2021-11",
+   "categories": [
+    "Layer 1",
+    "DeFi"
+   ]
+  },
+  "cosmos": {
+   "about": "The Cosmos Hub is the first blockchain of the Cosmos network, an ecosystem of independent blockchains that can exchange tokens and data with each other through the IBC protocol. ATOM is staked to secure the Hub and used to vote on its governance. The Hub launched in 2019.",
+   "checked": "2026-12-30",
+   "website": "https://cosmos.network",
+   "explorers": [
+    "https://www.mintscan.io/cosmos"
+   ],
+   "links": [
+    {
+     "type": "source_code",
+     "url": "https://github.com/cosmos"
+    },
+    {
+     "type": "twitter",
+     "url": "https://x.com/cosmos"
+    }
+   ],
+   "launched": "2019-03",
+   "categories": [
+    "Interoperability",
+    "Layer 1"
+   ]
+  },
+  "true-usd": {
+   "about": "TrueUSD (TUSD) is a US-dollar stablecoin that launched in 2018, backed one-for-one by dollars and known for publishing live, independently checked reserve reports on-chain. It runs on several blockchains including Ethereum, TRON and BNB Chain.",
+   "checked": "2026-12-30",
+   "website": "https://tusd.io",
+   "explorers": [
+    "https://etherscan.io/token/0x0000000000085d4780b73119b644ae5ecd22b376"
+   ],
+   "links": [
+    {
+     "type": "twitter",
+     "url": "https://x.com/tusdio"
+    }
+   ],
+   "launched": "2018-03",
+   "categories": [
+    "Stablecoin",
+    "US dollar"
+   ]
+  },
+  "pancakeswap-token": {
+   "about": "PancakeSwap is the largest decentralized exchange on BNB Chain, letting people swap tokens against liquidity pools, and it now runs on several other networks too. CAKE is its token, used for rewards, governance and fee discounts, with part of the exchange's fees used to burn CAKE.",
+   "checked": "2026-12-30",
+   "website": "https://pancakeswap.finance",
+   "explorers": [
+    "https://bscscan.com/token/0x0e09fabb73bd3ade0a17ecc321fd13a19e81ce82"
+   ],
+   "links": [
+    {
+     "type": "twitter",
+     "url": "https://x.com/PancakeSwap"
+    }
+   ],
+   "launched": "2020-09",
+   "categories": [
+    "Decentralized exchange",
+    "DeFi"
+   ]
+  },
+  "eutbl": {
+   "about": "EUTBL is a tokenized euro money market fund from Spiko, regulated under EU rules, that invests only in short-term treasury bills issued by the strongest eurozone governments. It aims to earn close to the euro overnight rate.",
+   "checked": "2026-12-30",
+   "website": "https://www.spiko.io",
+   "explorers": [
+    "https://etherscan.io/token/0xa0769f7a8fc65e47de93797b4e21c073c117fc80"
+   ],
+   "categories": [
+    "Tokenized fund",
+    "Real-world assets"
+   ]
+  },
+  "dash": {
+   "about": "Dash is a payments-focused cryptocurrency launched in January 2014. Alongside miners, a network of masternodes provides instant transaction locking and optional coin mixing for privacy, and votes on how a share of new coins is spent to fund the project.",
+   "checked": "2026-12-30",
+   "website": "https://www.dash.org",
+   "explorers": [
+    "https://chainz.cryptoid.info/dash"
+   ],
+   "links": [
+    {
+     "type": "source_code",
+     "url": "https://github.com/dashpay/dash"
+    },
+    {
+     "type": "twitter",
+     "url": "https://x.com/Dashpay"
+    }
+   ],
+   "launched": "2014-01-19",
+   "categories": [
+    "Payments",
+    "Masternodes"
+   ]
+  },
+  "hash-2": {
+   "about": "HASH is the native token of Provenance Blockchain, a proof-of-stake blockchain built with the Cosmos SDK for financial services such as loans, mortgages and funds. Launched in 2018 and closely tied to Figure, it pays network fees and is staked to secure the network.",
+   "checked": "2026-12-30",
+   "website": "https://provenance.io",
+   "explorers": [
+    "https://explorer.provenance.io"
+   ],
+   "launched": "2018",
+   "categories": [
+    "Real-world assets",
+    "Layer 1"
+   ]
+  },
+  "kucoin-shares": {
+   "about": "KCS is the token of the KuCoin exchange. Holders receive a share of the exchange's trading fee revenue as a daily bonus and get trading fee discounts. It launched in 2017.",
+   "checked": "2026-12-30",
+   "website": "https://www.kucoin.com",
+   "links": [
+    {
+     "type": "twitter",
+     "url": "https://x.com/kucoincom"
+    }
+   ],
+   "launched": "2017",
+   "categories": [
+    "Exchange token"
+   ]
+  },
+  "filecoin": {
+   "about": "Filecoin is a decentralized storage network where storage providers around the world rent out disk space and are paid in FIL, with cryptographic proofs that they are really storing the data. It was created by Protocol Labs, the team behind IPFS, and launched in October 2020.",
+   "checked": "2026-12-30",
+   "website": "https://filecoin.io",
+   "explorers": [
+    "https://filfox.info/en"
+   ],
+   "links": [
+    {
+     "type": "source_code",
+     "url": "https://github.com/filecoin-project"
+    },
+    {
+     "type": "twitter",
+     "url": "https://x.com/Filecoin"
+    }
+   ],
+   "launched": "2020-10",
+   "categories": [
+    "Storage",
+    "Infrastructure"
+   ]
+  },
+  "bittorrent": {
+   "about": "BitTorrent (BTT) is the token of the ecosystem built around BitTorrent, the peer-to-peer file-sharing software, which TRON founder Justin Sun acquired in 2018. It is used for faster downloads and storage rewards, and it powers the BitTorrent Chain network that connects to TRON and other blockchains.",
+   "checked": "2026-12-30",
+   "website": "https://www.bittorrent.com",
+   "explorers": [
+    "https://tronscan.org/#/token20/TAFjULxiVgT4qWk6UZwjqwZXTSaGaqnVp4"
+   ],
+   "links": [
+    {
+     "type": "twitter",
+     "url": "https://x.com/BitTorrent"
+    }
+   ],
+   "launched": "2019-01",
+   "categories": [
+    "Storage",
+    "TRON"
+   ]
+  },
+  "layerzero": {
+   "about": "LayerZero is a messaging protocol that lets applications on different blockchains send data and tokens to each other, used by many cross-chain tokens and bridges. ZRO is its governance token, released in June 2024.",
+   "checked": "2026-12-30",
+   "website": "https://layerzero.network",
+   "explorers": [
+    "https://etherscan.io/token/0x6985884c4392d348587b19cb9eaaf157f13271cd"
+   ],
+   "links": [
+    {
+     "type": "twitter",
+     "url": "https://x.com/LayerZero_Core"
+    }
+   ],
+   "launched": "2024-06",
+   "categories": [
+    "Interoperability",
+    "Infrastructure"
+   ]
+  },
+  "raydium": {
+   "about": "Raydium is one of the main decentralized exchanges on Solana, letting people swap tokens against liquidity pools and add liquidity to earn fees. RAY is its token, used for rewards and staking; part of trading fees is used to buy RAY back.",
+   "checked": "2026-12-30",
+   "website": "https://raydium.io",
+   "explorers": [
+    "https://solscan.io/token/4k3Dyjzvzp8eMZWUXbBCjEvwSkkk59S5iCNLY3QrkX6R"
+   ],
+   "links": [
+    {
+     "type": "twitter",
+     "url": "https://x.com/RaydiumProtocol"
+    }
+   ],
+   "launched": "2021-02",
+   "categories": [
+    "Decentralized exchange",
+    "DeFi"
+   ]
+  },
+  "vechain": {
+   "about": "VeChain is a blockchain for business uses such as supply-chain tracking, product authenticity and sustainability records. It uses two tokens: VET, which holders keep and stake, and VTHO, which VET generates over time and which pays transaction fees.",
+   "checked": "2026-12-30",
+   "website": "https://www.vechain.org",
+   "explorers": [
+    "https://explore.vechain.org"
+   ],
+   "links": [
+    {
+     "type": "source_code",
+     "url": "https://github.com/vechain"
+    },
+    {
+     "type": "twitter",
+     "url": "https://x.com/vechainofficial"
+    }
+   ],
+   "launched": "2017-08",
+   "categories": [
+    "Supply chain",
+    "Layer 1"
+   ]
+  },
+  "ether-fi": {
+   "about": "ether.fi started as an Ethereum staking protocol, issuing the eETH and weETH staking tokens, and has grown into a crypto banking app where people save, earn and spend their crypto, including with a card. ETHFI is its governance token.",
+   "checked": "2026-12-30",
+   "website": "https://www.ether.fi",
+   "explorers": [
+    "https://etherscan.io/token/0xfe0c30065b384f05761f15d0cc899d4f9f9cc0eb"
+   ],
+   "links": [
+    {
+     "type": "twitter",
+     "url": "https://x.com/ether_fi"
+    }
+   ],
+   "launched": "2024-03",
+   "categories": [
+    "Staking",
+    "DeFi"
+   ]
+  },
+  "derive": {
+   "about": "Derive is a decentralized platform for on-chain options, perpetual futures and structured products, running on Derive Chain, its own Ethereum rollup. DRV is its token.",
+   "checked": "2026-12-30",
+   "website": "https://www.derive.xyz",
+   "explorers": [
+    "https://etherscan.io/token/0xB1D1eae60EEA9525032a6DCb4c1CE336a1dE71BE"
+   ],
+   "links": [
+    {
+     "type": "twitter",
+     "url": "https://x.com/derivexyz"
+    }
+   ],
+   "categories": [
+    "Derivatives",
+    "DeFi"
+   ]
+  },
+  "blockstack": {
+   "about": "Stacks brings smart contracts and applications to Bitcoin: it is a separate layer whose blocks are anchored to Bitcoin's, and its sBTC token lets bitcoin be used in its applications. STX pays fees and can be locked (stacked) to earn rewards paid in bitcoin.",
+   "checked": "2026-12-30",
+   "website": "https://www.stacks.co",
+   "explorers": [
+    "https://explorer.hiro.so"
+   ],
+   "links": [
+    {
+     "type": "source_code",
+     "url": "https://github.com/stacks-network"
+    },
+    {
+     "type": "twitter",
+     "url": "https://x.com/Stacks"
+    }
+   ],
+   "launched": "2021-01",
+   "categories": [
+    "Bitcoin layer",
+    "Smart contracts"
+   ]
+  },
+  "flare-networks": {
+   "about": "Flare is an Ethereum-compatible layer-1 blockchain built to bring data from other blockchains and the internet into smart contracts, through built-in price feeds and data connectors. FLR is used for fees, staking and governance.",
+   "checked": "2026-12-30",
+   "website": "https://flare.network",
+   "explorers": [
+    "https://flarescan.com"
+   ],
+   "links": [
+    {
+     "type": "twitter",
+     "url": "https://x.com/FlareNetworks"
+    }
+   ],
+   "launched": "2023-01",
+   "categories": [
+    "Oracle",
+    "Layer 1"
+   ]
+  },
+  "aero": {
+   "about": "Aero is a decentralized exchange and liquidity marketplace built by the team behind Aerodrome and Velodrome, which it brought together under one token. It aims to serve as a shared liquidity layer for Ethereum's networks, where projects pay to attract liquidity for their tokens.",
+   "checked": "2026-12-30",
+   "website": "https://aero.xyz",
+   "explorers": [
+    "https://basescan.org/token/0x3f5bF3EdAc59d650D8fDf9657a71F2f904A3a4Ee"
+   ],
+   "categories": [
+    "Decentralized exchange",
+    "DeFi"
+   ]
+  },
+  "ape-and-pepe": {
+   "about": "Ape and Pepe (APEPE) is a meme token on Polygon that combines the Ape and Pepe memes as a symbol of small investors.",
+   "checked": "2026-12-30",
+   "website": "https://apepe.lol",
+   "explorers": [
+    "https://polygonscan.com/token/0xa3f751662e282e83ec3cbc387d225ca56dd63d3a"
+   ],
+   "categories": [
+    "Meme"
+   ]
+  },
+  "pyth-network": {
+   "about": "Pyth Network is an oracle that delivers real-time market prices to applications on many blockchains, with data supplied directly by exchanges, trading firms and market makers. PYTH is its governance token, and data providers can be staked on for accuracy.",
+   "checked": "2026-12-30",
+   "website": "https://pyth.network",
+   "links": [
+    {
+     "type": "twitter",
+     "url": "https://x.com/PythNetwork"
+    }
+   ],
+   "launched": "2023-11",
+   "categories": [
+    "Oracle",
+    "Infrastructure"
+   ]
+  },
+  "kinesis-gold": {
+   "about": "Kinesis Gold (KAU) is a token from the Kinesis trading platform in which each token is backed by one gram of investment-grade gold held in vaults. Holders earn a yield from fees generated on the Kinesis system.",
+   "checked": "2026-12-30",
+   "website": "https://kinesis.money",
+   "explorers": [
+    "https://explorer.kinesis.money"
+   ],
+   "categories": [
+    "Tokenized gold",
+    "Real-world assets"
+   ]
+  },
+  "adi-token": {
+   "about": "ADI is the token of ADI Chain, an Ethereum layer-2 network built with zkSync's technology by the ADI Foundation for government, enterprise and institutional uses.",
+   "checked": "2026-12-30",
+   "website": "https://token.adi.foundation",
+   "explorers": [
+    "https://etherscan.io/token/0x8b1484d57abbe239bb280661377363b03c89caea"
+   ],
+   "categories": [
+    "Layer 2",
+    "Enterprise"
+   ]
+  },
+  "aptos": {
+   "about": "Aptos is a proof-of-stake layer-1 blockchain built by former Meta engineers who worked on the Diem project. It uses the Move programming language and processes transactions in parallel for speed. APT pays fees and is staked to secure the network; mainnet launched in October 2022.",
+   "checked": "2026-12-30",
+   "website": "https://aptosfoundation.org",
+   "explorers": [
+    "https://explorer.aptoslabs.com"
+   ],
+   "links": [
+    {
+     "type": "source_code",
+     "url": "https://github.com/aptos-labs"
+    },
+    {
+     "type": "twitter",
+     "url": "https://x.com/Aptos"
+    }
+   ],
+   "launched": "2022-10",
+   "categories": [
+    "Smart contract platform",
+    "Layer 1"
+   ]
+  },
+  "official-trump": {
+   "about": "Official Trump (TRUMP) is a meme coin on Solana using Donald Trump's brand, launched in January 2025 just before his inauguration. Most of the supply is held by companies affiliated with the Trump Organization.",
+   "checked": "2026-12-30",
+   "website": "https://gettrumpmemes.com",
+   "explorers": [
+    "https://solscan.io/token/6p6xgHyF7AeE6TZkSmFsko444wqoP15icUSqi2jfGiPN"
+   ],
+   "launched": "2025-01",
+   "categories": [
+    "Meme",
+    "Politics"
+   ]
+  },
+  "bitcoin-cash-sv": {
+   "about": "Bitcoin SV (BSV) split from Bitcoin Cash in November 2018, which had itself split from Bitcoin a year earlier. It aims to follow what its backers see as Bitcoin's original design, with very large blocks for data and payments, and it uses proof-of-work mining with a 21 million coin limit.",
+   "checked": "2026-12-30",
+   "website": "https://bitcoinsv.com",
+   "explorers": [
+    "https://whatsonchain.com"
+   ],
+   "links": [
+    {
+     "type": "twitter",
+     "url": "https://x.com/BitcoinAssn"
+    }
+   ],
+   "launched": "2018-11",
+   "categories": [
+    "Bitcoin fork",
+    "Proof of work"
+   ]
+  },
+  "ousg": {
+   "about": "OUSG is a tokenized fund from Ondo Finance that invests in short-term US Treasuries, mainly through the iShares Short Treasury Bond ETF and other tokenized Treasury funds. It is open to qualified investors.",
+   "checked": "2026-12-30",
+   "website": "https://ondo.finance",
+   "explorers": [
+    "https://etherscan.io/token/0x1b19c19393e2d034d8ff31ff34c81252fcbbee92"
+   ],
+   "links": [
+    {
+     "type": "twitter",
+     "url": "https://x.com/OndoFinance"
+    }
+   ],
+   "launched": "2023-01",
+   "categories": [
+    "Tokenized fund",
+    "Real-world assets"
+   ]
+  },
+  "safo": {
+   "about": "SAFO is the US-dollar share class of the Spiko Amundi Overnight Swap Fund, a tokenized European (UCITS) fund launched by Spiko and the asset manager Amundi. It aims to earn slightly more than the dollar overnight rate through fully collateralized swaps, from as little as one dollar.",
+   "checked": "2026-12-30",
+   "website": "https://www.spiko.io",
+   "explorers": [
+    "https://etherscan.io/token/0xcbade7d9bdee88411cb6cbcbb29952b742036992"
+   ],
+   "categories": [
+    "Tokenized fund",
+    "Real-world assets"
+   ]
+  },
+  "bitway": {
+   "about": "BTW is the utility and governance token of Bitway, a platform offering yield, payment and financing products. It is used for staking and voting on BNB Chain.",
+   "checked": "2026-12-30",
+   "website": "https://bitway.com",
+   "explorers": [
+    "https://bscscan.com/token/0x444045B0EE1ee319A660a5E3d604CA0ffA35ACaA"
+   ],
+   "categories": [
+    "DeFi"
+   ]
+  },
+  "ylds": {
+   "about": "YLDS is a US-dollar token from Figure Markets, issued through its subsidiary Figure Certificate Corp, that is registered with the SEC as a security and pays holders interest. It runs on the Provenance Blockchain.",
+   "checked": "2026-12-30",
+   "website": "https://www.figuremarkets.com/c/ylds",
+   "explorers": [
+    "https://explorer.provenance.io/asset/uylds.fcc"
+   ],
+   "launched": "2025",
+   "categories": [
+    "Stablecoin",
+    "Yield-bearing"
+   ]
+  },
+  "midas-fasanara-global-open": {
+   "about": "mGLO is a token from Midas that gives exposure to Fasanara Capital's Global Open investment strategy. Its price follows the strategy's performance, so returns arrive through the token's value rather than payouts.",
+   "checked": "2026-12-30",
+   "website": "https://midas.app/mglo",
+   "explorers": [
+    "https://etherscan.io/token/0x1dd91a111606382b77a917633ed90feaf25e0f76"
+   ],
+   "categories": [
+    "Tokenized fund",
+    "Real-world assets"
+   ]
+  },
+  "onyc": {
+   "about": "ONyc is a token from OnRe that gives holders returns from reinsurance, the business of insuring insurance companies, using digital assets as insurance collateral.",
+   "checked": "2026-12-30",
+   "website": "https://onre.finance",
+   "explorers": [
+    "https://solscan.io/token/5Y8NV33Vv7WbnLfq3zBcKSdYPrk7g2KoiQoe7M2tcxp5"
+   ],
+   "categories": [
+    "Real-world assets"
+   ]
+  },
+  "sun-token": {
+   "about": "SUN is the governance token of SUN.io, a TRON platform for swapping stablecoins and other tokens and earning rewards from liquidity. SUN holders vote on the platform, and part of its revenue is used to buy back and burn SUN.",
+   "checked": "2026-12-30",
+   "website": "https://sun.io",
+   "explorers": [
+    "https://tronscan.org/#/token20/TSSMHYeV2uE9qYH95DqyoCuNCzEL1NvU3S"
+   ],
+   "launched": "2020-09",
+   "categories": [
+    "Decentralized exchange",
+    "TRON"
+   ]
+  },
+  "apxusd": {
+   "about": "apxUSD is a US-dollar stablecoin from Apyx backed by preferred shares issued by public companies that hold digital assets on their balance sheets, so the dividends on those shares support the token.",
+   "checked": "2026-12-30",
+   "website": "https://apyx.fi",
+   "explorers": [
+    "https://etherscan.io/token/0x98A878b1Cd98131B271883B390f68D2c90674665"
+   ],
+   "categories": [
+    "Stablecoin",
+    "US dollar"
+   ]
+  },
+  "spx6900": {
+   "about": "SPX6900 (SPX) is a meme token that parodies the stock market's S&P 500 index, with a community joke that it will \"flip the stock market\". It launched on Ethereum in 2023.",
+   "checked": "2026-12-30",
+   "website": "https://www.spx6900.com",
+   "explorers": [
+    "https://etherscan.io/token/0xe0f63a424a4439cbe457d80e4f4b51ad25b2c56c"
+   ],
+   "launched": "2023",
+   "categories": [
+    "Meme"
+   ]
+  },
+  "first-digital-usd": {
+   "about": "First Digital USD (FDUSD) is a US-dollar stablecoin issued by First Digital Labs in Hong Kong, backed by cash and cash equivalents. It launched in 2023 and is used mostly for trading on centralized exchanges.",
+   "checked": "2026-12-30",
+   "website": "https://firstdigitallabs.com",
+   "explorers": [
+    "https://etherscan.io/token/0xc5f0f7b66764f6ec8c8dff7ba683102295e16409"
+   ],
+   "launched": "2023-06",
+   "categories": [
+    "Stablecoin",
+    "US dollar"
+   ]
+  },
+  "monad": {
+   "about": "Monad is a layer-1 blockchain that runs Ethereum-compatible smart contracts at much higher speed by executing transactions in parallel, aiming for about 10,000 transactions per second with very low fees. MON is its native coin; mainnet launched in November 2025.",
+   "checked": "2026-12-30",
+   "website": "https://www.monad.xyz",
+   "explorers": [
+    "https://monadvision.com"
+   ],
+   "links": [
+    {
+     "type": "twitter",
+     "url": "https://x.com/monad"
+    }
+   ],
+   "launched": "2025-11",
+   "categories": [
+    "Smart contract platform",
+    "Layer 1"
+   ]
+  },
+  "celestia": {
+   "about": "Celestia is a blockchain dedicated to data availability: it stores and publishes transaction data for other blockchains, so new chains and rollups can launch without running their own full network. TIA pays for that data and is staked to secure Celestia; it launched in October 2023.",
+   "checked": "2026-12-30",
+   "website": "https://celestia.org",
+   "explorers": [
+    "https://celenium.io"
+   ],
+   "links": [
+    {
+     "type": "source_code",
+     "url": "https://github.com/celestiaorg"
+    },
+    {
+     "type": "twitter",
+     "url": "https://x.com/CelestiaOrg"
+    }
+   ],
+   "launched": "2023-10",
+   "categories": [
+    "Modular blockchain",
+    "Infrastructure"
+   ]
+  },
+  "grass": {
+   "about": "Grass is a network where people install an app that shares their unused internet bandwidth, which is used to collect public web data for training AI. Participants are rewarded in GRASS, which launched on Solana in October 2024.",
+   "checked": "2026-12-30",
+   "website": "https://www.grass.io",
+   "explorers": [
+    "https://solscan.io/token/Grass7B4RdKfBCjTKgSqnXkqjwiGvQyFbuSCUJr3XXjs"
+   ],
+   "links": [
+    {
+     "type": "twitter",
+     "url": "https://x.com/getgrass_io"
+    }
+   ],
+   "launched": "2024-10",
+   "categories": [
+    "Artificial intelligence",
+    "DePIN"
+   ]
+  },
+  "tradable-na-rent-financing-platform-sstn": {
+   "about": "This token represents senior secured term notes for a North American rent financing platform, issued by Victory Park Capital Advisors and tokenized by Tradable on the ZKsync Era network. It is a private credit investment rather than a cryptocurrency.",
+   "checked": "2026-12-30",
+   "website": "https://tradable.xyz",
+   "explorers": [
+    "https://explorer.zksync.io/address/0xac4de1e9a9e83524f24af77972dd39d588de8164"
+   ],
+   "categories": [
+    "Private credit",
+    "Real-world assets"
+   ]
+  },
+  "btse-token": {
+   "about": "BTSE Token is the utility token of the BTSE exchange, giving holders trading fee discounts and other benefits on the platform.",
+   "checked": "2026-12-30",
+   "website": "https://www.btse.com",
+   "categories": [
+    "Exchange token"
+   ]
+  },
+  "stable-2": {
+   "about": "Stable is a layer-1 blockchain built for the USDT stablecoin, using USDT itself to pay transaction fees so users don't need a separate, volatile token. STABLE is the network's token.",
+   "checked": "2026-12-30",
+   "website": "https://stable.xyz",
+   "explorers": [
+    "https://bscscan.com/token/0x011EBe7d75E2C9D1E0bD0be0bEf5C36f0A90075F"
+   ],
+   "categories": [
+    "Layer 1",
+    "Stablecoins"
+   ]
+  },
+  "frax": {
+   "about": "FRAX is the original Frax Dollar, launched in 2020 as the first stablecoin backed partly by collateral and partly by an algorithm; it later moved to full collateral. Frax now treats it as a legacy token alongside its newer stablecoin.",
+   "checked": "2026-12-30",
+   "website": "https://frax.finance",
+   "explorers": [
+    "https://etherscan.io/token/0x853d955acef822db058eb8505911ed77f175b99e"
+   ],
+   "links": [
+    {
+     "type": "twitter",
+     "url": "https://x.com/fraxfinance"
+    }
+   ],
+   "launched": "2020-12",
+   "categories": [
+    "Stablecoin",
+    "DeFi"
+   ]
+  },
+  "usa": {
+   "about": "USAT is Tether's US-dollar stablecoin for the United States, built to comply with the federal stablecoin rules set by the GENIUS Act. It is issued by Anchorage Digital Bank, N.A., a federally chartered bank.",
+   "checked": "2026-12-30",
+   "website": "https://usat.io",
+   "explorers": [
+    "https://etherscan.io/address/0x07041776f5007ACa2A54844F50503a18A72A8b68"
+   ],
+   "categories": [
+    "Stablecoin",
+    "US dollar"
+   ]
+  },
+  "curve-dao-token": {
+   "about": "Curve is a decentralized exchange specialized in swapping assets meant to have the same value, such as different stablecoins, with low slippage and fees. CRV is its governance token: locking it gives voting power over which pools receive rewards and a share of fees. Curve also issues the crvUSD stablecoin.",
+   "checked": "2026-12-30",
+   "website": "https://curve.finance",
+   "explorers": [
+    "https://etherscan.io/token/0xd533a949740bb3306d119cc777fa900ba034cd52"
+   ],
+   "links": [
+    {
+     "type": "source_code",
+     "url": "https://github.com/curvefi"
+    },
+    {
+     "type": "twitter",
+     "url": "https://x.com/CurveFinance"
+    }
+   ],
+   "launched": "2020-08",
+   "categories": [
+    "Decentralized exchange",
+    "DeFi"
+   ]
+  },
+  "tezos": {
+   "about": "Tezos is a proof-of-stake blockchain for assets and applications, known for upgrading itself through on-chain votes by token holders instead of splitting the network. XTZ pays fees and is staked to produce blocks. Mainnet launched in 2018.",
+   "checked": "2026-12-30",
+   "website": "https://tezos.com",
+   "explorers": [
+    "https://tzkt.io"
+   ],
+   "links": [
+    {
+     "type": "source_code",
+     "url": "https://gitlab.com/tezos/tezos"
+    },
+    {
+     "type": "twitter",
+     "url": "https://x.com/tezos"
+    }
+   ],
+   "launched": "2018-06",
+   "categories": [
+    "Smart contract platform",
+    "Layer 1"
+   ]
+  },
+  "sentient": {
+   "about": "Sentient is building an open-source, community-built AI platform meant to rival closed systems, connecting many AI models, agents and data sources through its network, called the GRID. SENT is its token.",
+   "checked": "2026-12-30",
+   "website": "https://sentient.xyz",
+   "explorers": [
+    "https://etherscan.io/token/0x56a3ba04e95d34268a19b2a4474dc979babdaf76"
+   ],
+   "categories": [
+    "Artificial intelligence"
+   ]
+  },
+  "pudgy-penguins": {
+   "about": "PENGU is the official token of Pudgy Penguins, a well-known NFT collection of cartoon penguins that has expanded into toys, games and media. It launched on Solana in December 2024 with a large airdrop to the community.",
+   "checked": "2026-12-30",
+   "website": "https://pengu.pudgypenguins.com",
+   "explorers": [
+    "https://solscan.io/token/2zMMhcVQEXDtdE6vsFS7S7D5oUodfJHE8vd1gnBouauv"
+   ],
+   "links": [
+    {
+     "type": "twitter",
+     "url": "https://x.com/pudgypenguins"
+    }
+   ],
+   "launched": "2024-12",
+   "categories": [
+    "Meme",
+    "NFT"
+   ]
+  },
+  "virtual-protocol": {
+   "about": "Virtuals Protocol is a platform, launched in 2024, where anyone can create, tokenize and trade AI agents for games, entertainment and other uses, each with its own token paired with VIRTUAL. It started on Base and has expanded to Solana.",
+   "checked": "2026-12-30",
+   "website": "https://www.virtuals.io",
+   "explorers": [
+    "https://etherscan.io/address/0x44ff8620b8ca30902395a7bd3f2407e1a091bf73"
+   ],
+   "links": [
+    {
+     "type": "twitter",
+     "url": "https://x.com/virtuals_io"
+    }
+   ],
+   "launched": "2024",
+   "categories": [
+    "Artificial intelligence",
+    "Launchpad"
+   ]
+  },
+  "ozone-chain": {
+   "about": "Ozone Chain is a layer-1 blockchain that markets itself as resistant to future quantum computers, using quantum-secure cryptography in its design. OZO is its native coin.",
+   "checked": "2026-12-30",
+   "website": "https://ozonechain.io",
+   "explorers": [
+    "https://ozonescan.io"
+   ],
+   "categories": [
+    "Layer 1"
+   ]
+  },
+  "sei-network": {
+   "about": "Sei is a high-speed layer-1 blockchain that runs Ethereum-compatible smart contracts with parallel execution, aimed especially at trading applications. SEI pays fees and is staked to secure the network; it launched in August 2023.",
+   "checked": "2026-12-30",
+   "website": "https://www.sei.io",
+   "explorers": [
+    "https://seitrace.com"
+   ],
+   "links": [
+    {
+     "type": "source_code",
+     "url": "https://github.com/sei-protocol"
+    },
+    {
+     "type": "twitter",
+     "url": "https://x.com/SeiNetwork"
+    }
+   ],
+   "launched": "2023-08",
+   "categories": [
+    "Smart contract platform",
+    "Layer 1"
+   ]
+  },
+  "olympus": {
+   "about": "Olympus is a decentralized finance protocol whose token, OHM, is backed by a treasury of assets held on-chain, with the protocol using that treasury to support OHM's price and liquidity. It launched in 2021 and has added lending against OHM.",
+   "checked": "2026-12-30",
+   "website": "https://www.olympusdao.finance",
+   "explorers": [
+    "https://etherscan.io/token/0x64aa3364f17a4d01c6f1751fd97c2bd3d7e7f1d5"
+   ],
+   "links": [
+    {
+     "type": "twitter",
+     "url": "https://x.com/OlympusDAO"
+    }
+   ],
+   "launched": "2021-03",
+   "categories": [
+    "DeFi"
+   ]
+  },
+  "terra-luna": {
+   "about": "Terra Luna Classic (LUNC) is the original Terra blockchain, which collapsed in May 2022 when its algorithmic stablecoin UST lost its dollar peg. A new chain took the Terra name, and the original continued as Terra Classic, maintained by its community.",
+   "checked": "2026-12-30",
+   "website": "https://terra-classic.io",
+   "explorers": [
+    "https://finder.terraclassic.community"
+   ],
+   "launched": "2019-04",
+   "categories": [
+    "Layer 1"
+   ]
+  },
+  "beam-2": {
+   "about": "Beam is a gaming-focused network created by the Merit Circle gaming community, with its own blockchain for games and players. BEAM pays fees on the network.",
+   "checked": "2026-12-30",
+   "website": "https://onbeam.com",
+   "explorers": [
+    "https://etherscan.io/token/0x62d0a8458ed7719fdaf978fe5929c6d342b0bfce"
+   ],
+   "links": [
+    {
+     "type": "twitter",
+     "url": "https://x.com/BuildOnBeam"
+    }
+   ],
+   "launched": "2023-10",
+   "categories": [
+    "Gaming"
+   ]
+  },
+  "kite-2": {
+   "about": "Kite is a blockchain built for AI agents to make payments and transactions on their own, with identity and spending controls, and support for the x402 payments standard.",
+   "checked": "2026-12-30",
+   "website": "https://gokite.ai",
+   "categories": [
+    "Artificial intelligence",
+    "Payments"
+   ]
+  },
+  "usx": {
+   "about": "USX is a US-dollar stablecoin on Solana from Solstice Finance, over-collateralized with other leading stablecoins.",
+   "checked": "2026-12-30",
+   "website": "https://solstice.finance",
+   "explorers": [
+    "https://solscan.io/token/6FrrzDk5mQARGc1TDYoyVnSyRdds1t4PbtohCD6p3tgG"
+   ],
+   "categories": [
+    "Stablecoin",
+    "US dollar"
+   ]
+  },
+  "lido-dao": {
+   "about": "LDO is the governance token of Lido, the largest liquid staking service for Ethereum: users stake ETH and receive stETH, which earns staking rewards while staying usable elsewhere. LDO holders vote on Lido's parameters and treasury.",
+   "checked": "2026-12-30",
+   "website": "https://lido.fi",
+   "explorers": [
+    "https://etherscan.io/token/0x5a98fcbea516cf06857215779fd812ca3bef1b32"
+   ],
+   "links": [
+    {
+     "type": "twitter",
+     "url": "https://x.com/LidoFinance"
+    }
+   ],
+   "launched": "2020-12",
+   "categories": [
+    "Staking",
+    "DeFi"
+   ]
+  },
+  "world-liberty-financial": {
+   "about": "WLFI is the governance token of World Liberty Financial, a decentralized finance project associated with Donald Trump and his family, which also issues the USD1 stablecoin. Holders vote on the project's direction; WLFI became tradable in September 2025.",
+   "checked": "2026-12-30",
+   "website": "https://www.worldlibertyfinancial.com",
+   "explorers": [
+    "https://etherscan.io/token/0xdA5e1988097297dCdc1f90D4dFE7909e847CBeF6"
+   ],
+   "links": [
+    {
+     "type": "twitter",
+     "url": "https://x.com/worldlibertyfi"
+    }
+   ],
+   "launched": "2025-09",
+   "categories": [
+    "DeFi",
+    "Governance"
+   ]
+  },
+  "gnosis": {
+   "about": "Gnosis, founded in 2015, runs Gnosis Chain, an Ethereum-compatible network secured by GNO staking, and products such as the Gnosis Pay card for spending crypto. GNO is used for staking and governance.",
+   "checked": "2026-12-30",
+   "website": "https://www.gnosis.io",
+   "explorers": [
+    "https://gnosisscan.io"
+   ],
+   "links": [
+    {
+     "type": "twitter",
+     "url": "https://x.com/gnosischain"
+    }
+   ],
+   "launched": "2017-04",
+   "categories": [
+    "Layer 1",
+    "DeFi"
+   ]
+  },
+  "nest-blackopal-liquidstone-ii-vault": {
+   "about": "This is a vault token from Nest, the staking protocol of the Plume network, holding a real-world credit strategy managed with BlackOpal. Holders earn yield from that strategy.",
+   "checked": "2026-12-30",
+   "website": "https://nest.credit",
+   "explorers": [
+    "https://etherscan.io/token/0x119dd7daff816f29d7ee47596ae5e4bdc4299165"
+   ],
+   "categories": [
+    "Real-world assets"
+   ]
+  },
+  "spiko-us-t-bills-money-market-fund": {
+   "about": "USTBL is a tokenized US-dollar money market fund from Spiko, regulated under EU rules, that invests only in US Treasury bills maturing in under six months.",
+   "checked": "2026-12-30",
+   "website": "https://www.spiko.io",
+   "explorers": [
+    "https://etherscan.io/token/0xe4880249745eac5f1ed9d8f7df844792d560e750"
+   ],
+   "categories": [
+    "Tokenized fund",
+    "Real-world assets"
+   ]
+  },
+  "pendle": {
+   "about": "Pendle is a protocol for trading future yield: it splits yield-earning assets into a principal part and a yield part, so people can lock in a fixed rate or speculate on rates. PENDLE can be locked for voting power and a share of protocol fees.",
+   "checked": "2026-12-30",
+   "website": "https://www.pendle.finance",
+   "explorers": [
+    "https://etherscan.io/token/0x808507121b80c02388fad14726482e061b8da827"
+   ],
+   "links": [
+    {
+     "type": "twitter",
+     "url": "https://x.com/pendle_fi"
+    }
+   ],
+   "launched": "2021-04",
+   "categories": [
+    "Yield",
+    "DeFi"
+   ]
+  },
+  "bonk": {
+   "about": "Bonk is a dog-themed meme coin on Solana, launched on Christmas Day 2022 to lift the Solana community after the FTX collapse. Half the supply was airdropped to Solana users and builders, and it has since been built into many Solana apps.",
+   "checked": "2026-12-30",
+   "website": "https://bonkcoin.com",
+   "explorers": [
+    "https://solscan.io/token/DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263"
+   ],
+   "links": [
+    {
+     "type": "twitter",
+     "url": "https://x.com/bonk_inu"
+    }
+   ],
+   "launched": "2022-12-25",
+   "categories": [
+    "Meme"
+   ]
+  },
+  "fetch-ai": {
+   "about": "FET is the token of the Artificial Superintelligence Alliance, formed in 2024 when the AI projects Fetch.ai, SingularityNET and Ocean Protocol combined their tokens into FET. It is used across the alliance's projects for decentralized AI agents, models and computing.",
+   "checked": "2026-12-30",
+   "website": "https://superintelligence.io",
+   "explorers": [
+    "https://etherscan.io/token/0xaea46a60368a7bd060eec7df8cba43b7ef41ad85"
+   ],
+   "links": [
+    {
+     "type": "twitter",
+     "url": "https://x.com/ASI_Alliance"
+    }
+   ],
+   "launched": "2019-02",
+   "categories": [
+    "Artificial intelligence"
+   ]
+  },
+  "nvidia-bstocks": {
+   "about": "NVDAB is a tokenized share of NVIDIA from Binance's bStocks, designed to follow the price of NVIDIA stock. It is not the stock itself and doesn't carry shareholder rights.",
+   "checked": "2026-12-30",
+   "website": "https://www.binance.com/bstocks-landing",
+   "categories": [
+    "Tokenized stock"
+   ]
+  },
+  "tradable-apac-diversified-finance-provider-sstn": {
+   "about": "This token represents senior secured term notes for a consumer finance provider in the Asia-Pacific region offering credit lines and buy-now-pay-later loans, issued by Victory Park Capital Advisors and tokenized by Tradable on ZKsync Era. It is a private credit investment rather than a cryptocurrency.",
+   "checked": "2026-12-30",
+   "website": "https://tradable.xyz",
+   "categories": [
+    "Private credit",
+    "Real-world assets"
+   ]
+  },
+  "thorchain": {
+   "about": "THORChain is a decentralized exchange that swaps native assets across different blockchains, such as bitcoin for ether, without wrapped tokens or bridges. RUNE is paired with every asset in its liquidity pools and is bonded by the nodes that secure the network.",
+   "checked": "2026-12-30",
+   "website": "https://thorchain.org",
+   "explorers": [
+    "https://runescan.io"
+   ],
+   "links": [
+    {
+     "type": "twitter",
+     "url": "https://x.com/THORChain"
+    }
+   ],
+   "launched": "2021-04",
+   "categories": [
+    "Decentralized exchange",
+    "Interoperability"
+   ]
+  },
+  "backpack": {
+   "about": "BP is the token of Backpack, a combined crypto exchange and self-custody wallet built around the Solana ecosystem.",
+   "checked": "2026-12-30",
+   "website": "https://backpack.exchange",
+   "explorers": [
+    "https://solscan.io/token/BPxxfRCXkUVhig4HS1Lh7kZqV6SPJhzfEk4x6fVBjPCy"
+   ],
+   "categories": [
+    "Exchange token"
+   ]
+  },
+  "bnb48-club-token": {
+   "about": "KOGE is the token of 48 Club, a long-running BNB Chain community that runs validator and block-building infrastructure.",
+   "checked": "2026-12-30",
+   "website": "https://www.48.club",
+   "explorers": [
+    "https://bscscan.com/token/0xe6df05ce8c8301223373cf5b969afcb1498c5528"
+   ],
+   "categories": [
+    "BNB Chain"
+   ]
+  },
+  "kaia": {
+   "about": "Kaia is an Ethereum-compatible layer-1 blockchain formed in 2024 by merging Klaytn (from Kakao) and Finschia (from LINE), aimed at bringing crypto to users of Asia's big messaging apps. KAIA pays fees and is staked by validators.",
+   "checked": "2026-12-30",
+   "website": "https://www.kaia.io",
+   "explorers": [
+    "https://kaiascan.io"
+   ],
+   "links": [
+    {
+     "type": "twitter",
+     "url": "https://x.com/KaiaChain"
+    }
+   ],
+   "launched": "2024-08",
+   "categories": [
+    "Layer 1"
+   ]
+  },
+  "re-protocol-reusd": {
+   "about": "reUSD is a deposit token from Re Protocol, which gives on-chain investors access to returns from reinsurance contracts. reUSD is the principal-protected option with a steadier return.",
+   "checked": "2026-12-30",
+   "website": "https://re.xyz",
+   "categories": [
+    "Real-world assets"
+   ]
+  },
+  "apenft": {
+   "about": "AINFT (formerly APENFT) is a TRON-based project focused on NFTs and AI, whose NFT token is used for governance of its platform.",
+   "checked": "2026-12-30",
+   "website": "https://ainft.com",
+   "explorers": [
+    "https://tronscan.org/#/token20/TFczxzPhnThNSqr5by8tvxsdCFRRz6cPNq"
+   ],
+   "launched": "2021",
+   "categories": [
+    "NFT",
+    "TRON"
+   ]
+  },
+  "nvidia-xstock": {
+   "about": "NVDAx is a tokenized NVIDIA share from xStocks, backed one-for-one by real NVIDIA shares held by the issuer and tradable around the clock on several blockchains. It follows the stock's price but doesn't give shareholder voting rights.",
+   "checked": "2026-12-30",
+   "website": "https://xstocks.com",
+   "categories": [
+    "Tokenized stock"
+   ]
+  },
+  "fidelity-digital-interest-token": {
+   "about": "FDIT is Fidelity's tokenized money market fund share, recorded on Ethereum, giving institutional investors exposure to a fund holding US Treasuries and similar short-term assets.",
+   "checked": "2026-12-30",
+   "website": "https://www.fidelity.com",
+   "explorers": [
+    "https://etherscan.io/token/0x48ab4e39ac59f4e88974804b04a991b3a402717f"
+   ],
+   "categories": [
+    "Tokenized fund",
+    "Real-world assets"
+   ]
+  },
+  "optimism": {
+   "about": "Optimism builds the OP Stack, open-source software for Ethereum layer-2 networks, and its first network, OP Mainnet. Many networks built with it, including Base, form the Superchain. OP is the governance token of the Optimism Collective.",
+   "checked": "2026-12-30",
+   "website": "https://www.optimism.io",
+   "explorers": [
+    "https://optimistic.etherscan.io/token/0x4200000000000000000000000000000000000042"
+   ],
+   "links": [
+    {
+     "type": "source_code",
+     "url": "https://github.com/ethereum-optimism"
+    },
+    {
+     "type": "twitter",
+     "url": "https://x.com/Optimism"
+    }
+   ],
+   "launched": "2022-05",
+   "categories": [
+    "Layer 2",
+    "Ethereum scaling"
+   ]
+  },
+  "conflux-token": {
+   "about": "Conflux is a layer-1 blockchain that combines proof of work and proof of stake, notable as a public blockchain that works within China's regulations. CFX pays fees and is used for staking.",
+   "checked": "2026-12-30",
+   "website": "https://confluxnetwork.org",
+   "explorers": [
+    "https://confluxscan.io"
+   ],
+   "links": [
+    {
+     "type": "twitter",
+     "url": "https://x.com/Conflux_Network"
+    }
+   ],
+   "launched": "2020-10",
+   "categories": [
+    "Layer 1"
+   ]
+  },
+  "gusd": {
+   "about": "This GUSD is a principal-protected investment product from the Gate exchange that pays daily rewards, funded by Gate's revenue, tokenized Treasuries and other yield sources. It is not the Gemini Dollar, which shares the same ticker.",
+   "checked": "2026-12-30",
+   "website": "https://www.gate.com",
+   "categories": [
+    "Yield-bearing",
+    "Exchange product"
+   ]
+  },
+  "kinesis-silver": {
+   "about": "Kinesis Silver (KAG) is a token from the Kinesis trading platform in which each token is backed by one ounce of investment-grade silver held in vaults. Holders earn a yield from fees generated on the Kinesis system.",
+   "checked": "2026-12-30",
+   "website": "https://kinesis.money",
+   "explorers": [
+    "https://explorer.kinesis.money"
+   ],
+   "categories": [
+    "Tokenized silver",
+    "Real-world assets"
+   ]
+  },
+  "the-graph": {
+   "about": "The Graph is an indexing protocol that organizes blockchain data so applications can query it quickly, instead of each running its own database. Independent indexers serve the data and are paid in GRT, which they stake as a guarantee of good service.",
+   "checked": "2026-12-30",
+   "website": "https://thegraph.com",
+   "explorers": [
+    "https://etherscan.io/token/0xc944e90c64b2c07662a292be6244bdf05cda44a7"
+   ],
+   "links": [
+    {
+     "type": "twitter",
+     "url": "https://x.com/graphprotocol"
+    }
+   ],
+   "launched": "2020-12",
+   "categories": [
+    "Infrastructure",
+    "Data"
+   ]
+  },
+  "geodnet": {
+   "about": "GEODNET is a decentralized network of satellite reference stations run by individuals, which improves GPS positioning to centimeter accuracy for uses like drones, farming and robotics. Station operators earn GEOD.",
+   "checked": "2026-12-30",
+   "website": "https://geodnet.com",
+   "explorers": [
+    "https://polygonscan.com/token/0xac0f66379a6d7801d7726d5a943356a172549adb"
+   ],
+   "categories": [
+    "DePIN"
+   ]
+  },
+  "vision-3": {
+   "about": "Vision (VSN) is the token of the Bitpanda Web3 ecosystem, connected to the European broker Bitpanda, used for rewards, staking and access to its products.",
+   "checked": "2026-12-30",
+   "website": "https://vision.now",
+   "explorers": [
+    "https://etherscan.io/token/0x699ccf919c1dfdfa4c374292f42cadc9899bf753"
+   ],
+   "categories": [
+    "Exchange token"
+   ]
+  },
+  "floki": {
+   "about": "FLOKI began in 2021 as a meme coin named after Elon Musk's dog and has grown into a multi-chain project with a game (Valhalla), a DeFi platform and educational projects.",
+   "checked": "2026-12-30",
+   "website": "https://floki.com",
+   "explorers": [
+    "https://etherscan.io/token/0xcf0c122c6b73ff809c693db761e7baebe62b6a2e"
+   ],
+   "links": [
+    {
+     "type": "twitter",
+     "url": "https://x.com/RealFlokiInu"
+    }
+   ],
+   "launched": "2021",
+   "categories": [
+    "Meme",
+    "Gaming"
+   ]
+  },
+  "cash-4": {
+   "about": "CASH is a US-dollar stablecoin from the Phantom wallet, created with Stripe's Bridge stablecoin issuance service and launched first on Solana.",
+   "checked": "2026-12-30",
+   "website": "https://usecash.xyz",
+   "explorers": [
+    "https://solscan.io/token/CASHx9KJUStyftLFWGvEVf59SGeG9sh5FfcnZMVPCASH"
+   ],
+   "categories": [
+    "Stablecoin",
+    "US dollar"
+   ]
+  },
+  "arweave": {
+   "about": "Arweave is a network for permanent data storage: users pay once to store data, and the network is designed to keep it forever using an endowment funded by those fees. AR pays for storage and rewards the miners who hold the data.",
+   "checked": "2026-12-30",
+   "website": "https://arweave.org",
+   "explorers": [
+    "https://viewblock.io/arweave"
+   ],
+   "links": [
+    {
+     "type": "twitter",
+     "url": "https://x.com/ArweaveEco"
+    }
+   ],
+   "launched": "2018-06",
+   "categories": [
+    "Storage"
+   ]
+  },
+  "tradable-latam-fintech-sstn": {
+   "about": "This token represents senior secured term notes for an online lender in Mexico making short-term small loans to consumers, issued by Victory Park Capital Advisors and tokenized by Tradable on ZKsync Era. It is a private credit investment rather than a cryptocurrency.",
+   "checked": "2026-12-30",
+   "website": "https://tradable.xyz",
+   "categories": [
+    "Private credit",
+    "Real-world assets"
+   ]
+  },
+  "decred": {
+   "about": "Decred is a cryptocurrency launched in February 2016 that combines proof-of-work mining with proof-of-stake voting, giving coin holders direct say over rule changes and spending from its treasury. It also offers optional privacy mixing.",
+   "checked": "2026-12-30",
+   "website": "https://decred.org",
+   "explorers": [
+    "https://dcrdata.decred.org"
+   ],
+   "links": [
+    {
+     "type": "source_code",
+     "url": "https://github.com/decred"
+    },
+    {
+     "type": "twitter",
+     "url": "https://x.com/decredproject"
+    }
+   ],
+   "launched": "2016-02-08",
+   "categories": [
+    "Governance",
+    "Layer 1"
+   ]
+  },
+  "zebec-network": {
+   "about": "Zebec Network offers on-chain payroll that streams salaries in real time, along with payment cards and other payment tools for businesses and individuals. ZBCN is its token.",
+   "checked": "2026-12-30",
+   "website": "https://zebec.io",
+   "explorers": [
+    "https://solscan.io/token/ZBCNpuD7YMXzTHB2fhGkGi78MNsHGLRXUhRewNRm9RU"
+   ],
+   "categories": [
+    "Payments"
+   ]
+  },
+  "collector-crypt": {
+   "about": "Collector Crypt tokenizes physical trading cards: cards are stored in a vault, and tokens representing ownership can be traded on Solana. CARDS is its token.",
+   "checked": "2026-12-30",
+   "website": "https://collectorcrypt.com",
+   "explorers": [
+    "https://solscan.io/token/CARDSccUMFKoPRZxt5vt3ksUbxEFEcnZ3H2pd3dKxYjp"
+   ],
+   "categories": [
+    "Collectibles",
+    "Real-world assets"
+   ]
+  },
+  "jasmycoin": {
+   "about": "JasmyCoin is the token of Jasmy, a Japanese company working on Internet of Things devices that let people control and share their own data. JASMY is an Ethereum token used for payments within its services.",
+   "checked": "2026-12-30",
+   "website": "https://www.jasmy.co.jp",
+   "explorers": [
+    "https://etherscan.io/token/0x7420b4b9a0110cdc71fb720908340c03f9bc03ec"
+   ],
+   "launched": "2021",
+   "categories": [
+    "Internet of Things"
+   ]
+  },
+  "plasma": {
+   "about": "Plasma is a layer-1 blockchain built for stablecoin payments, offering free USDT transfers and letting fees be paid in tokens other than its own. XPL is its native token; mainnet launched in September 2025.",
+   "checked": "2026-12-30",
+   "website": "https://www.plasma.to",
+   "explorers": [
+    "https://plasmascan.to"
+   ],
+   "links": [
+    {
+     "type": "twitter",
+     "url": "https://x.com/Plasma"
+    }
+   ],
+   "launched": "2025-09",
+   "categories": [
+    "Layer 1",
+    "Stablecoins"
+   ]
+  },
+  "mx-token": {
+   "about": "MX is the token of the MEXC exchange, with a fixed supply, giving holders trading fee discounts, access to token launches and other benefits.",
+   "checked": "2026-12-30",
+   "website": "https://www.mexc.com",
+   "explorers": [
+    "https://etherscan.io/token/0x11eef04c884e24d9b7b4760e7476d06ddf797f36"
+   ],
+   "launched": "2019",
+   "categories": [
+    "Exchange token"
+   ]
+  },
+  "unibase": {
+   "about": "Unibase is a decentralized memory layer for AI agents, giving them long-term memory that works across platforms. UB is its token.",
+   "checked": "2026-12-30",
+   "website": "https://www.unibase.com",
+   "explorers": [
+    "https://bscscan.com/token/0x40b8129b786d766267a7a118cf8c07e31cdb6fde"
+   ],
+   "categories": [
+    "Artificial intelligence"
+   ]
+  },
+  "crvusd": {
+   "about": "crvUSD is a US-dollar stablecoin from Curve, minted by borrowing against crypto collateral. Its LLAMMA system gradually converts a borrower's collateral as prices fall instead of liquidating it all at once.",
+   "checked": "2026-12-30",
+   "website": "https://curve.finance",
+   "explorers": [
+    "https://etherscan.io/token/0xf939e0a03fb07f59a73314e73794be0e57ac1b4e"
+   ],
+   "links": [
+    {
+     "type": "twitter",
+     "url": "https://x.com/CurveFinance"
+    }
+   ],
+   "launched": "2023-05",
+   "categories": [
+    "Stablecoin",
+    "DeFi"
+   ]
+  },
+  "jpysc": {
+   "about": "JPYSC is a Japanese yen stablecoin issued by SBI Shinsei Trust & Banking under Japan's rules for electronic payment instruments, with Startale Group. It is the first yen stablecoin backed by a trust bank.",
+   "checked": "2026-12-30",
+   "website": "https://www.shinseitrust.com/stablecoin/jpysc.html",
+   "explorers": [
+    "https://etherscan.io/address/0x6781d5631BFe47432b089e64e3EaB3b6eDd26177"
+   ],
+   "categories": [
+    "Stablecoin",
+    "Japanese yen"
+   ]
+  },
+  "gmt-token": {
+   "about": "GOMINING is the token of GoMining, which sells digital shares of Bitcoin mining machines it operates, paying owners mining rewards in bitcoin. The token is used to pay maintenance costs and for other features of the service.",
+   "checked": "2026-12-30",
+   "website": "https://gomining.com",
+   "explorers": [
+    "https://etherscan.io/token/0x7ddc52c4de30e94be3a6a0a2b259b2850f421989"
+   ],
+   "categories": [
+    "Mining"
+   ]
+  },
+  "astherus-usdf": {
+   "about": "USDF is a stablecoin from Aster, the decentralized perpetual exchange, that can be used for trading on Aster while earning yield.",
+   "checked": "2026-12-30",
+   "website": "https://www.asterdex.com/en/usdf",
+   "explorers": [
+    "https://bscscan.com/token/0x5a110fc00474038f6c02e89c707d638602ea44b5"
+   ],
+   "categories": [
+    "Stablecoin",
+    "DeFi"
+   ]
+  },
+  "cap-4": {
+   "about": "Cap is a lending application built around a digital dollar backed by assets such as regulated money market funds, with operators who borrow it and a guarantee market that underwrites each loan.",
+   "checked": "2026-12-30",
+   "website": "https://cap.app",
+   "explorers": [
+    "https://etherscan.io/token/0x99991c6aabba5a096f24f250b73580f5179b9999"
+   ],
+   "categories": [
+    "Lending",
+    "DeFi"
+   ]
+  },
+  "apyusd": {
+   "about": "apyUSD is a yield-earning vault token from Apyx that wraps its apxUSD stablecoin, passing along the dividends from the preferred shares behind apxUSD.",
+   "checked": "2026-12-30",
+   "website": "https://apyx.fi",
+   "explorers": [
+    "https://etherscan.io/token/0x38EEb52F0771140d10c4E9A9a72349A329Fe8a6A"
+   ],
+   "categories": [
+    "Yield-bearing",
+    "DeFi"
+   ]
+  },
+  "quack-ai": {
+   "about": "Quack AI aims to be a governance layer for AI agents, setting verifiable rules for how agents, users and applications interact, and supports gasless payments through the x402 standard. Q is its token.",
+   "checked": "2026-12-30",
+   "website": "https://quackai.ai",
+   "explorers": [
+    "https://etherscan.io/token/0xc07e1300dc138601fa6b0b59f8d0fa477e690589"
+   ],
+   "categories": [
+    "Artificial intelligence"
+   ]
+  },
+  "ethereum-name-service": {
+   "about": "The Ethereum Name Service (ENS) turns readable names like \"alice.eth\" into wallet addresses and other identifiers, so people can send crypto to a name instead of a long string. ENS is its governance token, released in November 2021.",
+   "checked": "2026-12-30",
+   "website": "https://ens.domains",
+   "explorers": [
+    "https://etherscan.io/token/0xc18360217d8f7ab5e7c516566761ea12ce7f9d72"
+   ],
+   "links": [
+    {
+     "type": "twitter",
+     "url": "https://x.com/ensdomains"
+    }
+   ],
+   "launched": "2021-11",
+   "categories": [
+    "Identity"
+   ]
+  },
+  "spacex-bstocks-tokenized-stock": {
+   "about": "SPCXB is a token from Binance's bStocks designed to give price exposure to SpaceX, which is a private company. It does not give ownership of SpaceX shares or shareholder rights.",
+   "checked": "2026-12-30",
+   "website": "https://www.binance.com/bstocks-landing",
+   "categories": [
+    "Tokenized stock"
+   ]
+  },
+  "tradable-latam-middle-market-lender-sstl": {
+   "about": "This token represents senior secured notes financing a Mexican private credit provider, issued by Victory Park Capital Advisors and tokenized by Tradable on ZKsync Era. It is a private credit investment rather than a cryptocurrency.",
+   "checked": "2026-12-30",
+   "website": "https://tradable.xyz",
+   "categories": [
+    "Private credit",
+    "Real-world assets"
+   ]
+  },
+  "dgrid-ai": {
+   "about": "DGrid AI is a decentralized AI infrastructure network that connects users and developers with AI model providers and computing nodes through one gateway compatible with OpenAI's interface. DGAI is its token.",
+   "checked": "2026-12-30",
+   "website": "https://dgrid.ai",
+   "explorers": [
+    "https://bscscan.com/token/0x10D4183389e99233db3cc981c43443Ebd28Ebd5e"
+   ],
+   "categories": [
+    "Artificial intelligence",
+    "Infrastructure"
+   ]
+  },
+  "circle-internet-group-bstock": {
+   "about": "CRCLB is a tokenized share of Circle Internet Group, the company behind USDC, from Binance's bStocks, designed to follow the price of Circle's stock without shareholder rights.",
+   "checked": "2026-12-30",
+   "website": "https://www.binance.com/bstocks-landing",
+   "categories": [
+    "Tokenized stock"
+   ]
+  },
+  "soon-2": {
+   "about": "SOON builds software for launching rollup networks that run Solana's virtual machine on top of other blockchains. SOON is its token.",
+   "checked": "2026-12-30",
+   "website": "https://soo.network",
+   "explorers": [
+    "https://explorer.soo.network"
+   ],
+   "categories": [
+    "Layer 2",
+    "Infrastructure"
+   ]
+  },
+  "theo-short-duration-us-treasury-fund": {
+   "about": "thBILL is a tokenized short-term US Treasury fund from Theo, a tokenization platform connecting on-chain money with traditional financial products.",
+   "checked": "2026-12-30",
+   "website": "https://www.theo.xyz",
+   "explorers": [
+    "https://etherscan.io/token/0x5FA487BCa6158c64046B2813623e20755091DA0b"
+   ],
+   "categories": [
+    "Tokenized fund",
+    "Real-world assets"
+   ]
+  },
+  "dogwifcoin": {
+   "about": "dogwifhat (WIF) is a meme coin on Solana built around a picture of a Shiba Inu wearing a pink knitted hat. It launched anonymously in late 2023 and has no utility beyond its community.",
+   "checked": "2026-12-30",
+   "website": "https://dogwifcoin.org",
+   "explorers": [
+    "https://solscan.io/token/EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm"
+   ],
+   "launched": "2023-11",
+   "categories": [
+    "Meme"
+   ]
+  },
+  "rollbit-coin": {
+   "about": "RLB is the token of Rollbit, an online crypto casino and trading platform. Rollbit uses part of its revenue to buy back and burn RLB.",
+   "checked": "2026-12-30",
+   "website": "https://rollbit.com",
+   "explorers": [
+    "https://etherscan.io/token/0x046eee2cc3188071c02bfc1745a6b17c656e3f3d"
+   ],
+   "launched": "2022",
+   "categories": [
+    "Gambling"
+   ]
+  },
+  "predict-fun": {
+   "about": "PREDICT is the token of Predict.fun, a prediction market on BNB Chain where people bet on the outcomes of future events.",
+   "checked": "2026-12-30",
+   "website": "https://predict.fun",
+   "explorers": [
+    "https://bscscan.com/token/0x8888cef3923385c7f90ade66d09f41fb16668888"
+   ],
+   "categories": [
+    "Prediction markets"
+   ]
+  },
+  "tradable-singapore-fintech-ssl-2": {
+   "about": "This token represents a senior delayed-draw term loan to a Singapore-based fintech company, issued by Victory Park Capital Advisors and tokenized by Tradable on ZKsync Era. It is a private credit investment rather than a cryptocurrency.",
+   "checked": "2026-12-30",
+   "website": "https://tradable.xyz",
+   "categories": [
+    "Private credit",
+    "Real-world assets"
+   ]
+  },
+  "3jane-usd3": {
+   "about": "USD3 is a yield-earning token from 3Jane, a credit protocol that finances fintech lenders with asset-backed facilities. USD3 holders supply the pooled capital and earn the interest.",
+   "checked": "2026-12-30",
+   "website": "https://www.3jane.xyz",
+   "explorers": [
+    "https://etherscan.io/token/0x056B269Eb1f75477a8666ae8C7fE01b64dD55eCc"
+   ],
+   "categories": [
+    "Private credit",
+    "Yield-bearing"
+   ]
+  },
+  "alpha-bulgaria-warrants": {
+   "about": "This token represents warrants issued by Alpha Bulgaria AD, an investment holding company listed on the Bulgarian Stock Exchange. Each warrant gives the right to subscribe for new Alpha Bulgaria shares on set terms.",
+   "checked": "2026-12-30",
+   "website": "https://alpha-bulgaria.com",
+   "explorers": [
+    "https://basescan.org/address/0x19CF86D38ae55d1dC08F50588f11b6acc297f977"
+   ],
+   "categories": [
+    "Tokenized assets"
+   ]
+  },
+  "kamino": {
+   "about": "Kamino is a decentralized finance platform on Solana for lending, borrowing and automated liquidity strategies. KMNO is its governance token.",
+   "checked": "2026-12-30",
+   "website": "https://kamino.com",
+   "explorers": [
+    "https://solscan.io/token/KMNo3nJsBXfcpJTVhZcXLW7RmTwTt4GVFE7suUBo9sS"
+   ],
+   "links": [
+    {
+     "type": "twitter",
+     "url": "https://x.com/KaminoFinance"
+    }
+   ],
+   "launched": "2024-04",
+   "categories": [
+    "Lending",
+    "DeFi"
+   ]
+  },
+  "telcoin-2": {
+   "about": "Telcoin is a fintech company working with mobile network operators to offer low-cost international money transfers and digital banking through phones. TEL is used across its network and wallet.",
+   "checked": "2026-12-30",
+   "website": "https://www.telco.in",
+   "explorers": [
+    "https://etherscan.io/token/0x7E13B43065380aCdeC1c2d138c579cbBbafA0731"
+   ],
+   "launched": "2017",
+   "categories": [
+    "Payments"
+   ]
+  },
+  "sonic-3": {
+   "about": "Sonic is a fast Ethereum-compatible layer-1 blockchain, the successor to Fantom; FTM holders could upgrade their tokens to S. Its Fee Monetization program lets applications earn a share of the fees they generate.",
+   "checked": "2026-12-30",
+   "website": "https://www.soniclabs.com",
+   "explorers": [
+    "https://sonicscan.org"
+   ],
+   "links": [
+    {
+     "type": "twitter",
+     "url": "https://x.com/SonicLabs"
+    }
+   ],
+   "launched": "2024-12",
+   "categories": [
+    "Smart contract platform",
+    "Layer 1"
+   ]
+  },
+  "useless-3": {
+   "about": "Useless Coin (USELESS) is a meme coin on Solana, launched through the letsbonk.fun platform, whose joke is that it openly has no use.",
+   "checked": "2026-12-30",
+   "explorers": [
+    "https://solscan.io/token/Dz9mQ9NzkBcCsuGPFJ3r1bS4wgqKMHBPiVuniW8Mbonk"
+   ],
+   "launched": "2025",
+   "categories": [
+    "Meme"
+   ]
+  },
+  "iota": {
+   "about": "IOTA is an open-source network, launched in 2016, originally designed for machine-to-machine payments in the Internet of Things. Its rebuilt network runs smart contracts in the Move language and focuses on digital identity, trade and tokenized assets. IOTA pays fees and is staked to secure it.",
+   "checked": "2026-12-30",
+   "website": "https://www.iota.org",
+   "explorers": [
+    "https://explorer.iota.org"
+   ],
+   "links": [
+    {
+     "type": "source_code",
+     "url": "https://github.com/iotaledger"
+    },
+    {
+     "type": "twitter",
+     "url": "https://x.com/iota"
+    }
+   ],
+   "launched": "2016",
+   "categories": [
+    "Layer 1"
+   ]
+  },
+  "coco-2": {
+   "about": "coco (COCO) is a dog-themed meme coin on BNB Chain.",
+   "checked": "2026-12-30",
+   "website": "https://cocobnb.meme",
+   "explorers": [
+    "https://bscscan.com/token/0x80f1ff15b887cb19295d88c8c16f89d47f6d8888"
+   ],
+   "categories": [
+    "Meme"
+   ]
+  },
+  "swissborg": {
+   "about": "BORG is the token of SwissBorg, a crypto app for buying, exchanging and earning on crypto. Holding BORG gives app users fee discounts, better yields and access to token launches.",
+   "checked": "2026-12-30",
+   "website": "https://swissborg.com",
+   "explorers": [
+    "https://etherscan.io/token/0x64d0f55cd8c7133a9d7102b13987235f486f2224"
+   ],
+   "launched": "2017-11",
+   "categories": [
+    "Exchange token"
+   ]
+  },
+  "securitize-tokenized-aaa-clo-fund": {
+   "about": "STAC is a tokenized fund from Securitize, with services from BNY, that invests in a diversified portfolio of US-dollar collateralized loan obligations (CLOs), mostly AAA-rated tranches.",
+   "checked": "2026-12-30",
+   "website": "https://securitize.io",
+   "explorers": [
+    "https://etherscan.io/token/0x51c2d74017390cbbd30550179a16a1c28f7210fc"
+   ],
+   "categories": [
+    "Tokenized fund",
+    "Real-world assets"
+   ]
+  },
+  "mimblewimblecoin": {
+   "about": "MimbleWimbleCoin (MWC) is a proof-of-work cryptocurrency that uses the Mimblewimble protocol at its base layer, which hides amounts and compacts the blockchain. It has a 20 million coin supply cap, modeled on Bitcoin.",
+   "checked": "2026-12-30",
+   "website": "https://www.mwc.mw",
+   "explorers": [
+    "https://explorer.mwc.mw"
+   ],
+   "launched": "2019-11",
+   "categories": [
+    "Privacy",
+    "Proof of work"
+   ]
+  },
+  "tradable-na-third-party-online-merchant-sstn": {
+   "about": "This token represents senior secured term notes for a North American platform that buys and runs third-party online retail brands, issued by Victory Park Capital Advisors and tokenized by Tradable on ZKsync Era. It is a private credit investment rather than a cryptocurrency.",
+   "checked": "2026-12-30",
+   "website": "https://tradable.xyz",
+   "categories": [
+    "Private credit",
+    "Real-world assets"
+   ]
+  },
+  "comedian": {
+   "about": "Comedian (BAN) is a meme coin on Solana inspired by Maurizio Cattelan's artwork \"Comedian\", the banana taped to a wall.",
+   "checked": "2026-12-30",
+   "website": "https://comedian.meme",
+   "explorers": [
+    "https://solscan.io/token/9PR7nCP9DpcUotnDPVLUBUZKu5WAYkwrCUx9wDnSpump"
+   ],
+   "launched": "2024-11",
+   "categories": [
+    "Meme"
+   ]
+  },
+  "akash-network": {
+   "about": "Akash Network is a decentralized cloud computing marketplace where people rent out spare servers and GPUs, often cheaper than traditional cloud providers, and much of its use is for AI. AKT is used for payments, staking and governance on its Cosmos-based blockchain.",
+   "checked": "2026-12-30",
+   "website": "https://akash.network",
+   "explorers": [
+    "https://www.mintscan.io/akash"
+   ],
+   "links": [
+    {
+     "type": "source_code",
+     "url": "https://github.com/akash-network"
+    },
+    {
+     "type": "twitter",
+     "url": "https://x.com/akashnet_"
+    }
+   ],
+   "launched": "2020-09",
+   "categories": [
+    "Computing",
+    "DePIN"
+   ]
+  },
+  "origintrail": {
+   "about": "OriginTrail builds a decentralized knowledge graph that records where information comes from, used for supply-chain data and to give AI systems verifiable sources. TRAC is used to publish data and reward the network's nodes.",
+   "checked": "2026-12-30",
+   "website": "https://origintrail.io",
+   "explorers": [
+    "https://etherscan.io/token/0xaa7a9ca87d3694b5755f213b5d04094b8d0f0a6f"
+   ],
+   "links": [
+    {
+     "type": "twitter",
+     "url": "https://x.com/origin_trail"
+    }
+   ],
+   "launched": "2018-01",
+   "categories": [
+    "Artificial intelligence",
+    "Data"
+   ]
+  },
+  "microstrategy-xstock": {
+   "about": "MSTRx is a tokenized Strategy (formerly MicroStrategy) share from xStocks, backed one-for-one by real shares held by the issuer and tradable around the clock on several blockchains. It follows the stock's price but doesn't give shareholder voting rights.",
+   "checked": "2026-12-30",
+   "website": "https://xstocks.com",
+   "categories": [
+    "Tokenized stock"
+   ]
+  },
+  "chain-2": {
+   "about": "Onyxcoin (XCN) is the token of Onyx, a blockchain infrastructure project focused on financial uses, which runs its own network called Onyx.",
+   "checked": "2026-12-30",
+   "website": "https://onyx.org",
+   "explorers": [
+    "https://onyxscan.org"
+   ],
+   "categories": [
+    "Layer 1"
+   ]
+  },
+  "theta-token": {
+   "about": "Theta Network is a decentralized cloud for video, media and AI, combining a blockchain with the Theta Edge Network of community-run computers that provide streaming and GPU computing. THETA is staked by validators and used in governance; a second token, TFUEL, pays for operations.",
+   "checked": "2026-12-30",
+   "website": "https://www.thetatoken.org",
+   "explorers": [
+    "https://explorer.thetatoken.org"
+   ],
+   "links": [
+    {
+     "type": "twitter",
+     "url": "https://x.com/Theta_Network"
+    }
+   ],
+   "launched": "2019-03",
+   "categories": [
+    "Computing",
+    "Media"
+   ]
+  },
+  "axycoin": {
+   "about": "AxyCoin (AXYC) is the token of an ecosystem mixing AI virtual companions, games and gamified learning.",
+   "checked": "2026-12-30",
+   "website": "https://axyc.ai",
+   "explorers": [
+    "https://etherscan.io/token/0x66730c91e5c3132811b1dcad8becabbdec644394"
+   ],
+   "categories": [
+    "Artificial intelligence",
+    "Gaming"
+   ]
+  },
+  "compound-governance-token": {
+   "about": "COMP is the governance token of Compound, one of the first decentralized lending protocols, where people lend crypto to earn interest and borrow against collateral. COMP holders vote on changes to the protocol or delegate their votes. It launched in 2020.",
+   "checked": "2026-12-30",
+   "website": "https://compound.finance",
+   "explorers": [
+    "https://etherscan.io/token/0xc00e94cb662c3520282e6f5717214004a7f26888"
+   ],
+   "links": [
+    {
+     "type": "source_code",
+     "url": "https://github.com/compound-finance"
+    },
+    {
+     "type": "twitter",
+     "url": "https://x.com/compoundfinance"
+    }
+   ],
+   "launched": "2020-06",
+   "categories": [
+    "Lending",
+    "DeFi"
+   ]
+  },
+  "basic-attention-token": {
+   "about": "Basic Attention Token (BAT) is the token of the Brave web browser's private advertising system: users who opt in to see privacy-respecting ads earn BAT and can tip websites and creators with it. It launched in 2017.",
+   "checked": "2026-12-30",
+   "website": "https://basicattentiontoken.org",
+   "explorers": [
+    "https://etherscan.io/token/0x0d8775f648430679a709e98d2b0cb6250d2887ef"
+   ],
+   "links": [
+    {
+     "type": "source_code",
+     "url": "https://github.com/brave"
+    },
+    {
+     "type": "twitter",
+     "url": "https://x.com/AttentionToken"
+    }
+   ],
+   "launched": "2017-05",
+   "categories": [
+    "Advertising"
+   ]
+  },
+  "tradable-singapore-fintech-ssl": {
+   "about": "This token represents a senior delayed-draw term loan to a Singapore-based fintech company, issued by Victory Park Capital Advisors and tokenized by Tradable on ZKsync Era. It is a private credit investment rather than a cryptocurrency.",
+   "checked": "2026-12-30",
+   "website": "https://tradable.xyz",
+   "categories": [
+    "Private credit",
+    "Real-world assets"
+   ]
+  },
+  "unity-usd": {
+   "about": "Unity USD (UUSD) is a US-dollar stablecoin from Anything Labs, intended for payments by AI agents.",
+   "checked": "2026-12-30",
+   "website": "https://uusd.ai",
+   "explorers": [
+    "https://bscscan.com/token/0x61a10e8556bed032ea176330e7f17d6a12a10000"
+   ],
+   "categories": [
+    "Stablecoin",
+    "US dollar"
+   ]
+  },
+  "celium": {
+   "about": "lium (Bittensor Subnet 51) is a GPU cloud on the Bittensor network where users rent NVIDIA GPUs and providers earn most of the rental revenue. SN51 is the subnet's own token.",
+   "checked": "2026-12-30",
+   "website": "https://lium.io",
+   "explorers": [
+    "https://taostats.io/subnets/51/chart"
+   ],
+   "categories": [
+    "Artificial intelligence",
+    "Computing"
+   ]
+  },
+  "circle-xstock": {
+   "about": "CRCLx is a tokenized Circle Internet Group share from xStocks, backed one-for-one by real shares held by the issuer and tradable around the clock on several blockchains. It follows the stock's price but doesn't give shareholder voting rights.",
+   "checked": "2026-12-30",
+   "website": "https://xstocks.com",
+   "categories": [
+    "Tokenized stock"
+   ]
+  },
+  "trust-wallet-token": {
+   "about": "TWT is the token of Trust Wallet, a popular self-custody crypto wallet app owned by Binance. Holders get benefits inside the app such as fee discounts and rewards.",
+   "checked": "2026-12-30",
+   "website": "https://trustwallet.com",
+   "explorers": [
+    "https://bscscan.com/token/0x4b0f1812e5df2a09796481ff14017e6005508003"
+   ],
+   "links": [
+    {
+     "type": "twitter",
+     "url": "https://x.com/TrustWallet"
+    }
+   ],
+   "launched": "2020-04",
+   "categories": [
+    "Wallet"
+   ]
+  },
+  "bc-token": {
+   "about": "BC is the token of BC.GAME, an online crypto casino, used for governance and for rewards and perks on the platform. It runs on Solana.",
+   "checked": "2026-12-30",
+   "website": "https://bc.game",
+   "explorers": [
+    "https://solscan.io/token/BCNT4t3rv5Hva8RnUtJUJLnxzeFAabcYp8CghC1SmWin"
+   ],
+   "categories": [
+    "Gambling"
+   ]
+  },
+  "jito-governance-token": {
+   "about": "JTO is the governance token of Jito, known on Solana for its JitoSOL liquid staking token and for software that lets validators earn extra rewards from transaction ordering (MEV). It launched in December 2023.",
+   "checked": "2026-12-30",
+   "website": "https://www.jito.network",
+   "explorers": [
+    "https://solscan.io/token/jtojtomepa8beP8AuQc6eXt5FriJwfFMwQx2v2f9mCL"
+   ],
+   "links": [
+    {
+     "type": "twitter",
+     "url": "https://x.com/jito_sol"
+    }
+   ],
+   "launched": "2023-12",
+   "categories": [
+    "Staking",
+    "DeFi"
+   ]
+  },
+  "diem": {
+   "about": "DIEM is a token from Venice, the privacy-focused AI service: each DIEM represents one dollar per day of access to Venice's AI programming interface, permanently. It runs on Base.",
+   "checked": "2026-12-30",
+   "website": "https://venice.ai",
+   "explorers": [
+    "https://basescan.org/address/0xf4d97f2da56e8c3098f3a8d538db630a2606a024"
+   ],
+   "categories": [
+    "Artificial intelligence"
+   ]
+  },
+  "debridge": {
+   "about": "deBridge is a cross-chain trading and transfer protocol that moves value between blockchains almost instantly without relying on locked liquidity pools. DBR is its governance token.",
+   "checked": "2026-12-30",
+   "website": "https://debridge.com",
+   "explorers": [
+    "https://solscan.io/token/DBRiDgJAMsM95moTzJs7M9LnkGErpbv9v6CUR1DXnUu5"
+   ],
+   "links": [
+    {
+     "type": "twitter",
+     "url": "https://x.com/deBridge"
+    }
+   ],
+   "launched": "2024-10",
+   "categories": [
+    "Interoperability"
+   ]
+  },
+  "meteora": {
+   "about": "Meteora is a decentralized exchange on Solana offering liquidity pools with dynamic fees, used heavily for launching and trading new tokens. MET is its token.",
+   "checked": "2026-12-30",
+   "website": "https://www.meteora.ag",
+   "explorers": [
+    "https://solscan.io/token/METvsvVRapdj9cFLzq4Tr43xK4tAjQfwX76z3n6mWQL"
+   ],
+   "links": [
+    {
+     "type": "twitter",
+     "url": "https://x.com/MeteoraAG"
+    }
+   ],
+   "launched": "2025-10",
+   "categories": [
+    "Decentralized exchange",
+    "DeFi"
+   ]
+  },
+  "allunity-chf": {
+   "about": "AllUnity CHF (CHFAU) is a Swiss franc stablecoin issued under the European Union's MiCA rules, launched in February 2026.",
+   "checked": "2026-12-30",
+   "website": "https://allunity.com/chfau",
+   "explorers": [
+    "https://etherscan.io/token/0xbd4dfc058eb95b8de5ceaf39966a1a70f5556f78"
+   ],
+   "launched": "2026-02",
+   "categories": [
+    "Stablecoin",
+    "Swiss franc"
+   ]
+  },
+  "spiko-amundi-overnight-swap-fund-gbp": {
+   "about": "gbpSAFO is the British pound share class of the Spiko Amundi Overnight Swap Fund, a tokenized European (UCITS) fund launched by Spiko and the asset manager Amundi. It aims to earn slightly more than the pound overnight rate, from as little as one pound.",
+   "checked": "2026-12-30",
+   "website": "https://www.spiko.io",
+   "categories": [
+    "Tokenized fund",
+    "Real-world assets"
+   ]
+  },
+  "instadapp": {
+   "about": "FLUID is the token of Fluid, a decentralized lending and trading protocol from the team behind Instadapp, which lets the same deposits serve as both lending collateral and exchange liquidity. The INST token was renamed FLUID in 2024.",
+   "checked": "2026-12-30",
+   "website": "https://fluid.io",
+   "explorers": [
+    "https://etherscan.io/token/0x6f40d4a6237c257fff2db00fa0510deeecd303eb"
+   ],
+   "links": [
+    {
+     "type": "twitter",
+     "url": "https://x.com/0xfluid"
+    }
+   ],
+   "categories": [
+    "Lending",
+    "DeFi"
+   ]
+  },
+  "neo": {
+   "about": "Neo, founded in 2014 as Antshares, is one of China's earliest open-source blockchains, built for smart contracts and digital assets. Holding NEO generates GAS, the token that pays network fees, and NEO holders vote on the network's governance.",
+   "checked": "2026-12-30",
+   "website": "https://neo.org",
+   "explorers": [
+    "https://explorer.onegate.space"
+   ],
+   "links": [
+    {
+     "type": "source_code",
+     "url": "https://github.com/neo-project"
+    },
+    {
+     "type": "twitter",
+     "url": "https://x.com/Neo_Blockchain"
+    }
+   ],
+   "launched": "2016-10",
+   "categories": [
+    "Smart contract platform",
+    "Layer 1"
+   ]
+  },
+  "axie-infinity": {
+   "about": "AXS is the governance and staking token of Axie Infinity, a blockchain game where players collect and battle creatures called Axies, built by Sky Mavis on its Ronin network. AXS is also used for in-game purchases.",
+   "checked": "2026-12-30",
+   "website": "https://axieinfinity.com",
+   "explorers": [
+    "https://etherscan.io/token/0xbb0e17ef65f82ab018d8edd776e8dd940327b28b"
+   ],
+   "links": [
+    {
+     "type": "twitter",
+     "url": "https://x.com/AxieInfinity"
+    }
+   ],
+   "launched": "2020-11",
+   "categories": [
+    "Gaming",
+    "NFT"
+   ]
+  },
+  "ecash": {
+   "about": "eCash (XEC) split from Bitcoin Cash on November 15, 2020 and is developed by the Bitcoin ABC team. It adds Avalanche-based pre-consensus for faster finality to Bitcoin-style proof-of-work mining.",
+   "checked": "2026-12-30",
+   "website": "https://e.cash",
+   "explorers": [
+    "https://blockchair.com/ecash"
+   ],
+   "links": [
+    {
+     "type": "twitter",
+     "url": "https://x.com/eCashOfficial"
+    }
+   ],
+   "launched": "2020-11-15",
+   "categories": [
+    "Payments",
+    "Bitcoin fork"
+   ]
+  },
+  "agora-dollar": {
+   "about": "AUSD is a US-dollar stablecoin from Agora, minted one-for-one against dollars, with reserves held by a large custodian bank, managed by a major fund manager and audited by a Big Four firm.",
+   "checked": "2026-12-30",
+   "website": "https://www.agora.finance",
+   "explorers": [
+    "https://etherscan.io/token/0x00000000efe302beaa2b3e6e1b18d08d69a9012a"
+   ],
+   "categories": [
+    "Stablecoin",
+    "US dollar"
+   ]
+  },
+  "vaulta": {
+   "about": "Vaulta is the 2025 rebrand of EOS, repositioning the network as a Web3 banking platform; EOS tokens were swapped for the new A token.",
+   "checked": "2026-12-30",
+   "website": "https://vaulta.com",
+   "explorers": [
+    "https://unicove.com"
+   ],
+   "launched": "2025-05",
+   "categories": [
+    "Layer 1"
+   ]
+  },
+  "falcon-finance-ff": {
+   "about": "FF is the governance and utility token of Falcon Finance, the protocol that issues the USDf synthetic dollar against a wide range of collateral, including tokenized real-world assets.",
+   "checked": "2026-12-30",
+   "website": "https://falcon.finance",
+   "explorers": [
+    "https://etherscan.io/token/0xFA1C09fC8B491B6A4d3Ff53A10CAd29381b3F949"
+   ],
+   "categories": [
+    "DeFi",
+    "Governance"
+   ]
+  },
+  "bedrock-token": {
+   "about": "BR is the governance token of Bedrock, a multi-asset liquid restaking protocol. Holders lock BR as veBR to vote on the protocol's decisions.",
+   "checked": "2026-12-30",
+   "website": "https://www.bedrockdao.com",
+   "explorers": [
+    "https://bscscan.com/token/0xff7d6a96ae471bbcd7713af9cb1feeb16cf56b41"
+   ],
+   "categories": [
+    "Staking",
+    "DeFi"
+   ]
+  },
+  "strategy-pp-variable-xstock": {
+   "about": "STRCx is a tokenized version of Strategy's variable-rate preferred stock from xStocks, backed one-for-one by the real shares held by the issuer.",
+   "checked": "2026-12-30",
+   "website": "https://xstocks.fi",
+   "categories": [
+    "Tokenized stock"
+   ]
+  },
+  "sosovalue": {
+   "about": "SoSoValue is an AI-powered investment research platform with on-chain index products. SOSO is its token.",
+   "checked": "2026-12-30",
+   "website": "https://sosovalue.com",
+   "categories": [
+    "Analytics",
+    "DeFi"
+   ]
+  },
+  "zama": {
+   "about": "Zama is an open-source cryptography company building fully homomorphic encryption (FHE) for blockchains, which lets smart contracts compute on encrypted data without ever decrypting it. ZAMA is its token.",
+   "checked": "2026-12-30",
+   "website": "https://www.zama.org",
+   "explorers": [
+    "https://etherscan.io/token/0xa12cc123ba206d4031d1c7f6223d1c2ec249f4f3"
+   ],
+   "links": [
+    {
+     "type": "source_code",
+     "url": "https://github.com/zama-ai"
+    }
+   ],
+   "categories": [
+    "Privacy",
+    "Infrastructure"
+   ]
+  },
+  "yzy": {
+   "about": "YZY is a celebrity-themed token on Solana linked to Ye (Kanye West)'s Yeezy brand.",
+   "checked": "2026-12-30",
+   "website": "https://money.yeezy.com",
+   "explorers": [
+    "https://solscan.io/token/DrZ26cKJDksVRWib3DVVsjo9eeXccc7hKhDJviiYEEZY"
+   ],
+   "launched": "2025-08",
+   "categories": [
+    "Meme",
+    "Celebrity"
+   ]
+  }
+ }
+}

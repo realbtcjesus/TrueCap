@@ -126,6 +126,12 @@
     "useCoinGecko": [],
     "skip": []
   },
+  "coinPages": {
+    "_note": "Coin pages for the full-tier coins. source: \"truecap\" = TrueCap's own: the About section from coin-info.json (short descriptions and checked links written for TrueCap), otherwise CoinPaprika's (otherwise CoinGecko's, while coinGeckoFallback is on); markets from the exchanges TrueCap reads; all-time high/low and 30-day/1-year change from TrueCap's price history, with CoinPaprika's where it doesn't reach. \"coingecko\" = the old CoinGecko pages. chartFallback: for coins no exchange trades, \"coinpaprika\" (daily prices) or \"coingecko\".",
+    "source": "truecap",
+    "coinGeckoFallback": true,
+    "chartFallback": "coinpaprika"
+  },
   "charts": {
     "_note": "Chart candles: 1m 5m 15m 30m 1h 4h 1d 1w. windows: how many candles each chart loads (0 = all history). 1m-30m come from the coin's exchange when viewed (cached for cacheSeconds); 1h/4h/1d are stored by TrueCap, filled once from the exchange and topped up every topUpMinutes. keepHourlyYears: \"forever\" keeps hourly candles forever (about 45 MB a year for 250 coins); a number of years instead condenses older hourly candles into 4h and daily candles. 4h and daily candles are always kept forever. binance: use Binance's candles (through the Frankfurt helper) for every coin Binance trades with at least binanceMinVolumeUsd a day; candles stored from another exchange before Binance's history starts are kept.",
     "windows": {

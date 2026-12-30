@@ -129,6 +129,14 @@ For the coins free public sources cover (no sign-ups), the circulating supply, a
 - **Not covered:** XRP, BNB, Solana, TRON and Zcash (their sources need a sign-up, or a call on which wallets count), and tokens like LINK, UNI, AAVE and SHIB, whose "circulating" amount is a judgment about team and treasury wallets. These keep CoinGecko's figure.
 - Each coin page says when its supply is TrueCap's, and shows CoinGecko's for comparison.
 
+### Coin pages
+The 250 main coins' pages no longer load anything from CoinGecko when opened (`coinPages.source`):
+- **About:** short descriptions and links written for TrueCap in `coin-info.json`, each checked against the project's own website, CoinGecko and CoinPaprika, keeping only facts and links the sources agree on. Usually 2–3 sentences, longer where a project needs more explaining. A coin not in the file (e.g. one that just entered the top 250) shows CoinPaprika's description, or CoinGecko's while TrueCap still uses it (`coinPages.coinGeckoFallback`). The page says where its text comes from.
+- **Markets:** the coin's 15 biggest pairs on the 28 exchanges TrueCap reads (updated every 2 minutes).
+- **All-time high / low, 30-day / 1-year change:** TrueCap's price history. Where it doesn't reach back far enough, the all-time high and changes come from CoinPaprika, and the low card reads "Lowest since [date]" instead of claiming an all-time low.
+- **Charts for coins no exchange trades** (mostly tokenized funds): TrueCap's recorded prices, with CoinPaprika's daily prices before that (`coinPages.chartFallback`).
+- **To edit a description:** change the coin's entry in `coin-info.json` (keys: `about`, `website`, `explorers`, `links`, `categories`, `launched`, `checked`) and upload it; no restart needed.
+
 ### Page addresses
 Every page has its own address: `truecap.net/` (the list), `truecap.net/coin/<id>` (e.g. `/coin/solana`, or `/coin/shfl-shuffle` for a listed-tier coin) and `truecap.net/xbt`.
 - **For search engines and link previews:** each address comes with its own title, description and a short summary (price, market cap, volume, rank, supply) already in the page, and **/sitemap.xml** lists every page. `robots.txt` points to it.
@@ -253,6 +261,7 @@ Set on Render as the environment variable `COINGECKO_API_KEY`. The site works ou
 | `independence` | `ownNumbers`: use TrueCap's own prices, % changes, sparklines and 24h high/low where it has them (true / false). `checkAgainstCoinGecko`: show CoinGecko's figure when TrueCap's is far off, and list it at /api/selfcheck (turn off once CoinGecko only updates hourly) |
 | `charts` | `windows`: how many candles each chart size loads (0 = all). `keepHourlyYears`: `"forever"` (the default) keeps hourly candles forever; a number of years condenses older ones into 4h and daily candles. `topUpMinutes`: how often the latest hourly candles are added (default 15). `cacheSeconds`: how long a minute chart is reused before asking the exchange again |
 | `volume` | TrueCap's own volume: `mode` (`"check"`, `"total"` or `"all"`, see "TrueCap's own volume"), `everySeconds` (default 120), `minExchanges` (set to 20), `maxDiffPct` (default 25), `onlyKnownCoins` (default true), `exchanges` (which to count), `defillama` and `dexEverySeconds` (DEX total), `helperLivePrices` (live Binance and Bybit prices through the helper) |
+| `coinPages` | Coin pages: `source` ("truecap" or "coingecko"), `coinGeckoFallback`, `chartFallback` ("coinpaprika" or "coingecko") |
 | `listed` | The listed tier: `enabled`, `maxRank` (2000), `minMarketCapUsd` (1000000), `minVolumeUsd` (5000, for TrueCap's own price), `callsPerDay` (350), `skipWrapped` (true) |
 | `coinpaprika` | The CoinPaprika cross-check: `enabled`, `everySeconds` (default 600), `globalEverySeconds` (default 1800) |
 | `ownLogos` | `true`: serve coin logos from TrueCap (downloaded once, refreshed weekly); `false`: load them from CoinGecko |
@@ -306,6 +315,7 @@ lib/relay-client.js    live Binance and Bybit prices from the Frankfurt helper
 lib/paprika.js         CoinPaprika: the cross-check and the list behind the listed tier
 lib/listed.js          the listed tier (coins beyond the top 250)
 lib/own-supply.js      TrueCap's own supply figures
+coin-info.json         TrueCap's own About text and links for coin pages
 relay.js               the Frankfurt helper (a separate small service)
 render.yaml            Render settings for both services
 lib/history.js         TrueCap's own price history for every coin

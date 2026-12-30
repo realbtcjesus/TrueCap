@@ -86,7 +86,8 @@ if (live) {
     usdt: () => { const t = snapCoin('tether'); return t && t.current_price > 0.9 && t.current_price < 1.1 ? t.current_price : 1; },
     currentPrice: (id) => livePrice(id) || (snapCoin(id) || {}).current_price,
     symbolOf: (id) => (snapCoin(id) || {}).symbol || '',
-    cgSeries: (id, days) => coinChart(id, days),
+    // Coins no exchange trades: CoinPaprika's daily prices before TrueCap's own record starts.
+    cgSeries: (id, days) => (CP.chartFallback === 'coingecko' ? coinChart(id, days) : paprikaSeries(id, days)),
   });
 }
 
@@ -875,6 +876,76 @@ function withOwnStats(id, d) {
   return { ...out, statsSource: used ? 'TrueCap' : 'CoinGecko', historySince: new Date(own.since).toISOString() };
 }
 
+// ---------- coin pages (the full-tier coins), from TrueCap's own sources (config.coinPages) ----------
+//   About: TrueCap's own short descriptions and checked links (coin-info.json); for coins not in it,
+//          CoinPaprika's; for coins CoinPaprika doesn't have, CoinGecko's while TrueCap uses it.
+//   Markets: the coin's biggest pairs on the exchanges TrueCap reads for volume.
+//   All-time high / low and 30-day / 1-year change: TrueCap's price history; where it doesn't reach,
+//          CoinPaprika's all-time high and change, and the lowest price since TrueCap's history starts.
+const CP = config.coinPages || {};
+let infoFile = null, infoAt = 0;
+function coinInfoFile() {
+  const fp = path.join(ROOT, 'coin-info.json');
+  try { const m = fs.statSync(fp).mtimeMs; if (!infoFile || m !== infoAt) { infoFile = JSON.parse(fs.readFileSync(fp, 'utf8')); infoAt = m; } } catch { infoFile = infoFile || { coins: {} }; }
+  return infoFile.coins || {};
+}
+async function paprikaSeries(id, days) {
+  if (days !== 'max' || !listed) return []; // daily prices only
+  const d = await listed.dailyFor(listed.paprikaIdFor(id));
+  return d.map(([t, price]) => ({ t, price }));
+}
+async function coinPage(id) {
+  const c = (snapshot.coins || []).find((k) => k.id === id);
+  if (!c) throw new Error('unknown coin');
+  const pid = listed ? listed.paprikaIdFor(id) : null;
+  const pt = pid && paprika ? paprika.list().find((t) => t.id === pid) : null;
+  const out = { id, name: c.name, symbol: c.symbol, pid, description: '', homepage: null, explorers: [], categories: [], genesis: null, links: [] };
+  // About
+  const mine = coinInfoFile()[id];
+  if (mine) {
+    Object.assign(out, { description: mine.about || '', homepage: mine.website || null, explorers: mine.explorers || [], categories: mine.categories || [], genesis: mine.launched || null, links: mine.links || [],
+      aboutSource: 'TrueCap', aboutChecked: mine.checked || null });
+  } else {
+    const inf = pid ? await listed.infoFor(pid).catch(() => null) : null;
+    if (inf && inf.description) Object.assign(out, { description: inf.description, homepage: inf.homepage, explorers: inf.explorers || [], categories: inf.categories || [], genesis: inf.genesis, links: inf.links || [], aboutSource: 'CoinPaprika' });
+    else if (CP.coinGeckoFallback !== false) {
+      try { const d = await coinDetail(id); Object.assign(out, { description: d.description, homepage: d.homepage, explorers: d.explorers, categories: d.categories, genesis: d.genesis, aboutSource: 'CoinGecko' }); } catch { /* none */ }
+    }
+  }
+  // Descriptions set in config.json (e.g. Spamcoin's) always come first.
+  const ovr = (config.descriptionOverrides || {})[id];
+  if (ovr) { out.description = ovr; out.aboutSource = 'TrueCap'; out.aboutChecked = null; }
+  // Markets
+  const v = volume && volume.get();
+  out.tickers = (v && v.markets && v.markets[id]) || [];
+  out.marketsSource = 'TrueCap';
+  // Long-range stats
+  const price = livePrice(id) || c.current_price;
+  const own = longStats(id, price);
+  out.high24 = c.high_24h ?? null; out.low24 = c.low_24h ?? null;
+  const notes = [];
+  if (own) {
+    const firstData = pt && pt.firstData ? Date.parse(pt.firstData) : null;
+    const athDate = pt && pt.athDate ? Date.parse(pt.athDate) : null;
+    // All-time high: TrueCap's history if it covers the date of the high (or saw a higher price).
+    if (!pt || !pt.ath || (athDate && own.since <= athDate) || own.ath >= pt.ath) Object.assign(out, { ath: own.ath, athDate: own.athDate, athChange: own.athChange });
+    else { Object.assign(out, { ath: pt.ath, athDate: pt.athDate, athChange: (price / pt.ath - 1) * 100 }); notes.push('all-time high from CoinPaprika'); }
+    // Low: a true all-time low only if TrueCap's history starts within a month of the coin's first trading data.
+    Object.assign(out, { atl: own.atl, atlDate: own.atlDate, atlChange: own.atlChange });
+    if (!firstData || own.since > firstData + 30 * 864e5) out.atlSince = new Date(own.since).toISOString();
+    out.change30d = own.change30d ?? (pt ? pt.ch30d : null);
+    out.change1y = own.change1y ?? (pt ? pt.ch1y : null);
+    if (own.change1y == null && pt && pt.ch1y != null) notes.push('1-year change from CoinPaprika');
+    out.historySince = new Date(own.since).toISOString();
+  } else if (pt) {
+    Object.assign(out, { ath: pt.ath, athDate: pt.athDate, athChange: pt.ath ? (price / pt.ath - 1) * 100 : null, change30d: pt.ch30d, change1y: pt.ch1y });
+    notes.push('all-time high and 30-day / 1-year change from CoinPaprika');
+  }
+  out.statsSource = 'TrueCap';
+  out.statsNote = `Figures come from ${SITE}'s price history${own ? ` (closing prices since ${new Date(own.since).toISOString().slice(0, 10)})` : ''}${notes.length ? ', with the ' + notes.join(' and ') : ''}.`;
+  return out;
+}
+
 async function apiCoin(res, id, sub, params) {
   try {
     if (sub === 'ohlc') {
@@ -889,6 +960,7 @@ async function apiCoin(res, id, sub, params) {
       const d = await listed.detail(id);
       return send(res, 200, d);
     }
+    if (CP.source !== 'coingecko') return send(res, 200, await coinPage(id));
     return send(res, 200, withOwnStats(id, await coinDetail(id)));
   } catch (e) {
     const busy = /^429/.test(e.message);
