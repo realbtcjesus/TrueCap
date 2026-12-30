@@ -120,6 +120,15 @@ Beyond the top 250, TrueCap lists the rest of CoinPaprika's top 2,000 in the sam
 - **Totals:** the total market cap counts every listed coin. Top movers stay among the top 250.
 - **CoinPaprika requests:** the list every 10 minutes and the totals every 30 use about 5,800 of the free plan's 20,000 a month. Coin pages use at most `listed.callsPerDay` (350) more a day, so the limit can't be reached.
 
+### TrueCap's own supply figures
+For the coins free public sources cover (no sign-ups), the circulating supply, and so the market cap, is TrueCap's own:
+- **From the block number and the coin's issuance schedule (exact):** Bitcoin/SPM (mempool.space), Dogecoin.
+- **What the blockchain reports:** Ethereum, Bitcoin Cash, Litecoin and Monero (Blockchair), Cardano (Koios: circulation plus unclaimed staking rewards), Stellar (the Stellar Development Foundation's dashboard), NEAR (total supply, all circulating), Hedera (mirror node, released supply), Hyperliquid (its own API).
+- **US-dollar stablecoins** (USDT, USDC, RLUSD, PYUSD, USD1…): DefiLlama's count of tokens in circulation on every chain.
+- **When the figures differ a lot:** a coin whose figure is more than 10% away from CoinGecko's keeps CoinGecko's, because the sources usually count "circulating" differently (e.g. tokens parked in a savings version). The self-check report lists every coin with both figures, flags any more than 2% apart, and shows source errors. Settings: `supply.mode`, `supply.maxDiffPct`, `supply.useCoinGecko`, `supply.skip`.
+- **Not covered:** XRP, BNB, Solana, TRON and Zcash (their sources need a sign-up, or a call on which wallets count), and tokens like LINK, UNI, AAVE and SHIB, whose "circulating" amount is a judgment about team and treasury wallets. These keep CoinGecko's figure.
+- Each coin page says when its supply is TrueCap's, and shows CoinGecko's for comparison.
+
 ### Page addresses
 Every page has its own address: `truecap.net/` (the list), `truecap.net/coin/<id>` (e.g. `/coin/solana`, or `/coin/shfl-shuffle` for a listed-tier coin) and `truecap.net/xbt`.
 - **For search engines and link previews:** each address comes with its own title, description and a short summary (price, market cap, volume, rank, supply) already in the page, and **/sitemap.xml** lists every page. `robots.txt` points to it.
@@ -296,6 +305,7 @@ lib/volume.js          TrueCap's own 24h volume
 lib/relay-client.js    live Binance and Bybit prices from the Frankfurt helper
 lib/paprika.js         CoinPaprika: the cross-check and the list behind the listed tier
 lib/listed.js          the listed tier (coins beyond the top 250)
+lib/own-supply.js      TrueCap's own supply figures
 relay.js               the Frankfurt helper (a separate small service)
 render.yaml            Render settings for both services
 lib/history.js         TrueCap's own price history for every coin

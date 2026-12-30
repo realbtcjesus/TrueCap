@@ -102,6 +102,35 @@ const volume = VOL.enabled === false ? null : require('./lib/volume')({
 });
 const relayLive = live && !MOCK && RELAY.url && RELAY.key && VOL.helperLivePrices !== false
   ? require('./lib/relay-client')({ url: RELAY.url, key: RELAY.key, live }) : null;
+// TrueCap's own circulating supply for the coins free public sources cover (see lib/own-supply.js).
+const SUP = config.supply || {};
+const ownSupply = SUP.enabled === false ? null : require('./lib/own-supply')({ fetchImpl, cfg: SUP });
+// Use TrueCap's figure in place of CoinGecko's (unless supply.mode is "check", the coin is in
+// supply.useCoinGecko, or the two differ by more than supply.maxDiffPct, which usually means
+// they count "circulating" differently: then CoinGecko's stays and the self-check lists it).
+function applySupply(coins) {
+  if (!ownSupply) return;
+  for (const c of coins) {
+    const f = ownSupply.get(c.id);
+    if (!f || c.isXbt) continue;
+    const cg = c.circulating_supply;
+    c.cgCirculating = cg; c.ownSupply = f.supply; c.ownSupplySource = f.source;
+    c.supplyDiffPct = cg > 0 ? (f.supply / cg - 1) * 100 : null;
+    const far = SUP.maxDiffPct != null && c.supplyDiffPct != null && Math.abs(c.supplyDiffPct) > SUP.maxDiffPct;
+    if (SUP.mode === 'check' || (SUP.useCoinGecko || []).includes(c.id) || far) { c.supplySource = 'CoinGecko'; continue; }
+    c.circulating_supply = f.supply; c.supplySource = 'TrueCap';
+    if (c.current_price > 0) c.market_cap = c.current_price * f.supply;
+    if (c.total_supply != null && c.total_supply < f.supply) c.total_supply = f.supply;
+  }
+}
+function supplyCheck() {
+  if (!ownSupply) return null;
+  const rows = (snapshot.coins || []).filter((c) => c.ownSupply).map((c) => ({ id: c.id, truecap: Math.round(c.ownSupply), coinGecko: Math.round(c.cgCirculating), diffPct: c.supplyDiffPct != null ? +c.supplyDiffPct.toFixed(2) : null, used: c.supplySource, source: c.ownSupplySource }));
+  const errors = Object.entries(ownSupply.all()).filter(([, f]) => f.error).map(([id, f]) => ({ id, error: f.error }));
+  return { mode: SUP.mode || 'use', maxDiffPct: SUP.maxDiffPct ?? null, coins: rows.length, usingTrueCap: rows.filter((r) => r.used === 'TrueCap').length,
+    over2pct: rows.filter((r) => r.diffPct != null && Math.abs(r.diffPct) > 2).sort((a, b) => Math.abs(b.diffPct) - Math.abs(a.diffPct)), all: rows, errors };
+}
+
 // The listed tier: CoinPaprika's top 2,000 beyond the full-tier coins (see lib/listed.js).
 const LST = config.listed || {};
 const listed = paprika && LST.enabled !== false && !process.argv.includes('--check') ? require('./lib/listed')({
@@ -556,6 +585,7 @@ async function refresh() {
   if (live) live.setCoins(coins.map((c) => ({ id: c.id, symbol: c.origSymbol || c.symbol, price: c.current_price })), { usdt: (coins.find((c) => c.id === 'tether') || {}).current_price });
   // TrueCap's own prices, changes and sparklines (CoinGecko's where TrueCap doesn't have them yet).
   if (IND.ownNumbers !== false) applyOwn(coins);
+  applySupply(coins);
   // Each coin's volume from TrueCap's exchanges (volume.mode "all"); CoinGecko's where TrueCap has none.
   const ov = VOL.mode === 'all' && ownVolume();
   for (const c of coins) {
@@ -632,6 +662,7 @@ async function loop() {
         if (Object.keys(m).length) live.setMarkets('binance', m);
       }).catch((e) => console.error('Volume count failed:', e.message)); setTimeout(runVol, MOCK ? 5e3 : 45e3); setInterval(runVol, (VOL.everySeconds || 120) * 1000).unref(); }
       if (paprika) { setTimeout(paprika.run, MOCK ? 1e3 : 10e3); setInterval(paprika.run, 60e3).unref(); }
+      if (ownSupply) { const runSup = () => ownSupply.run((snapshot.coins || []).map((c) => c.id)).catch((e) => console.error('Own supply failed:', e.message)); setTimeout(runSup, MOCK ? 2e3 : 20e3); setInterval(runSup, (SUP.everyMinutes || 60) * 60e3).unref(); }
     }
   } catch (e) {
     console.error('refresh failed:', e.message);
@@ -1049,6 +1080,7 @@ function serve() {
     if (url.pathname === '/api/selfcheck') { // private: how TrueCap's own numbers compare with CoinGecko's
       if (!statsAllowed(req)) return statsDenied(res);
       return send(res, 200, { ...selfcheck, volume: volumeCheck(), coinPaprika: paprika && snapshot.coins ? paprika.compare(snapshot.coins, snapshot.global) : null,
+        supply: supplyCheck(),
         listed: listed ? { coins: listed.size(), withTrueCapPrice: listed.all().filter((c) => c.priceSource === 'TrueCap').length, coinPaprikaRequestsToday: listed.callsToday(),
           leftOutWrapped: listed.skipped().length, leftOutExamples: listed.skipped().slice(0, 40) } : null,
         frankfurtHelper: { configured: !!(RELAY.url && RELAY.key), livePrices: relayLive ? relayLive.status : null },
