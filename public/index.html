@@ -663,7 +663,13 @@ function drawChart(pts) {
 }
 
 // ---------- other coin detail ----------
-const fmtDate = (iso) => iso ? new Date(iso).toLocaleDateString([], { year: 'numeric', month: 'short', day: 'numeric' }) : '—';
+// Dates like "2015-07-30" (or midnight UTC) are calendar days: show that day wherever the visitor is.
+const fmtDate = (iso) => {
+  if (!iso) return '—';
+  const dayOnly = /^\d{4}-\d{2}-\d{2}(T00:00:00(\.000)?Z)?$/.test(iso);
+  return new Date(iso).toLocaleDateString([], { year: 'numeric', month: 'short', day: 'numeric', ...(dayOnly ? { timeZone: 'UTC' } : {}) });
+};
+const LINK_NAMES = { twitter: 'X (Twitter)', x: 'X (Twitter)', reddit: 'Reddit', source_code: 'Source code', github: 'GitHub', telegram: 'Telegram', discord: 'Discord', whitepaper: 'Whitepaper', docs: 'Docs' };
 function renderCoin(id) {
   const c = findCoin(id);
   if (!c) {
@@ -691,6 +697,7 @@ function renderCoin(id) {
         <div class="card"><div class="k">Max supply</div><div class="v">${c.max_supply ? num(c.max_supply) : '∞'}</div><div class="s" style="color:var(--muted)">Total ${num(c.total_supply)}</div></div>
       </div>
       ${isListed ? `<p style="color:var(--muted);font-size:12px;margin:8px 2px 0">${c.priceSource === 'TrueCap' ? `Price: ${esc(S.siteName || 'TrueCap')}'s average across the exchanges it reads (updated every 2 minutes).` : 'Price: CoinPaprika\'s (updated every 10 minutes).'} Market cap, supply and volume: CoinPaprika.</p>` : ''}
+      ${c.supplySource === 'TrueCap' ? `<p style="color:var(--muted);font-size:12px;margin:8px 2px 0">Circulating supply is ${esc(S.siteName || 'TrueCap')}'s own figure, from ${esc(c.ownSupplySource)}${c.cgCirculating ? ` (CoinGecko's: ${num(c.cgCirculating)})` : ''}.</p>` : ''}
       <div id="extra"><div class="note" style="color:var(--muted)">Loading more details…</div></div>
     </div><div>
       <h2 style="margin:0">${esc(c.symbol.toUpperCase())} price</h2>
@@ -721,12 +728,13 @@ async function loadCoinDetail(c) {
   $('#extra').innerHTML = `
     <div class="stats">
       <div class="card"><div class="k">All-time high</div><div class="v">${usd(d.ath)}</div><div class="s">${pct(d.athChange)} <span style="color:var(--muted)">· ${fmtDate(d.athDate)}</span></div></div>
-      <div class="card"><div class="k">All-time low</div><div class="v">${usd(d.atl)}</div><div class="s">${pct(d.atlChange)} <span style="color:var(--muted)">· ${fmtDate(d.atlDate)}</span></div></div>
+      <div class="card"><div class="k">${d.atlSince ? `Lowest since ${fmtDate(d.atlSince)}` : 'All-time low'}</div><div class="v">${usd(d.atl)}</div><div class="s">${pct(d.atlChange)} <span style="color:var(--muted)">· ${fmtDate(d.atlDate)}</span></div></div>
       <div class="card"><div class="k">24h range</div><div class="v" style="font-size:14px">${usd(d.low24)} – ${usd(d.high24)}</div></div>
       <div class="card"><div class="k">30d / 1y change</div><div class="v" style="font-size:14px">${pct(d.change30d)} / ${pct(d.change1y)}</div></div>
     </div>
     ${d.statsSource === 'CoinPaprika' ? `<p style="color:var(--muted);font-size:12px;margin:6px 2px 0">All-time high and the 30-day / 1-year change come from CoinPaprika.</p>` : ''}
-    ${d.statsSource === 'TrueCap' ? `<p style="color:var(--muted);font-size:12px;margin:6px 2px 0">All-time high and low and the 30-day / 1-year change come from ${esc(S.siteName || 'TrueCap')}'s price history (closing prices${d.historySince ? `, since ${fmtDate(d.historySince)}` : ''}).</p>` : ''}
+    ${d.statsNote ? `<p style="color:var(--muted);font-size:12px;margin:6px 2px 0">${esc(d.statsNote)}</p>` : ''}
+    ${d.statsSource === 'TrueCap' && !d.statsNote ? `<p style="color:var(--muted);font-size:12px;margin:6px 2px 0">All-time high and low and the 30-day / 1-year change come from ${esc(S.siteName || 'TrueCap')}'s price history (closing prices${d.historySince ? `, since ${fmtDate(d.historySince)}` : ''}).</p>` : ''}
     ${desc ? `<div class="note"><h3>About ${esc(d.name)}</h3>
       <p id="desc">${esc(short)}</p>
       ${desc.length > short.length ? `<p><a href="#" id="more"><u>Read more</u></a></p>` : ''}
@@ -734,8 +742,10 @@ async function loadCoinDetail(c) {
         ${d.homepage ? `<span>Website</span><span><a href="${esc(d.homepage)}" target="_blank" rel="noopener"><u>${esc(new URL(d.homepage).host)}</u></a></span>` : ''}
         ${d.explorers.map((u, i) => { try { return `<span>${i ? '' : 'Explorers'}</span><span><a href="${esc(u)}" target="_blank" rel="noopener"><u>${esc(new URL(u).host)}</u></a></span>`; } catch { return ''; } }).join('')}
         ${d.categories.length ? `<span>Categories</span><span>${d.categories.map(esc).join(', ')}</span>` : ''}
-        ${d.genesis ? `<span>Launched</span><span>${fmtDate(d.genesis)}</span>` : ''}
-      </div></div>` : ''}`;
+        ${d.genesis ? `<span>Launched</span><span>${/^\d{4}$/.test(d.genesis) ? d.genesis : /^\d{4}-\d{2}$/.test(d.genesis) ? new Date(d.genesis + '-01T00:00:00Z').toLocaleDateString([], { year: 'numeric', month: 'short', timeZone: 'UTC' }) : fmtDate(d.genesis)}</span>` : ''}
+        ${(d.links || []).map((l, i) => { try { return `<span>${i ? '' : 'Links'}</span><span><a href="${esc(l.url)}" target="_blank" rel="noopener"><u>${esc(LINK_NAMES[l.type] || new URL(l.url).host)}</u></a></span>`; } catch { return ''; } }).join('')}
+      </div>
+      ${d.aboutSource ? `<p style="color:var(--muted);font-size:12px;margin:8px 0 0">${d.aboutSource === 'TrueCap' ? (d.aboutChecked ? `Written by ${esc(S.siteName || 'TrueCap')} from the project's own site, CoinGecko and CoinPaprika (checked ${fmtDate(d.aboutChecked)}).` : `Written by ${esc(S.siteName || 'TrueCap')}.`) : `From ${esc(d.aboutSource)}.`}</p>` : ''}</div>` : ''}`;
   const more = $('#more');
   if (more) more.onclick = (e) => { e.preventDefault(); $('#desc').textContent = desc; more.parentNode.remove(); };
   $('#mkts').innerHTML = `
@@ -748,7 +758,7 @@ async function loadCoinDetail(c) {
         ${d.marketsSource === 'TrueCap' ? '' : `<td class="l">${t.trust ? `<span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${t.trust === 'green' ? 'var(--up)' : t.trust === 'yellow' ? '#eab308' : 'var(--down)'}"></span>` : '—'}</td>`}</tr>`).join('') || '<tr><td colspan="5" class="l">No markets reported.</td></tr>'}</tbody>
     </table></div>
     ${d.marketsSource === 'TrueCap'
-    ? `<p style="color:var(--muted);font-size:12px">Its biggest markets on the exchanges ${esc(S.siteName || 'TrueCap')} reads, from their 24h price lists. <a href="https://coinpaprika.com/coin/${esc(d.pid)}/" target="_blank" rel="noopener"><u>View on CoinPaprika</u></a></p>`
+    ? `<p style="color:var(--muted);font-size:12px">Its biggest markets on the exchanges ${esc(S.siteName || 'TrueCap')} reads, from their 24h price lists.${d.pid ? ` <a href="https://coinpaprika.com/coin/${esc(d.pid)}/" target="_blank" rel="noopener"><u>View on CoinPaprika</u></a>` : ''}</p>`
     : `<p style="color:var(--muted);font-size:12px">Top markets by 24h volume, from CoinGecko. <a href="https://www.coingecko.com/en/coins/${esc(id)}" target="_blank" rel="noopener"><u>View on CoinGecko</u></a></p>`}`;
 }
 
