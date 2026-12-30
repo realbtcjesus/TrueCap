@@ -11,6 +11,7 @@
 //   GET /tickers?ex=binance,bybit  every pair on those exchanges (see lib/tickers.js), cached 30 s
 //   GET /live?syms=BTC,ETH,...     live prices as Server-Sent Events: event "q" {ex: {SYM: [price, 24h volume]}}
 //                                  (USDT pairs; only prices that changed, at most every 2 s)
+//   GET /binance/klines?symbol=BTCUSDT&interval=1h&startTime=&endTime=&limit=1000   Binance candles (for charts)
 //   GET /status                    what the helper is connected to
 
 const http = require('http');
@@ -108,6 +109,17 @@ http.createServer(async (req, res) => {
     const out = {};
     await Promise.all(keys.map(async (k) => { const c = await pairs(k); out[k] = { ok: c.ok, at: c.at, pairs: c.pairs, error: c.error }; }));
     return send(req, res, 200, out);
+  }
+  if (url.pathname === '/binance/klines') { // Binance candles for the main site's charts
+    const q = url.searchParams, sym = String(q.get('symbol') || ''), iv = String(q.get('interval') || '');
+    if (!/^[A-Z0-9]{2,20}$/.test(sym) || !['1m', '5m', '15m', '30m', '1h', '4h', '1d', '1w'].includes(iv)) return send(req, res, 400, { error: 'bad request' });
+    const p = new URLSearchParams({ symbol: sym, interval: iv, limit: String(Math.min(1000, Number(q.get('limit')) || 500)) });
+    for (const k of ['startTime', 'endTime']) if (/^\d{10,14}$/.test(q.get(k) || '')) p.set(k, q.get(k));
+    try {
+      const r = await fetch('https://api.binance.com/api/v3/klines?' + p, { signal: AbortSignal.timeout(20000) });
+      const body = await r.text();
+      return send(req, res, r.status, r.ok ? JSON.parse(body) : { error: 'Binance answered ' + r.status, detail: body.slice(0, 200) });
+    } catch (e) { return send(req, res, 502, { error: e.message }); }
   }
   if (url.pathname === '/live') {
     const syms = new Set((url.searchParams.get('syms') || '').toUpperCase().split(',').filter(Boolean).slice(0, 3000));

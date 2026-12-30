@@ -134,6 +134,7 @@ Fetched when someone opens the page, then kept for about 10 minutes. The all-tim
 
 ### Advanced charts (every coin)
 - **Candle sizes on every chart:** 1m, 5m, 15m, 30m, 1H, 4H, 1D and 1W, as candles or a line. The size a visitor picks is remembered for every chart.
+- **Which exchange:** Binance for every coin it trades with at least $100K a day (read through the Frankfurt helper, history since 2017 or the coin's listing on Binance), otherwise the busiest of Gate.io / Coinbase, or Kraken. When a coin moves to Binance, the candles TrueCap stored from another exchange before Binance's history starts are kept, so charts only get longer. (`charts.binance`, `charts.binanceMinVolumeUsd`.)
 
 | Candles | How far back | Where they come from |
 |---|---|---|

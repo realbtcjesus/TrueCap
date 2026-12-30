@@ -118,7 +118,7 @@
     "callsPerDay": 350
   },
   "charts": {
-    "_note": "Chart candles: 1m 5m 15m 30m 1h 4h 1d 1w. windows: how many candles each chart loads (0 = all history). 1m-30m come from the coin's exchange when viewed (cached for cacheSeconds); 1h/4h/1d are stored by TrueCap, filled once from the exchange and topped up every topUpMinutes. keepHourlyYears: \"forever\" keeps hourly candles forever (about 45 MB a year for 250 coins); a number of years instead condenses older hourly candles into 4h and daily candles. 4h and daily candles are always kept forever.",
+    "_note": "Chart candles: 1m 5m 15m 30m 1h 4h 1d 1w. windows: how many candles each chart loads (0 = all history). 1m-30m come from the coin's exchange when viewed (cached for cacheSeconds); 1h/4h/1d are stored by TrueCap, filled once from the exchange and topped up every topUpMinutes. keepHourlyYears: \"forever\" keeps hourly candles forever (about 45 MB a year for 250 coins); a number of years instead condenses older hourly candles into 4h and daily candles. 4h and daily candles are always kept forever. binance: use Binance's candles (through the Frankfurt helper) for every coin Binance trades with at least binanceMinVolumeUsd a day; candles stored from another exchange before Binance's history starts are kept.",
     "windows": {
       "1m": 1440,
       "5m": 1440,
@@ -140,7 +140,9 @@
       "4h": 60,
       "1d": 300,
       "1w": 300
-    }
+    },
+    "binance": true,
+    "binanceMinVolumeUsd": 100000
   },
   "ownLogos": true,
   "_ownLogosNote": "true: coin logos are downloaded once (weekly refresh) and served from TrueCap at /logo/<coin id>, instead of loading from CoinGecko's image servers.",

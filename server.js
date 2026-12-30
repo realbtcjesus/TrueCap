@@ -68,9 +68,20 @@ function livePrice(id) {
 
 // ---------- charts (see lib/charts.js) ----------
 const snapCoin = (id) => (snapshot.coins || []).find((c) => c.id === id);
+// Binance candles go through the Frankfurt helper (Binance refuses US servers).
+const BINANCE_KLINES = 'https://api.binance.com/api/v3/klines?';
+const relayEnv = () => ({ url: process.env.RELAY_URL || '', key: process.env.RELAY_KEY || '' });
+function chartsFetch(url, opts) {
+  const u = String(url), r = relayEnv();
+  if (!MOCK && u.startsWith(BINANCE_KLINES) && r.url && r.key) {
+    return fetch(r.url.replace(/\/$/, '') + '/binance/klines?' + u.slice(BINANCE_KLINES.length), { headers: { 'x-relay-key': r.key, accept: 'application/json' }, signal: AbortSignal.timeout(30000) });
+  }
+  return fetchImpl(url, opts);
+}
+const binanceCharts = CHARTS.binance !== false && (MOCK || !!(relayEnv().url && relayEnv().key));
 if (live) {
   charts = require('./lib/charts')({
-    history: coinHistory, live, fetchImpl, cfg: CHARTS,
+    history: coinHistory, live, fetchImpl: chartsFetch, cfg: { ...CHARTS, binance: binanceCharts },
     metaFile: path.join(DATA_DIR, MOCK ? 'charts-meta-mock.json' : 'charts-meta.json'),
     usdt: () => { const t = snapCoin('tether'); return t && t.current_price > 0.9 && t.current_price < 1.1 ? t.current_price : 1; },
     currentPrice: (id) => livePrice(id) || (snapCoin(id) || {}).current_price,
@@ -94,7 +105,7 @@ const relayLive = live && !MOCK && RELAY.url && RELAY.key && VOL.helperLivePrice
 // The listed tier: CoinPaprika's top 2,000 beyond the full-tier coins (see lib/listed.js).
 const LST = config.listed || {};
 const listed = paprika && LST.enabled !== false && !process.argv.includes('--check') ? require('./lib/listed')({
-  paprika, fetchImpl, live, cfg: LST, dataDir: MOCK ? path.join(DATA_DIR, 'mock-listed') : DATA_DIR,
+  paprika, fetchImpl: chartsFetch, live, cfg: { ...LST, binance: binanceCharts }, dataDir: MOCK ? path.join(DATA_DIR, 'mock-listed') : DATA_DIR,
   usdt: () => { const t = (snapshot.coins || []).find((c) => c.id === 'tether'); return t ? t.current_price : 1; },
 }) : null;
 // The volume shown: TrueCap's own once volume.mode is "total" or "all" (and enough exchanges answered).
@@ -613,7 +624,13 @@ async function loop() {
       // Chart history: fill each coin's stored candles from its exchange, in the background.
       if (charts) setTimeout(() => charts.start(snapshot.coins.filter((c) => !c.isXbt).map((c) => c.id)), 90e3);
       if (config.ownLogos !== false) setTimeout(prefetchLogos, 20e3);
-      if (volume) { const runVol = () => volume.run().catch((e) => console.error('Volume count failed:', e.message)); setTimeout(runVol, MOCK ? 5e3 : 45e3); setInterval(runVol, (VOL.everySeconds || 120) * 1000).unref(); }
+      if (volume) { const runVol = () => volume.run().then(() => {
+        // Binance's USDT markets (with at least $100K a day) for the charts
+        if (!live || !live.setMarkets || !binanceCharts) return;
+        const m = {};
+        for (const [b, q, last, vol] of volume.pairsOf('binance')) if (q === 'USDT' && last * vol >= (CHARTS.binanceMinVolumeUsd || 1e5)) m[b] = b + 'USDT';
+        if (Object.keys(m).length) live.setMarkets('binance', m);
+      }).catch((e) => console.error('Volume count failed:', e.message)); setTimeout(runVol, MOCK ? 5e3 : 45e3); setInterval(runVol, (VOL.everySeconds || 120) * 1000).unref(); }
       if (paprika) { setTimeout(paprika.run, MOCK ? 1e3 : 10e3); setInterval(paprika.run, 60e3).unref(); }
     }
   } catch (e) {
