@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TrueCap — Crypto prices & market caps, with XBT at full supply</title>
+<meta name="description" content="Crypto prices and market caps for the top 250 coins, with XBT at its full on-chain supply. Advanced charts, top movers, and XBT wallets and places to spend it.">
+<link rel="canonical" href="https://truecap.net/">
+<!-- Link previews (X/Twitter, Telegram, Discord, Facebook, iMessage...) -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="TrueCap">
+<meta property="og:url" content="https://truecap.net/">
+<meta property="og:title" content="TrueCap: crypto market caps, with XBT at its full supply">
+<meta property="og:description" content="Top coins ranked by market cap, advanced charts, and XBT wallets and places to spend it.">
+<meta property="og:image" content="https://truecap.net/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="TrueCap: crypto market caps, with XBT at its full on-chain supply">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="TrueCap: crypto market caps, with XBT at its full supply">
+<meta name="twitter:description" content="Top coins ranked by market cap, advanced charts, and XBT wallets and places to spend it.">
+<meta name="twitter:image" content="https://truecap.net/og-image.png">
+<meta name="twitter:image:alt" content="TrueCap: crypto market caps, with XBT at its full on-chain supply">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23111827'/%3E%3Ctext x='16' y='22' font-size='16' font-family='Arial' font-weight='700' text-anchor='middle' fill='%23f7b500'%3ET%3C/text%3E%3C/svg%3E">
+<script>try{var t=localStorage.getItem('truecap.theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<style>
+:root{
+  --bg:#ffffff;--bg2:#f7f8fa;--fg:#0d1421;--muted:#6b7280;--line:#eef0f3;--accent:#f7b500;--accent-ink:#8a5a00;
+  --up:#16a34a;--down:#dc2626;--brand:#111827;--hl:#fffbea;--chip:#eef1f6;color-scheme:light;
+}
+/* Dark mode: the visitor's choice (data-theme) wins; otherwise follow their device setting. */
+:root[data-theme=dark]{--bg:#0b0f17;--bg2:#121826;--fg:#e8ebf1;--muted:#8a93a6;--line:#1d2433;--hl:#1c1a10;--chip:#1a2132;--brand:#e8ebf1;--accent-ink:#f7c948;--up:#22c55e;--down:#f05252;color-scheme:dark}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0b0f17;--bg2:#121826;--fg:#e8ebf1;--muted:#8a93a6;--line:#1d2433;--hl:#1c1a10;--chip:#1a2132;--brand:#e8ebf1;--accent-ink:#f7c948;--up:#22c55e;--down:#f05252;color-scheme:dark}}
+.themebtn{border:1px solid var(--line);background:var(--bg2);color:var(--fg);width:36px;height:36px;border-radius:9px;font-size:16px;line-height:1;cursor:pointer;flex:none}
+.themebtn:hover{border-color:var(--muted)}
+:root[data-theme=dark] .logo i,:root[data-theme=dark] .av[style*="#111827"]{box-shadow:0 0 0 1px #2c3547}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .logo i,:root:not([data-theme=light]) .av[style*="#111827"]{box-shadow:0 0 0 1px #2c3547}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-variant-numeric:tabular-nums}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1360px;margin:0 auto;padding:0 20px}
+.ticker{border-bottom:1px solid var(--line);font-size:12px;color:var(--muted)}
+.ticker .wrap{display:flex;gap:22px;flex-wrap:wrap;padding-top:8px;padding-bottom:8px}
+.ticker b{color:var(--fg);font-weight:600}
+.demo{background:#7c3aed;color:#fff;text-align:center;font-size:12px;padding:5px 10px;font-weight:600;letter-spacing:.02em}
+header.top{border-bottom:1px solid var(--line)}
+header.top .wrap{display:flex;align-items:center;gap:24px;height:62px}
+.logo{display:flex;align-items:center;gap:9px;font-weight:800;font-size:19px;letter-spacing:-.02em}
+.logo i{display:grid;place-items:center;width:28px;height:28px;border-radius:7px;background:#111827;color:var(--accent);font-style:normal;font-size:15px}
+.logo span{color:var(--accent-ink)}
+nav.main{display:flex;gap:18px;font-weight:600;color:var(--muted)}
+nav.main a.on,nav.main a:hover{color:var(--fg)}
+.search{margin-left:auto}
+.search input{background:var(--bg2);border:1px solid var(--line);color:var(--fg);border-radius:9px;padding:8px 12px;width:240px;font:inherit}
+h1{font-size:24px;letter-spacing:-.02em;margin:26px 0 4px}
+.sub{color:var(--muted);margin:0 0 18px;max-width:820px}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:22px}
+.card{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--bg)}
+.card .k{color:var(--muted);font-size:12px;font-weight:600}
+.card .v{font-size:20px;font-weight:700;margin-top:4px;letter-spacing:-.01em}
+.card .s{font-size:12px;margin-top:2px}
+table{width:100%;border-collapse:collapse}
+th{font-size:12px;color:var(--fg);font-weight:700;text-align:right;padding:11px 10px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);white-space:nowrap;position:sticky;top:0;background:var(--bg);z-index:1;cursor:pointer;user-select:none}
+th.l,td.l{text-align:left}
+td{text-align:right;padding:14px 10px;border-bottom:1px solid var(--line);white-space:nowrap;font-weight:500}
+tr.coin:hover td{background:var(--bg2)}
+tr.xbt td{background:var(--hl)}
+tr.xbt:hover td{background:var(--hl)}
+td.rank{color:var(--muted);width:44px}
+.name{display:flex;align-items:center;gap:10px;font-weight:700}
+.name small{color:var(--muted);font-weight:500;text-transform:uppercase}
+.av{width:24px;height:24px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:10px;font-weight:800;color:#fff}
+.av img{width:24px;height:24px;border-radius:50%}
+.tag{display:inline-block;font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:6px;background:var(--accent);color:#111;letter-spacing:.02em}
+.tag.ghost{background:var(--chip);color:var(--muted)}
+.up{color:var(--up)}.down{color:var(--down)}
+.supply{display:flex;flex-direction:column;align-items:flex-end;gap:5px}
+.bar{width:150px;height:5px;border-radius:5px;background:var(--chip);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--muted);border-radius:5px}
+.spark{display:block;margin-left:auto}
+.pager{display:flex;justify-content:center;gap:6px;margin:22px 0 40px}
+.pager button{border:1px solid var(--line);background:var(--bg);color:var(--fg);border-radius:8px;padding:6px 12px;font:inherit;font-weight:600;cursor:pointer}
+.pager button.on{background:var(--brand);color:var(--bg)}
+a.rowlink{color:inherit;text-decoration:none}
+.pager .gap{align-self:center;color:var(--muted)}
+.tablewrap{overflow-x:auto}
+footer{border-top:1px solid var(--line);color:var(--muted);font-size:12px;padding:22px 0 40px}
+.foot-partner{font-size:13.5px;color:var(--fg);margin-bottom:8px}
+.foot-partner a{color:var(--accent-ink)}
+/* detail */
+.crumb{color:var(--muted);font-size:13px;margin-top:22px}
+.dgrid{display:grid;grid-template-columns:360px minmax(0,1fr);gap:28px;margin-top:14px}
+.dgrid>div{min-width:0}
+.dname{display:flex;align-items:center;gap:10px;font-size:22px;font-weight:800}
+.dname small{color:var(--muted);font-size:14px;font-weight:600}
+.dprice{font-size:34px;font-weight:800;letter-spacing:-.02em;margin:8px 0 2px}
+span.muted{color:var(--muted)}
+#dprice,.c-price,.mv-p{border-radius:6px;transition:background .2s}
+.flash-up{animation:flashUp 1.1s ease-out}.flash-down{animation:flashDown 1.1s ease-out}
+@keyframes flashUp{0%{background:rgba(22,163,74,.28)}100%{background:transparent}}
+@keyframes flashDown{0%{background:rgba(220,38,38,.25)}100%{background:transparent}}
+.livebadge{display:inline-flex;align-items:center;gap:5px;vertical-align:middle;margin-left:10px;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;letter-spacing:.02em;color:var(--up);background:rgba(22,163,74,.12)}
+.livebadge[hidden]{display:none}
+.livebadge i{width:7px;height:7px;border-radius:50%;background:var(--up);animation:livePulse 1.6s infinite}
+@keyframes livePulse{0%{box-shadow:0 0 0 0 rgba(22,163,74,.6)}70%{box-shadow:0 0 0 6px rgba(22,163,74,0)}100%{box-shadow:0 0 0 0 rgba(22,163,74,0)}}
+@media (prefers-reduced-motion:reduce){.flash-up,.flash-down,.livebadge i{animation:none}}
+.stats{margin-top:16px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stats .card .v{font-size:16px}
+.note{border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:12px;padding:14px 16px;margin-top:14px;background:var(--bg2);font-size:13px}
+.note h3{margin:0 0 6px;font-size:14px}
+.note p{margin:6px 0}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:13px}
+.kv span:nth-child(odd){color:var(--muted)}
+.kv span:nth-child(even){text-align:right;font-weight:600}
+.tabs{display:flex;gap:4px;background:var(--bg2);border-radius:9px;padding:3px;width:max-content}
+.tabs button{border:0;background:none;color:var(--muted);font:inherit;font-weight:700;padding:5px 12px;border-radius:7px;cursor:pointer}
+.tabs button.on{background:var(--bg);color:var(--fg);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.chartbox{border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:10px;position:relative}
+.chartbox svg{display:block;width:100%;height:320px}
+.tip{position:absolute;pointer-events:none;background:var(--brand);color:var(--bg);font-size:12px;padding:6px 9px;border-radius:7px;white-space:nowrap;display:none}
+h2{font-size:18px;margin:28px 0 10px}
+.src{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.src span{font-size:12px;border-radius:7px;padding:3px 8px;background:var(--chip)}
+.src .ok{color:var(--up)}.src .bad{color:var(--down)}
+.cmp td,.cmp th{font-size:13px}
+.empty{padding:60px 0;text-align:center;color:var(--muted)}
+.star{border:0;background:none;color:var(--muted);font-size:16px;line-height:1;cursor:pointer;padding:4px;border-radius:6px}
+.star:hover{color:var(--accent-ink)}
+.star.on{color:#f5a400}
+.star.big{font-size:22px}
+td.c-star,th.c-star{width:28px;padding-right:0}
+.views{display:flex;gap:6px;margin:0 0 10px}
+.views button{border:1px solid var(--line);background:var(--bg);color:var(--muted);font:inherit;font-weight:700;padding:6px 12px;border-radius:999px;cursor:pointer}
+.views button.on{background:var(--brand);color:var(--bg);border-color:var(--brand)}
+.views .cnt{display:inline-block;min-width:18px;padding:0 5px;border-radius:9px;background:var(--chip);color:var(--fg);font-size:11px;margin-left:2px}
+.views button.on .cnt{background:rgba(255,255,255,.25);color:inherit}
+.short{display:none}
+.resources{margin:34px 0 10px}
+.rs-safety ul{margin:6px 0 0;padding-left:18px}
+.rs-safety li{margin:3px 0}
+.rs-sec{margin-top:22px}
+.rs-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:8px}
+.rs-head h3{margin:0;font-size:15px}
+.rs-head a{font-size:12px;color:var(--muted)}
+.rs-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
+.rs-item{display:flex;flex-direction:column;gap:3px;border:1px solid var(--line);border-radius:12px;padding:11px 13px;background:var(--bg)}
+.rs-item:hover{border-color:var(--muted)}
+.rs-item.warn{border-color:var(--down)}
+.rs-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.rs-plat{font-size:12px;color:var(--accent-ink);font-weight:600}
+.rs-note{font-size:12.5px;color:var(--muted)}
+.rs-host{font-size:11.5px;color:var(--muted);margin-top:auto;padding-top:4px}
+.tag.warnTag{background:var(--down);color:#fff}
+.partner{display:flex;align-items:center;justify-content:space-between;gap:16px;border:1.5px solid var(--accent);background:var(--hl);border-radius:14px;padding:16px 18px;margin:4px 0 16px}
+.partner:hover{box-shadow:0 2px 10px rgba(247,181,0,.25)}
+.pt-text{display:flex;flex-direction:column;gap:3px}
+.pt-text b{font-size:16px}
+.pt-text span{color:var(--muted);font-size:13px}
+.pt-btn{flex:none;background:var(--accent);color:#111;font-weight:800;padding:10px 16px;border-radius:10px;white-space:nowrap}
+@media (max-width:760px){.partner{flex-direction:column;align-items:stretch}.pt-btn{text-align:center}}
+.movers{margin:0 0 22px}
+.mv-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.mv-head h2{margin:0}
+.mv-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.card.mv{padding:10px 8px 6px}
+.card.mv .k{padding:0 8px 6px}
+.mv-row{display:grid;grid-template-columns:minmax(0,1fr) auto 92px;gap:10px;align-items:center;padding:8px;border-radius:8px;cursor:pointer;font-weight:600}
+.mv-row:hover{background:var(--bg2)}
+.mv-name{display:flex;align-items:center;gap:8px;min-width:0;white-space:nowrap;overflow:hidden}
+.mv-name .nm1{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mv-name small{color:var(--muted);font-weight:500}
+.mv-p,.mv-c{text-align:right}
+.mv-note{color:var(--muted);font-size:12px;margin:6px 2px 0}
+.mobchg{display:none;font-size:12px;margin-top:2px}
+.nm{display:inline}
+@media (max-width:1000px){.cards{grid-template-columns:repeat(2,1fr)}.dgrid{grid-template-columns:minmax(0,1fr)}nav.main{display:none}.search input{width:160px}}
+@media (max-width:760px){
+  .wrap{padding:0 12px}
+  body{font-size:13.5px}
+  header.top .wrap{height:54px;gap:10px}
+  .logo{font-size:17px}
+  .search input{width:130px;padding:7px 10px}
+  .ticker .wrap{flex-wrap:nowrap;overflow-x:auto;white-space:nowrap;gap:16px;scrollbar-width:none}
+  .ticker .wrap::-webkit-scrollbar{display:none}
+  .ticker span[style*="margin-left:auto"]{margin-left:0!important}
+  h1{font-size:19px;margin-top:18px}
+  .sub{font-size:13px}
+  .cards{grid-template-columns:1fr 1fr;gap:8px}
+  .card{padding:10px 12px}
+  .card .v{font-size:16px}
+  .c-1h,.c-7d,.c-vol,.c-sup,.c-spark,.c-24h,.c-last,.c-share,.c-why{display:none}
+  .mv-grid{grid-template-columns:1fr}
+  .mv-row{grid-template-columns:minmax(0,1fr) auto 78px;gap:6px;padding:7px 6px}
+  .mv-name .nm1{max-width:none}
+  table.coins td.c-rank,table.coins th.c-rank{padding-left:0;padding-right:2px;width:1%;font-size:12px}
+  .mobchg{display:block}
+  table.coins td,table.coins th{padding:11px 6px}
+  table.coins td.c-star,table.coins th.c-star{padding:0 0 0 2px;width:24px}
+  .full{display:none}.short{display:inline}
+  .name{gap:8px}
+  .nm{display:flex;flex-direction:column;line-height:1.2}
+  .nm1{max-width:118px;white-space:normal;line-height:1.25}
+  .name small{font-size:11px}
+  th{position:static}
+  .dprice{font-size:28px}
+  .dname{font-size:19px;flex-wrap:wrap}
+  .stats{grid-template-columns:1fr 1fr;gap:8px}
+  .stats .card .v{font-size:14px}
+  h2{font-size:16px}
+  .cmp td,.cmp th{padding:10px 5px;font-size:12.5px}
+  .cmp th,.cmp td.l{white-space:normal}
+  footer{font-size:11px}
+}
+@media (max-width:380px){
+  .nm1{max-width:96px}
+  table.coins td,table.coins th{padding:10px 4px}
+  .cmp td,.cmp th{padding:9px 3px;font-size:12px}
+  .av,.av img{width:20px;height:20px}
+}
+</style>
+</head>
+<body>
+<div id="demo" class="demo" hidden>DEMO DATA: running with MOCK=1. Start without MOCK to load live prices.</div>
+<div class="ticker"><div class="wrap" id="ticker">Loading…</div></div>
+<header class="top"><div class="wrap">
+  <a class="logo" href="/"><i id="sitelogo">T</i><b id="sitename">True<span>Cap</span></b></a>
+  <nav class="main"><a href="/" id="nav-home" class="on">Cryptocurrencies</a><a href="/xbt" id="nav-xbt">XBT</a></nav>
+  <div class="search"><input id="q" placeholder="Search coin" autocomplete="off"></div>
+  <button id="theme" class="themebtn" type="button"></button>
+</div></header>
+<main class="wrap" id="app"><div class="empty">Loading market data…</div></main>
+<footer><div class="wrap" id="foot"></div></footer>
+
+<script src="/chart.js"></script>
+<script>
+const $ = (s, el = document) => el.querySelector(s);
+const LS = { get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
+let watch = new Set(LS.get('xbtcap.watch', []));
+let view = LS.get('xbtcap.view', 'all'); // 'all' | 'watch'
+function toggleWatch(id) { watch.has(id) ? watch.delete(id) : watch.add(id); LS.set('xbtcap.watch', [...watch]); }
+const starBtn = (id, big) => `<button class="star ${watch.has(id) ? 'on' : ''}${big ? ' big' : ''}" data-star="${esc(id)}" title="${watch.has(id) ? 'Remove from watchlist' : 'Add to watchlist'}" aria-label="Watchlist">${watch.has(id) ? '★' : '☆'}</button>`;
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-star]'); if (!b) return;
+  e.preventDefault(); e.stopPropagation();
+  const id = b.dataset.star; toggleWatch(id);
+  document.querySelectorAll(`[data-star="${CSS.escape(id)}"]`).forEach((el) => { el.classList.toggle('on', watch.has(id)); el.textContent = watch.has(id) ? '★' : '☆'; el.title = watch.has(id) ? 'Remove from watchlist' : 'Add to watchlist'; });
+  const n = document.querySelector('#wcount'); if (n) n.textContent = watch.size;
+  if (view === 'watch' && !pageKey()) renderList();
+}, true);
+// ---------- page addresses ----------
+// Pages have real addresses: /  (the list), /coin/<id>, /xbt. Older #coin-<id> / #xbt links are moved over.
+function pageKey() { // '' | 'xbt' | 'coin-<id>'
+  const p = location.pathname;
+  if (p === '/xbt' || p === '/xbt/') return 'xbt';
+  const m = p.match(/^\/coin\/([a-z0-9._-]+)\/?$/i);
+  return m ? 'coin-' + m[1].toLowerCase() : '';
+}
+const coinPath = (c) => (c.isXbt ? '/xbt' : '/coin/' + c.id);
+function go(path, replace) {
+  if (path === location.pathname + location.search) { if (!replace) route(); return; }
+  history[replace ? 'replaceState' : 'pushState']({}, '', path);
+  route(); track();
+  if (!replace) scrollTo(0, 0);
+}
+function moveOldLinks() {
+  const h = location.hash;
+  if (h === '#xbt') { history.replaceState({}, '', '/xbt'); return true; }
+  if (h.startsWith('#coin-')) { history.replaceState({}, '', '/coin/' + h.slice(6)); return true; }
+  return false;
+}
+moveOldLinks();
+window.addEventListener('hashchange', () => { if (moveOldLinks()) { route(); track(); } });
+// In-page links to /, /xbt and /coin/… switch pages without reloading.
+document.addEventListener('click', (e) => {
+  const a = e.target.closest('a[href]');
+  if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || a.target) return;
+  const href = a.getAttribute('href');
+  if (!/^\/($|xbt\/?$|coin\/)/.test(href)) return;
+  e.preventDefault();
+  go(href);
+});
+window.addEventListener('popstate', () => { route(); track(); });
+let S = null, page = 1, sortKey = 'rank', sortDir = 1, query = '', chartDays = 7;
+const PER = 100;
+// ---------- the listed tier (CoinPaprika's top 2,000 beyond the full-tier coins) ----------
+// The snapshot carries the full-tier coins plus the few listed coins ranked among them (listedTop);
+// the rest load from /api/listed when needed (page 3 onwards, search, sorting, a listed coin's page).
+let LISTED = null, listedAt = 0, listedJob = null;
+const SPARKS = {}; // listed coin id -> 7-day sparkline
+function allCoins() {
+  const out = [...S.coins], seen = new Set(out.map((c) => c.id));
+  for (const c of LISTED || S.listedTop || []) if (!seen.has(c.id)) { seen.add(c.id); out.push(c); }
+  return out;
+}
+const findCoin = (id) => S && (S.coins.find((k) => k.id === id) || (LISTED || []).find((k) => k.id === id) || (S.listedTop || []).find((k) => k.id === id));
+function loadListed(force) {
+  if (!S || !S.listedCount) return Promise.resolve();
+  if (LISTED && !force && Date.now() - listedAt < 110e3) return Promise.resolve();
+  if (!listedJob) listedJob = fetch('/api/listed').then((r) => r.json()).then((j) => {
+    for (const c of j.coins || []) if (SPARKS[c.id]) c.sparkline_in_7d = { price: SPARKS[c.id] };
+    LISTED = j.coins || []; listedAt = Date.now();
+  }).catch(() => {}).finally(() => { listedJob = null; });
+  return listedJob;
+}
+// Sparklines for the listed coins on screen, fetched for just those rows.
+async function fillSparks() {
+  const ids = [...document.querySelectorAll('tr.coin[data-tier="listed"]')].map((tr) => tr.dataset.id).filter((id) => !SPARKS[id]);
+  if (!ids.length) return;
+  try {
+    const j = await (await fetch('/api/sparks?ids=' + encodeURIComponent(ids.join(',')))).json();
+    for (const [id, arr] of Object.entries(j)) {
+      SPARKS[id] = arr;
+      const c = findCoin(id); if (c) c.sparkline_in_7d = { price: arr };
+      const cell = document.querySelector(`tr.coin[data-id="${CSS.escape(id)}"] .c-spark`);
+      if (cell) cell.innerHTML = sparkSvg(arr);
+    }
+  } catch { /* the rows keep a dash */ }
+}
+
+// ---------- formatting ----------
+// Hover text for the 24h volume: where it comes from, and (TrueCap's own) the breakdown by exchange.
+function volTitle(g) {
+  if (g.volumeSource !== 'TrueCap' || !g.volumeBreakdown) return "All crypto trading in the last 24 hours, each trade counted once (CoinGecko's figure, plus XBT's markets)";
+  const b = g.volumeBreakdown, line = (n, v) => `${n}: ${usd(v, { compact: true })}`;
+  return [`All trading in the last 24 hours on ${b.exchanges.length} exchanges${b.dex ? ' and decentralized exchanges (DEXs)' : ''}, each trade counted once:`, '',
+    ...b.exchanges.map((e) => line(e.name, e.volume)), ...(b.dex ? [line('DEXs (DefiLlama)', b.dex)] : []), ...(b.xbt ? [line('XBT markets', b.xbt)] : [])].join('\n');
+}
+function usd(v, opts = {}) {
+  if (v == null || !isFinite(v)) return '—';
+  const a = Math.abs(v);
+  let d = a >= 1000 ? 2 : a >= 1 ? 2 : a >= 0.01 ? 4 : 8;
+  if (opts.compact) return '$' + compact(v);
+  return '$' + v.toLocaleString('en-US', { minimumFractionDigits: Math.min(d, 2), maximumFractionDigits: d });
+}
+function compact(v) {
+  const a = Math.abs(v);
+  if (a >= 1e12) return (v / 1e12).toFixed(2) + 'T';
+  if (a >= 1e9) return (v / 1e9).toFixed(2) + 'B';
+  if (a >= 1e6) return (v / 1e6).toFixed(2) + 'M';
+  if (a >= 1e3) return (v / 1e3).toFixed(2) + 'K';
+  return v.toFixed(2);
+}
+const big = (v) => (v == null ? '—' : '$' + Math.round(v).toLocaleString('en-US'));
+const num = (v, d = 0) => (v == null ? '—' : v.toLocaleString('en-US', { maximumFractionDigits: d }));
+function pct(v) {
+  if (v == null || !isFinite(v)) return '<span class="muted">—</span>';
+  const c = v >= 0 ? 'up' : 'down';
+  return `<span class="${c}">${v >= 0 ? '▲' : '▼'} ${Math.abs(v).toFixed(2)}%</span>`;
+}
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+function avatar(c) {
+  const fb = c.isXbt ? `<span class="av" style="background:#111827;color:#f7b500">X</span>` : '';
+  if (c.image) return `<span class="av"><img src="${esc(c.image)}" alt="" loading="lazy"${c.isXbt ? ` onerror="this.parentNode.outerHTML='${fb.replace(/"/g, '&quot;')}'"` : ''}></span>`;
+  if (c.isXbt) return fb;
+  let h = 0; for (const ch of c.id) h = (h * 31 + ch.charCodeAt(0)) % 360;
+  return `<span class="av" style="background:hsl(${h} 55% 45%)">${esc(c.symbol.slice(0, 2).toUpperCase())}</span>`;
+}
+function sparkSvg(arr, w = 150, h = 44) {
+  if (!arr || arr.length < 2) return '<span class="muted">—</span>';
+  const step = Math.max(1, Math.floor(arr.length / 80));
+  const pts = arr.filter((_, i) => i % step === 0 || i === arr.length - 1);
+  const mn = Math.min(...pts), mx = Math.max(...pts), r = mx - mn || 1;
+  const d = pts.map((v, i) => `${(i / (pts.length - 1)) * w},${h - 3 - ((v - mn) / r) * (h - 6)}`).join(' ');
+  const col = pts[pts.length - 1] >= pts[0] ? 'var(--up)' : 'var(--down)';
+  return `<svg class="spark" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><polyline fill="none" stroke="${col}" stroke-width="1.6" points="${d}"/></svg>`;
+}
+function ago(iso) {
+  const s = Math.round((Date.now() - Date.parse(iso)) / 1000);
+  return s < 60 ? `${s}s ago` : `${Math.round(s / 60)}m ago`;
+}
+
+// ---------- chrome ----------
+function siteNameHtml(n) { // highlight a trailing "Cap" (True<Cap>) or what follows a leading "XBT"
+  n = n || '';
+  let m = /^(.+?)(Cap)$/.exec(n) || /^(XBT)(.+)$/i.exec(n);
+  return m ? `${esc(m[1])}<span>${esc(m[2])}</span>` : esc(n);
+}
+function renderChrome() {
+  const g = S.global;
+  if (S.siteName) {
+    $('#sitename').innerHTML = siteNameHtml(S.siteName);
+    $('#sitelogo').textContent = S.siteName.charAt(0).toUpperCase();
+    document.title = `${S.siteName} — Crypto prices & market caps, with XBT at full supply`;
+  }
+  $('#demo').hidden = !S.mock;
+  $('#ticker').innerHTML = `
+    <span>Coins: <b>${num(g.coinCount ?? g.activeCryptos)}</b></span>
+    <span>Market Cap: <b>${usd(g.totalMarketCap, { compact: true })}</b></span>
+    <span title="${esc(volTitle(g))}">24h Vol: <b>${usd(g.totalVolume, { compact: true })}</b></span>
+    <span>Dominance: <b>${esc(g.btcLabel || 'BTC')} ${g.btcDominance?.toFixed(1)}%</b> · <b>ETH ${g.ethDominance?.toFixed(1)}%</b> · <b>XBT ${g.xbtDominance?.toFixed(2)}%</b></span>
+    <span style="margin-left:auto">Updated <b>${ago(S.updatedAt)}</b></span>`;
+  const site = esc(S.siteName || 'TrueCap'), gv = S.global || {};
+  $('#foot').innerHTML = `${site} lists ${num(S.coins.length + (S.listedCount || 0))} coins by market cap. The top ${S.coins.length} get live prices from Kraken, Coinbase, Gate.io, Binance and Bybit trades where those exchanges list them (CoinGecko's otherwise), with % changes and charts from ${site}'s own price history where it has one, and supply from CoinGecko.${S.listedCount ? ` The others come from CoinPaprika's list of the top 2,000, priced by ${site} from the exchanges it reads where they trade them, with supply from CoinPaprika.` : ''} ${gv.volumeSource === 'TrueCap' ? `Total volume is ${site}'s own count across ${gv.volumeExchanges} exchanges plus DEXs; each coin's volume comes from CoinGecko or CoinPaprika.` : 'Volume comes from CoinGecko.'} XBT is computed from its exchanges and on-chain supply.
+    Market cap = price × supply. Prices are not financial advice. JSON: <a href="/api/v1/coins/markets"><u>/api/v1/coins/markets</u></a> · <a href="/api/xbt"><u>/api/xbt</u></a> · <a href="/api/v1/supply/xbt"><u>/api/v1/supply/xbt</u></a>`;
+  const P = S.xbt && S.xbt.resources && S.xbt.resources.partner;
+  if (P) $('#foot').insertAdjacentHTML('afterbegin', `<div class="foot-partner">More on XBT: news, guides, tools and data at <a href="${esc(P.url)}" target="_blank" rel="noopener"><b>${esc(P.name)}</b> ↗</a></div>`);
+}
+
+// ---------- list ----------
+function sortVal(c, k) {
+  return { rank: c.rank, name: c.name.toLowerCase(), price: c.current_price, h1: c.price_change_percentage_1h_in_currency,
+    h24: c.price_change_percentage_24h_in_currency, d7: c.price_change_percentage_7d_in_currency, cap: c.market_cap,
+    vol: c.total_volume, supply: c.circulating_supply }[k];
+}
+// ---------- top movers ----------
+function bindMovers() {
+  $('#app').querySelectorAll('[data-mw]').forEach((b) => b.onclick = () => { moversWin = b.dataset.mw; LS.set('xbtcap.moversWin', moversWin); renderMovers(); });
+  $('#app').querySelectorAll('.mv-row').forEach((r) => r.onclick = (e) => { if (!e.target.closest('a')) go(r.dataset.href); });
+}
+// Redraw just the movers panel (live prices can reorder it); flash prices that moved.
+function renderMovers() {
+  const el = $('#app .movers');
+  if (!el) return;
+  const before = {};
+  el.querySelectorAll('.mv-row').forEach((r) => { before[r.dataset.id] = r.querySelector('.mv-p').textContent; });
+  const html = moversHtml();
+  if (!html) return;
+  el.outerHTML = html;
+  bindMovers();
+  $('#app .movers').querySelectorAll('.mv-row').forEach((r) => {
+    const old = before[r.dataset.id], c = S.coins.find((k) => k.id === r.dataset.id), now = r.querySelector('.mv-p');
+    if (old && c && old !== now.textContent) {
+      const was = Number(old.replace(/[^0-9.]/g, ''));
+      flash(now, c.current_price > was ? 'up' : 'down');
+    }
+  });
+}
+let moversTimer = null;
+function scheduleMovers() { // at most every 2 seconds, so the rows don't jump around constantly
+  if (!moversTimer) moversTimer = setTimeout(() => { moversTimer = null; renderMovers(); }, 2000);
+}
+let moversWin = LS.get('xbtcap.moversWin', '24h');
+function moversHtml() {
+  const key = moversWin === '7d' ? 'price_change_percentage_7d_in_currency' : 'price_change_percentage_24h_in_currency';
+  const pool = S.coins.filter((c) => c[key] != null && isFinite(c[key]) && (c.total_volume || 0) >= 250000);
+  if (pool.length < 10) return '';
+  const sorted = [...pool].sort((a, b) => b[key] - a[key]);
+  const row = (c) => `<div class="mv-row" data-id="${esc(c.id)}" data-href="${esc(coinPath(c))}">
+      <a class="mv-name rowlink" href="${esc(coinPath(c))}">${avatar(c)}<span class="nm1">${esc(c.name).replace(/-/g, '\u2011')}</span> <small>${esc(c.symbol.toUpperCase())}</small></a>
+      <span class="mv-p">${usd(c.current_price)}</span><span class="mv-c">${pct(c[key])}</span></div>`;
+  return `<div class="movers">
+    <div class="mv-head"><h2>Top movers</h2>
+      <div class="tabs">${['24h', '7d'].map((w) => `<button data-mw="${w}" class="${w === moversWin ? 'on' : ''}">${w}</button>`).join('')}</div></div>
+    <div class="mv-grid">
+      <div class="card mv"><div class="k">📈 Biggest gainers</div>${sorted.slice(0, 5).map(row).join('')}</div>
+      <div class="card mv"><div class="k">📉 Biggest losers</div>${sorted.slice(-5).reverse().map(row).join('')}</div>
+    </div>
+    <p class="mv-note">Among the top ${S.coins.length} coins with at least $250K of 24h trading volume.</p>
+  </div>`;
+}
+
+function renderList() {
+  const g = S.global, x = S.xbt.coin;
+  const total = S.coins.length + (S.listedCount || 0);
+  // Pages past the full tier, a search, a sort or a watchlist with listed coins need the whole list.
+  const needAll = S.listedCount && !LISTED && (page > 2 || query || sortKey !== 'rank' || sortDir !== 1 || (view === 'watch' && [...watch].some((id) => !S.coins.some((c) => c.id === id))));
+  if (needAll) loadListed().then(() => { if (!pageKey()) renderList(); });
+  let list = allCoins().filter((c) => (!query || c.name.toLowerCase().includes(query) || c.symbol.toLowerCase().includes(query) || (c.origSymbol || '').toLowerCase().includes(query)) && (view === 'all' || watch.has(c.id)));
+  list = [...list].sort((a, b) => {
+    const A = sortVal(a, sortKey), B = sortVal(b, sortKey);
+    if (A == null) return 1; if (B == null) return -1;
+    return (A > B ? 1 : A < B ? -1 : 0) * sortDir;
+  });
+  const pages = Math.max(1, Math.ceil((needAll || (!LISTED && view === 'all' && !query) ? Math.max(list.length, total) : list.length) / PER));
+  page = Math.min(page, pages);
+  const rows = needAll && !list.slice((page - 1) * PER, page * PER).length ? [] : list.slice((page - 1) * PER, page * PER);
+  // Page numbers: the first, the last and the two either side of this one.
+  const pageNums = [];
+  for (let i = 1; i <= pages; i++) if (i === 1 || i === pages || Math.abs(i - page) <= 2) pageNums.push(i); else if (pageNums[pageNums.length - 1] !== '…') pageNums.push('…');
+  const volColTitle = () => (S.coins || []).some((c) => c.volumeSource === 'TrueCap')
+    ? `Each coin's trading in the last 24 hours on the ${g.volumeExchanges || 14} exchanges ${S.siteName || 'TrueCap'} tracks, on either side of a pair (decentralized exchanges not included). Coins those exchanges don't list show CoinGecko's figure.`
+    : "Each coin's trading in the last 24 hours (CoinGecko's figure)";
+  const th = (k, label, cls = '') => `<th class="${cls}" data-k="${k}">${label}${sortKey === k ? (sortDir > 0 ? ' ↑' : ' ↓') : ''}</th>`;
+
+  $('#app').innerHTML = `
+    <h1>Today's Cryptocurrency Prices by Market Cap</h1>
+    <p class="sub">The total market cap of the ${num(g.coinCount || 250)} coins on ${esc(S.siteName || 'TrueCap')} is <b>${usd(g.totalMarketCap, { compact: true })}</b>${(g.change24h ?? g.cgChange24h) != null ? `, ${pct(g.change24h ?? g.cgChange24h)} over the last day` : ''}.
+      XBT is listed here at <b>#${x.rank}</b> with a supply of <b>${num(x.circulating_supply)} XBT</b>.</p>
+    <div class="cards">
+      <div class="card" title="Every coin on ${esc(S.siteName || 'TrueCap')} added up, at ${esc(S.siteName || 'TrueCap')}'s prices"><div class="k">Market Cap</div><div class="v">${usd(g.totalMarketCap, { compact: true })}</div><div class="s">${pct(g.change24h ?? g.cgChange24h)}</div></div>
+      <div class="card" title="${esc(volTitle(g))}"><div class="k">24h Trading Volume</div><div class="v">${usd(g.totalVolume, { compact: true })}</div>${g.volumeSource === 'TrueCap' ? `<div class="s muted">${g.volumeExchanges} exchanges${g.volumeDex ? ' + DEXs' : ''}</div>` : ''}</div>
+      <div class="card"><div class="k">${esc(g.btcLabel || 'BTC')} Dominance</div><div class="v">${g.btcDominance?.toFixed(2)}%</div><div class="s muted">ETH ${g.ethDominance?.toFixed(2)}%</div></div>
+      <a class="card" id="xbtcard" href="/xbt" style="border-color:var(--accent)"><div class="k">XBT</div><div class="v">${usd(x.current_price)}</div><div class="s">Cap ${usd(x.market_cap, { compact: true })} · rank #${x.rank}</div></a>
+    </div>
+    ${view === 'all' && !query ? moversHtml() : ''}
+    <div class="views">
+      <button data-view="all" class="${view === 'all' ? 'on' : ''}">All coins</button>
+      <button data-view="watch" class="${view === 'watch' ? 'on' : ''}">★ Watchlist <span class="cnt" id="wcount">${watch.size}</span></button>
+    </div>
+    <div class="tablewrap"><table class="coins">
+      <thead><tr><th class="l c-star"></th>${th('rank', '#', 'l c-rank')}${th('name', 'Name', 'l')}${th('price', 'Price')}${th('h1', '1h %', 'c-1h')}${th('h24', '24h %', 'c-24h')}${th('d7', '7d %', 'c-7d')}${th('cap', 'Market Cap')}${th('vol', `<span title="${esc(volColTitle())}">Volume (24h)</span>`, 'c-vol')}${th('supply', 'Circulating Supply', 'c-sup')}<th class="c-spark">Last 7 Days</th></tr></thead>
+      <tbody>${rows.map(rowHtml).join('') || `<tr><td colspan="11" class="l empty">${needAll ? 'Loading coins…' : view === 'watch' && !watch.size ? 'Your watchlist is empty. Tap the ☆ next to any coin to add it.' : query ? `No coins match “${esc(query)}”.` : 'None of your watchlist coins are in the current list.'}</td></tr>`}</tbody>
+    </table></div>
+    <div class="pager">${pages < 2 ? '' : `${page > 1 ? `<button data-p="${page - 1}" aria-label="Previous page">‹</button>` : ''}${pageNums.map((n) => n === '…' ? '<span class="gap">…</span>' : `<button data-p="${n}" class="${n === page ? 'on' : ''}">${n}</button>`).join('')}${page < pages ? `<button data-p="${page + 1}" aria-label="Next page">›</button>` : ''}`}</div>
+    ${S.listedCount && view === 'all' && !query ? `<p class="mv-note" style="text-align:center;margin-top:-26px">The top ${num(S.coins.length)} coins have live prices and full chart history. The others come from CoinPaprika's list of the top 2,000, with ${esc(S.siteName || 'TrueCap')}'s own price where the exchanges it reads trade them.</p>` : ''}`;
+
+  $('#app').querySelectorAll('th[data-k]').forEach((el) => el.onclick = () => {
+    const k = el.dataset.k; if (sortKey === k) sortDir *= -1; else { sortKey = k; sortDir = k === 'rank' || k === 'name' ? 1 : -1; } renderList();
+  });
+  bindMovers();
+  $('#app').querySelectorAll('[data-view]').forEach((b) => b.onclick = () => { view = b.dataset.view; LS.set('xbtcap.view', view); page = 1; renderList(); });
+  $('#app').querySelectorAll('.pager button').forEach((b) => b.onclick = () => { page = +b.dataset.p; renderList(); scrollTo(0, 0); });
+  $('#app').querySelectorAll('tr.coin').forEach((tr) => tr.onclick = (e) => { if (!e.target.closest('a, button')) go(tr.dataset.href); });
+  syncLive();
+  fillSparks();
+}
+const priceCell = (c) => `${usd(c.current_price)}<div class="mobchg">${pct(c.price_change_percentage_24h_in_currency)}</div>`;
+const capCell = (c) => `<span class="full">${big(c.market_cap)}</span><span class="short">${usd(c.market_cap, { compact: true })}</span>`;
+function rowHtml(c) {
+  const sup = c.circulating_supply, max = c.max_supply;
+  const bar = max ? `<div class="bar" title="${((sup / max) * 100).toFixed(1)}% of max supply"><i style="width:${Math.min(100, (sup / max) * 100)}%"></i></div>` : '';
+  return `<tr class="coin ${c.isXbt ? 'xbt' : ''}" data-id="${esc(c.id)}"${c.tier === 'listed' ? ' data-tier="listed"' : ''} data-href="${esc(coinPath(c))}" style="cursor:pointer">
+    <td class="l c-star">${starBtn(c.id)}</td>
+    <td class="rank l c-rank">${c.rank}</td>
+    <td class="l"><a class="name rowlink" href="${esc(coinPath(c))}">${avatar(c)}<span class="nm"><span class="nm1">${esc(c.name).replace(/-/g, '\u2011')}</span>${c.name.toUpperCase() === c.symbol.toUpperCase() ? '' : ` <small>${esc(c.symbol)}</small>`}</span></a></td>
+    <td class="c-price">${priceCell(c)}</td>
+    <td class="c-1h">${pct(c.price_change_percentage_1h_in_currency)}</td>
+    <td class="c-24h">${pct(c.price_change_percentage_24h_in_currency)}</td>
+    <td class="c-7d">${pct(c.price_change_percentage_7d_in_currency)}</td>
+    <td class="c-cap">${capCell(c)}</td>
+    <td class="c-vol">${big(c.total_volume)}</td>
+    <td class="c-sup"><div class="supply"><span>${num(sup)} ${esc(c.symbol.toUpperCase())}</span>${bar}</div></td>
+    <td class="c-spark">${sparkSvg(c.sparkline_in_7d && c.sparkline_in_7d.price)}</td></tr>`;
+}
+
+// ---------- XBT resources (wallets, places to spend, exchanges, explorers) ----------
+function resourcesHtml(X) {
+  const R = X.resources; if (!R) return '';
+  const host = (u) => { try { return new URL(u).host.replace(/^www\./, ''); } catch { return ''; } };
+  const used = X.supply && X.supply.explorer;
+  const item = (it, sec) => `<a class="rs-item${it.warning ? ' warn' : ''}" href="${esc(it.url)}" target="_blank" rel="noopener">
+      <span class="rs-top"><b>${esc(it.name)}</b>${sec.explorers && used && it.name === used ? ' <span class="tag">used for supply</span>' : ''}${it.warning ? ' <span class="tag warnTag">⚠ breach</span>' : ''}</span>
+      ${it.platform ? `<span class="rs-plat">${esc(it.platform)}</span>` : ''}
+      ${it.note ? `<span class="rs-note">${esc(it.note)}</span>` : ''}
+      <span class="rs-host">${esc(host(it.url))} ↗</span></a>`;
+  return `<section class="resources" id="xbt-resources">
+    <h2>XBT wallets, places to spend & more</h2>
+    ${R.partner ? `<a class="partner" href="${esc(R.partner.url)}" target="_blank" rel="noopener">
+      <span class="pt-text"><b>${esc(R.partner.title)}</b><span>${esc(R.partner.text)}</span></span>
+      <span class="pt-btn">${esc(R.partner.button)} ↗</span></a>` : ''}
+    ${R.safety && R.safety.length ? `<div class="note rs-safety"><h3>Before you move coins</h3><ul>${R.safety.map((t) => `<li>${esc(t)}</li>`).join('')}</ul></div>` : ''}
+    ${R.sections.map((sec) => `<div class="rs-sec"><div class="rs-head"><h3>${esc(sec.title)}</h3>${sec.more ? `<a href="${esc(sec.more.url)}" target="_blank" rel="noopener"><u>${esc(sec.more.text)}</u> ↗</a>` : ''}</div>
+      <div class="rs-grid">${sec.items.map((it) => item(it, sec)).join('')}</div></div>`).join('')}
+    ${R.credit ? `<p class="mv-note">${esc(R.credit.text)}: <a href="${esc(R.credit.url)}" target="_blank" rel="noopener"><u>${esc(host(R.credit.url))}</u></a>. Not endorsements; do your own checks.</p>` : ''}
+  </section>`;
+}
+
+// ---------- XBT detail ----------
+const METHOD = {
+  'node-utxo': ['Exact', 'Your own XBT node: total of every unspent output (gettxoutsetinfo)'],
+  'node-height': ['Exact', 'Your own XBT node: block height × original 21M issuance schedule'],
+  'explorer-height': ['Exact', 'Explorer block height × original 21M issuance schedule'],
+  'estimate': ['Estimate', 'Height estimated from time since the BLAKE2b activation block'],
+};
+async function renderXbt() {
+  const X = S.xbt, c = X.coin, sp = X.supply;
+  const [mlabel, mdesc] = METHOD[sp.method] || [sp.method, sp.detail];
+  const volMc = c.market_cap ? (c.total_volume / c.market_cap) * 100 : null;
+  $('#app').innerHTML = `
+    <div class="crumb"><a href="/">Cryptocurrencies</a> › ${esc(c.name)}</div>
+    <div class="dgrid">
+      <div>
+        <div class="dname">${avatar(c)} ${esc(c.name)} <small>${esc(c.symbol.toUpperCase())}</small> <span class="tag ghost">#${X.rank}</span> ${starBtn(c.id, true)}</div>
+        <div class="dprice"><span id="dprice" data-id="${esc(c.id)}">${usd(c.current_price)}</span>${liveBadge(c.id)}</div>
+        <div><span id="dchg">${pct(c.price_change_percentage_24h_in_currency)}</span> <span class="muted" style="color:var(--muted)">(24h)</span></div>
+        <div class="stats">
+          <div class="card"><div class="k">Market cap</div><div class="v" id="dcap">${big(c.market_cap)}</div><div class="s" style="color:var(--muted)">price × ${sp.marketCapSupply === 'max' ? 'max' : 'total mined'} supply</div></div>
+          <div class="card"><div class="k">Fully diluted (21M)</div><div class="v">${big(c.fully_diluted_valuation)}</div></div>
+          <div class="card"><div class="k">Volume (24h)</div><div class="v">${big(c.total_volume)}</div></div>
+          <div class="card"><div class="k">Vol / Mkt cap</div><div class="v">${volMc == null ? '—' : volMc.toFixed(4) + '%'}</div></div>
+          <div class="card" style="grid-column:1/-1"><div class="k">Circulating = total supply</div><div class="v">${num(sp.supply, 2)} XBT</div>
+            <div class="bar" style="width:100%;margin-top:8px"><i style="width:${sp.pctMined}%;background:var(--accent)"></i></div>
+            <div class="s" style="color:var(--muted);margin-top:6px">${sp.pctMined.toFixed(2)}% of ${num(sp.maxSupply, 4)} max supply</div></div>
+        </div>
+        <div class="note">
+          <h3>Where the supply number comes from <span class="tag ${mlabel === 'Exact' ? '' : 'ghost'}">${mlabel}</span></h3>
+          <div class="kv">
+            <span>XBT block height</span><span>${num(sp.height)}</span>
+            <span>Method</span><span>${esc(mdesc)}</span>
+            ${sp.explorer ? `<span>Explorer</span><span>${sp.explorerUrl ? `<a href="${esc(sp.explorerUrl)}" target="_blank" rel="noopener"><u>${esc(sp.explorer)}</u></a>` : esc(sp.explorer)}</span>` : ''}
+            <span>Chain split from ${esc(S.global.btcLabel || 'BTC')}</span><span>block ${num(sp.forkHeight)}</span>
+            <span>BLAKE2b PoW from</span><span>block ${num(sp.blake2bActivationHeight)}</span>
+          </div>
+          <p>XBT kept Bitcoin's full ledger at the split. Every coin that existed on ${esc(S.global.btcLabel || 'BTC')} at block ${num(sp.forkHeight)} also exists on XBT, so its supply follows the original 21-million issuance schedule up to the current XBT block height. Listings that show a few thousand XBT in circulation miss those inherited coins.</p>
+        </div>
+      </div>
+      <div>
+        <h2 style="margin:0">XBT price</h2>
+        <div id="xchart"></div>
+        <p style="color:var(--muted);font-size:12px;margin:6px 2px 0">XBT's candles are built from TrueCap's blended price across the markets below, and the newest candle moves live as trades happen. Daily and weekly candles use <a href="https://xbt.live/data/" target="_blank" rel="noopener"><u>xbt.live's daily reference price</u></a>.</p>
+
+        <h2>Markets</h2>
+        <div class="tablewrap"><table class="cmp">
+          <thead><tr><th class="l">Exchange</th><th class="l">Pair</th><th class="c-last">Last</th><th>Price (USD)</th><th>Volume (24h)</th><th class="c-share">Volume %</th><th class="l">Used in price</th></tr></thead>
+          <tbody>${X.markets.map((m) => `<tr>
+            <td class="l"><a href="${esc(m.url)}" target="_blank" rel="noopener"><b>${esc(m.exchange)}</b></a></td>
+            <td class="l">${esc(m.pair)}</td>
+            <td class="c-last">${m.last != null ? m.last.toLocaleString('en-US', { maximumSignificantDigits: 8 }) : '—'} ${esc(m.quote)}</td>
+            <td>${usd(m.priceUsd)}</td>
+            <td><span class="full">${big(m.volumeUsd)}</span><span class="short">${usd(m.volumeUsd, { compact: true })}</span></td>
+            <td class="c-share">${m.share ? (m.share * 100).toFixed(1) + '%' : '—'}</td>
+            <td class="l">${m.excluded ? `<span class="${m.skipLabel === 'Not counted' ? 'muted' : 'down'}">${esc(m.skipLabel || 'Excluded')}<span class="c-why">: ${esc(m.pausedNote ? m.pausedNote.replace(/^Paused:\s*/, '') : m.excluded)}</span></span>` : '<span class="up">Yes</span>'}</td></tr>`).join('') || '<tr><td colspan="7" class="l">No markets reachable.</td></tr>'}</tbody>
+        </table></div>
+        <p style="color:var(--muted);font-size:12px">The XBT price is the volume-weighted average across these markets. Pairs quoted in SPM (the SHA-256 chain, which some sites call BTC), XMR or NEOX are converted to USD. Markets more than ${esc(String(X.outlierPct ?? 25))}% from the median price are left out. Markets with no trades in the last 24 hours, or whose price is copied from another market, are shown but not counted.</p>
+        <div class="src">${X.sources.map((s) => `<span>${esc(s.exchange)}: ${s.ok && s.paused ? `<b class="bad">paused</b>` : s.ok ? `<b class="ok">${s.pairs} pair${s.pairs === 1 ? '' : 's'}</b>` : `<b class="bad">offline</b> <span title="${esc(s.error)}">ⓘ</span>`}</span>`).join('')}</div>
+      </div>
+    </div>
+    ${resourcesHtml(X)}`;
+  new XChart($('#xchart'), {
+    key: 'xbt', hasVolume: true, timeframe: '1h', timeframes: CANDLE_SIZES,
+    load: (tf) => loadCandles(c.id, tf),
+  });
+  syncLive();
+}
+
+// The candle sizes every chart offers, and how a chart gets its candles (/api/candles/<coin>).
+const CANDLE_SIZES = [
+  { id: '1m', label: '1m', title: '1-minute candles (about the last day)' },
+  { id: '5m', label: '5m', title: '5-minute candles (about the last 5 days)' },
+  { id: '15m', label: '15m', title: '15-minute candles (about the last 2 weeks)' },
+  { id: '30m', label: '30m', title: '30-minute candles (about the last month)' },
+  { id: '1h', label: '1H', title: 'Hourly candles (up to about 14 months)' },
+  { id: '4h', label: '4H', title: '4-hour candles (up to about 4½ years)' },
+  { id: '1d', label: '1D', title: 'Daily candles (full history)' },
+  { id: '1w', label: '1W', title: 'Weekly candles (full history)' },
+];
+async function loadCandles(id, tf) {
+  const r = await fetch(`/api/candles/${encodeURIComponent(id)}?interval=${tf}`);
+  const j = await r.json();
+  if (!r.ok) throw new Error(j.error || 'Chart unavailable.');
+  return j;
+}
+
+function drawChart(pts) {
+  const svg = $('#chart'), tip = $('#tip');
+  if (!pts.length) { svg.innerHTML = '<text x="50%" y="50%" text-anchor="middle" fill="currentColor" opacity=".5">History builds up as the server runs</text>'; return; }
+  const W = svg.clientWidth || 800, H = 320, P = { l: 10, r: 70, t: 14, b: 26 };
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  const t0 = pts[0].t, t1 = pts[pts.length - 1].t || t0 + 1;
+  const ps = pts.map((p) => p.price), mn = Math.min(...ps), mx = Math.max(...ps), pad = (mx - mn) * 0.08 || mx * 0.01;
+  const lo = mn - pad, hi = mx + pad;
+  const X = (t) => P.l + ((t - t0) / (t1 - t0 || 1)) * (W - P.l - P.r);
+  const Y = (v) => P.t + (1 - (v - lo) / (hi - lo)) * (H - P.t - P.b);
+  const up = ps[ps.length - 1] >= ps[0], col = up ? 'var(--up)' : 'var(--down)';
+  const line = pts.map((p) => `${X(p.t).toFixed(1)},${Y(p.price).toFixed(1)}`).join(' ');
+  let grid = '';
+  for (let i = 0; i <= 4; i++) { const v = lo + ((hi - lo) * i) / 4, y = Y(v); grid += `<line x1="${P.l}" x2="${W - P.r}" y1="${y}" y2="${y}" stroke="var(--line)"/><text x="${W - P.r + 8}" y="${y + 4}" font-size="11" fill="var(--muted)">${usd(v)}</text>`; }
+  for (let i = 0; i <= 5; i++) { const t = t0 + ((t1 - t0) * i) / 5; const d = new Date(t); grid += `<text x="${X(t)}" y="${H - 6}" font-size="11" fill="var(--muted)" text-anchor="${i === 0 ? 'start' : i === 5 ? 'end' : 'middle'}">${chartDays === 1 ? d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : d.toLocaleDateString([], chartDays > 60 ? { month: 'short', year: '2-digit' } : { month: 'short', day: 'numeric' })}</text>`; }
+  svg.innerHTML = `<defs><linearGradient id="gf" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${up ? '#16a34a' : '#dc2626'}" stop-opacity=".18"/><stop offset="1" stop-color="${up ? '#16a34a' : '#dc2626'}" stop-opacity="0"/></linearGradient></defs>
+    ${grid}<polygon fill="url(#gf)" points="${X(t0)},${H - P.b} ${line} ${X(t1)},${H - P.b}"/><polyline fill="none" stroke="${col}" stroke-width="2" points="${line}"/>
+    <line id="cx" y1="${P.t}" y2="${H - P.b}" stroke="var(--muted)" stroke-dasharray="3 3" opacity="0"/><circle id="cd" r="4" fill="${col}" opacity="0"/>`;
+  svg.onmousemove = (e) => {
+    const r = svg.getBoundingClientRect(), mx = ((e.clientX - r.left) / r.width) * W;
+    let best = pts[0]; for (const p of pts) if (Math.abs(X(p.t) - mx) < Math.abs(X(best.t) - mx)) best = p;
+    const x = X(best.t), y = Y(best.price);
+    $('#cx').setAttribute('x1', x); $('#cx').setAttribute('x2', x); $('#cx').setAttribute('opacity', 1);
+    $('#cd').setAttribute('cx', x); $('#cd').setAttribute('cy', y); $('#cd').setAttribute('opacity', 1);
+    tip.style.display = 'block';
+    tip.innerHTML = `<b>${usd(best.price)}</b><br>${new Date(best.t).toLocaleString()}${best.cap ? '<br>Cap ' + usd(best.cap, { compact: true }) : ''}`;
+    const px = (x / W) * r.width; tip.style.left = Math.min(px + 14, r.width - 170) + 'px'; tip.style.top = (y / H) * r.height + 'px';
+  };
+  svg.onmouseleave = () => { tip.style.display = 'none'; $('#cx').setAttribute('opacity', 0); $('#cd').setAttribute('opacity', 0); };
+}
+
+// ---------- other coin detail ----------
+const fmtDate = (iso) => iso ? new Date(iso).toLocaleDateString([], { year: 'numeric', month: 'short', day: 'numeric' }) : '—';
+function renderCoin(id) {
+  const c = findCoin(id);
+  if (!c) {
+    if (!LISTED && S.listedCount) { $('#app').innerHTML = '<div class="empty">Loading…</div>'; loadListed().then(() => { if (pageKey() === 'coin-' + id) renderCoin(id); }); return; }
+    // An older link or watchlist entry may use CoinPaprika's id for a coin TrueCap now lists in full.
+    fetch('/api/paprika-id?id=' + encodeURIComponent(id)).then((r) => r.json()).then((j) => {
+      if (j.id && findCoin(j.id)) { if (watch.has(id)) { watch.delete(id); watch.add(j.id); LS.set('xbtcap.watch', [...watch]); } go(coinPath(findCoin(j.id)), true); }
+      else go('/', true);
+    }).catch(() => { go('/', true); });
+    return;
+  }
+  const isListed = c.tier === 'listed';
+  $('#app').innerHTML = `
+    <div class="crumb"><a href="/">Cryptocurrencies</a> › ${esc(c.name)}</div>
+    <div class="dgrid"><div>
+      <div class="dname">${avatar(c)} ${esc(c.name)} <small>${esc(c.symbol.toUpperCase())}</small> <span class="tag ghost">#${c.rank}</span> ${starBtn(c.id, true)}</div>
+      <div class="dprice"><span id="dprice" data-id="${esc(c.id)}">${usd(c.current_price)}</span>${liveBadge(c.id)}</div><div><span id="dchg">${pct(c.price_change_percentage_24h_in_currency)}</span> <span style="color:var(--muted)">(24h)</span></div>
+      <div class="stats">
+        <div class="card"><div class="k">Market cap</div><div class="v" id="dcap">${big(c.market_cap)}</div></div>
+        <div class="card"><div class="k">Fully diluted</div><div class="v">${big(c.fully_diluted_valuation)}</div></div>
+        <div class="card"><div class="k">Volume (24h)</div><div class="v">${big(c.total_volume)}</div></div>
+        <div class="card"><div class="k">Vol / Mkt cap</div><div class="v">${c.market_cap ? ((c.total_volume / c.market_cap) * 100).toFixed(2) + '%' : '—'}</div></div>
+        <div class="card"><div class="k">Circulating supply</div><div class="v">${num(c.circulating_supply)}</div>
+          ${c.max_supply ? `<div class="bar" style="width:100%;margin-top:8px"><i style="width:${Math.min(100, (c.circulating_supply / c.max_supply) * 100)}%"></i></div>` : ''}</div>
+        <div class="card"><div class="k">Max supply</div><div class="v">${c.max_supply ? num(c.max_supply) : '∞'}</div><div class="s" style="color:var(--muted)">Total ${num(c.total_supply)}</div></div>
+      </div>
+      ${isListed ? `<p style="color:var(--muted);font-size:12px;margin:8px 2px 0">${c.priceSource === 'TrueCap' ? `Price: ${esc(S.siteName || 'TrueCap')}'s average across the exchanges it reads (updated every 2 minutes).` : 'Price: CoinPaprika\'s (updated every 10 minutes).'} Market cap, supply and volume: CoinPaprika.</p>` : ''}
+      ${c.supplySource === 'TrueCap' ? `<p style="color:var(--muted);font-size:12px;margin:8px 2px 0">Circulating supply is ${esc(S.siteName || 'TrueCap')}'s own figure, from ${esc(c.ownSupplySource)}${c.cgCirculating ? ` (CoinGecko's: ${num(c.cgCirculating)})` : ''}.</p>` : ''}
+      <div id="extra"><div class="note" style="color:var(--muted)">Loading more details…</div></div>
+    </div><div>
+      <h2 style="margin:0">${esc(c.symbol.toUpperCase())} price</h2>
+      <div id="xchart"></div>
+      <div id="mkts"></div>
+    </div></div>`;
+  new XChart($('#xchart'), {
+    key: c.id, hasVolume: true, timeframe: '1h', timeframes: CANDLE_SIZES,
+    load: (tf) => loadCandles(c.id, tf),
+  });
+  loadCoinDetail(c);
+  syncLive();
+}
+async function loadCoinDetail(c) {
+  const id = c.id;
+  let d;
+  try {
+    const r = await fetch(`/api/coin/${encodeURIComponent(id)}`);
+    d = await r.json();
+    if (!r.ok) throw new Error(d.error);
+  } catch (e) {
+    if (pageKey() === 'coin-' + id) $('#extra').innerHTML = `<div class="note">${esc(e.message || 'Could not load details.')} <a href="/coin/${esc(id)}" onclick="renderCoin('${esc(id)}');return false"><u>Retry</u></a></div>`;
+    return;
+  }
+  if (pageKey() !== 'coin-' + id) return;
+  const desc = d.description || '';
+  const short = desc.length > 420 ? desc.slice(0, 420).replace(/\s+\S*$/, '') + '…' : desc;
+  $('#extra').innerHTML = `
+    <div class="stats">
+      <div class="card"><div class="k">All-time high</div><div class="v">${usd(d.ath)}</div><div class="s">${pct(d.athChange)} <span style="color:var(--muted)">· ${fmtDate(d.athDate)}</span></div></div>
+      <div class="card"><div class="k">All-time low</div><div class="v">${usd(d.atl)}</div><div class="s">${pct(d.atlChange)} <span style="color:var(--muted)">· ${fmtDate(d.atlDate)}</span></div></div>
+      <div class="card"><div class="k">24h range</div><div class="v" style="font-size:14px">${usd(d.low24)} – ${usd(d.high24)}</div></div>
+      <div class="card"><div class="k">30d / 1y change</div><div class="v" style="font-size:14px">${pct(d.change30d)} / ${pct(d.change1y)}</div></div>
+    </div>
+    ${d.statsSource === 'CoinPaprika' ? `<p style="color:var(--muted);font-size:12px;margin:6px 2px 0">All-time high and the 30-day / 1-year change come from CoinPaprika.</p>` : ''}
+    ${d.statsSource === 'TrueCap' ? `<p style="color:var(--muted);font-size:12px;margin:6px 2px 0">All-time high and low and the 30-day / 1-year change come from ${esc(S.siteName || 'TrueCap')}'s price history (closing prices${d.historySince ? `, since ${fmtDate(d.historySince)}` : ''}).</p>` : ''}
+    ${desc ? `<div class="note"><h3>About ${esc(d.name)}</h3>
+      <p id="desc">${esc(short)}</p>
+      ${desc.length > short.length ? `<p><a href="#" id="more"><u>Read more</u></a></p>` : ''}
+      <div class="kv" style="margin-top:8px">
+        ${d.homepage ? `<span>Website</span><span><a href="${esc(d.homepage)}" target="_blank" rel="noopener"><u>${esc(new URL(d.homepage).host)}</u></a></span>` : ''}
+        ${d.explorers.map((u, i) => { try { return `<span>${i ? '' : 'Explorers'}</span><span><a href="${esc(u)}" target="_blank" rel="noopener"><u>${esc(new URL(u).host)}</u></a></span>`; } catch { return ''; } }).join('')}
+        ${d.categories.length ? `<span>Categories</span><span>${d.categories.map(esc).join(', ')}</span>` : ''}
+        ${d.genesis ? `<span>Launched</span><span>${fmtDate(d.genesis)}</span>` : ''}
+      </div></div>` : ''}`;
+  const more = $('#more');
+  if (more) more.onclick = (e) => { e.preventDefault(); $('#desc').textContent = desc; more.parentNode.remove(); };
+  $('#mkts').innerHTML = `
+    <h2>Markets</h2>
+    <div class="tablewrap"><table class="cmp">
+      <thead><tr><th class="l">Exchange</th><th class="l">Pair</th><th>Price</th><th>Volume (24h)</th>${d.marketsSource === 'TrueCap' ? '' : '<th class="l">Trust</th>'}</tr></thead>
+      <tbody>${d.tickers.map((t) => `<tr>
+        <td class="l">${t.url ? `<a href="${esc(t.url)}" target="_blank" rel="noopener"><b>${esc(t.exchange)}</b></a>` : `<b>${esc(t.exchange)}</b>`}</td>
+        <td class="l">${esc(t.pair)}</td><td>${usd(t.priceUsd)}</td><td><span class="full">${big(t.volumeUsd)}</span><span class="short">${usd(t.volumeUsd, { compact: true })}</span></td>
+        ${d.marketsSource === 'TrueCap' ? '' : `<td class="l">${t.trust ? `<span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${t.trust === 'green' ? 'var(--up)' : t.trust === 'yellow' ? '#eab308' : 'var(--down)'}"></span>` : '—'}</td>`}</tr>`).join('') || '<tr><td colspan="5" class="l">No markets reported.</td></tr>'}</tbody>
+    </table></div>
+    ${d.marketsSource === 'TrueCap'
+    ? `<p style="color:var(--muted);font-size:12px">Its biggest markets on the exchanges ${esc(S.siteName || 'TrueCap')} reads, from their 24h price lists. <a href="https://coinpaprika.com/coin/${esc(d.pid)}/" target="_blank" rel="noopener"><u>View on CoinPaprika</u></a></p>`
+    : `<p style="color:var(--muted);font-size:12px">Top markets by 24h volume, from CoinGecko. <a href="https://www.coingecko.com/en/coins/${esc(id)}" target="_blank" rel="noopener"><u>View on CoinGecko</u></a></p>`}`;
+}
+
+// ---------- routing ----------
+function route() {
+  if (!S || S.status !== 'ok') return;
+  const h = pageKey();
+  if (location.pathname !== '/' && !h) { history.replaceState({}, '', '/'); } // an unknown address: show the list
+  $('#nav-home').classList.toggle('on', !h || h.startsWith('coin-'));
+  $('#nav-xbt').classList.toggle('on', h === 'xbt');
+  const site = S.siteName || 'TrueCap';
+  if (h === 'xbt') { document.title = `XBT price, market cap & chart: Bitcoin BLAKE2b at full supply | ${site}`; renderXbt(); }
+  else if (h.startsWith('coin-')) { const c = findCoin(h.slice(5)); document.title = c ? `${c.name} (${c.symbol.toUpperCase()}) price, market cap & chart | ${site}` : site; renderCoin(h.slice(5)); }
+  else { document.title = `${site}: crypto prices & market caps, with XBT at full supply`; renderList(); }
+}
+async function load(first) {
+  try {
+    const prev = S;
+    const r = await fetch('/api/snapshot'); S = await r.json();
+    if (LISTED && S.status === 'ok') loadListed().then(() => { if (!pageKey()) renderList(); });
+    if (S.status !== 'ok') { $('#app').innerHTML = `<div class="empty">${S.status === 'error' ? 'Could not load data: ' + esc(S.error) : 'Fetching first prices…'}</div>`; setTimeout(load, 3000); return; }
+    renderChrome();
+    const h = pageKey();
+    if (first || !prev || prev.status !== 'ok' || !h) route();   // the list redraws
+    else refreshDetail(prev);   // a coin page stays put; only its price, change and chart move
+    startLive();
+  } catch (e) { if (!S || S.status !== 'ok') $('#app').innerHTML = `<div class="empty">Server unreachable.</div>`; }
+}
+
+// ---------- live prices ----------
+// The server pushes new prices as trades happen over /api/live: every coin Kraken or
+// Coinbase lists, plus XBT. Every other coin moves when the server's regular refresh lands.
+const LIVE = {}; // coin id -> { p, t, src }
+const LIVE_SRC = { Kraken: 'Kraken', Coinbase: 'Coinbase', Gate: 'Gate.io', Binance: 'Binance', Bybit: 'Bybit', exchanges: 'XBT exchanges', demo: 'demo data' };
+// "Binance+Coinbase+Kraken" -> "blended from Binance, Coinbase and Kraken"
+function liveFrom(src) {
+  const names = String(src).split('+').map((s) => LIVE_SRC[s] || s);
+  if (names.length < 2) return 'from ' + names[0];
+  return `blended from ${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}, weighted by their trading volume`;
+}
+function liveBadge(id) {
+  const c = S && S.coins.find((k) => k.id === id);
+  const src = (LIVE[id] && LIVE[id].src) || (c && c.live);
+  return `<span class="livebadge" id="dlive"${src ? '' : ' hidden'} title="${src ? `Updates as trades happen (${esc(liveFrom(src))})` : ''}"><i></i>LIVE</span>`;
+}
+function applyPrice(c, p) {
+  if (!c || !(p > 0) || !(c.current_price > 0)) return false;
+  const k = p / c.current_price;
+  if (k === 1) return false;
+  const adj = (v) => (v == null || !isFinite(v) ? v : ((1 + v / 100) * k - 1) * 100);
+  c.current_price = p;
+  if (c.market_cap != null) c.market_cap *= k;
+  if (c.fully_diluted_valuation != null) c.fully_diluted_valuation *= k;
+  for (const f of ['1h', '24h', '7d']) c[`price_change_percentage_${f}_in_currency`] = adj(c[`price_change_percentage_${f}_in_currency`]);
+  return true;
+}
+function flash(el, dir) {
+  if (!el || !dir) return;
+  el.classList.remove('flash-up', 'flash-down'); void el.offsetWidth; el.classList.add('flash-' + dir);
+}
+// Show coin `c`'s current numbers wherever it is on screen.
+function paint(c, old) {
+  const dir = old > 0 && c.current_price !== old ? (c.current_price > old ? 'up' : 'down') : '';
+  const tr = document.querySelector(`tr.coin[data-id="${CSS.escape(c.id)}"]`);
+  if (tr) {
+    const pc = tr.querySelector('.c-price');
+    pc.innerHTML = priceCell(c); flash(pc, dir);
+    tr.querySelector('.c-1h').innerHTML = pct(c.price_change_percentage_1h_in_currency);
+    tr.querySelector('.c-24h').innerHTML = pct(c.price_change_percentage_24h_in_currency);
+    tr.querySelector('.c-7d').innerHTML = pct(c.price_change_percentage_7d_in_currency);
+    tr.querySelector('.c-cap').innerHTML = capCell(c);
+  }
+  if (c.isXbt) { const v = $('#xbtcard .v'); if (v) v.textContent = usd(c.current_price); }
+  const dp = document.querySelector(`#dprice[data-id="${CSS.escape(c.id)}"]`);
+  if (dp) {
+    dp.textContent = usd(c.current_price); flash(dp, dir);
+    $('#dchg').innerHTML = pct(c.price_change_percentage_24h_in_currency);
+    const cap = $('#dcap'); if (cap) cap.textContent = big(c.market_cap);
+    const b = $('#dlive'), src = (LIVE[c.id] && LIVE[c.id].src) || c.live;
+    if (b && src) { b.hidden = false; b.title = `Updates as trades happen (${liveFrom(src)})`; }
+    const ch = $('#xchart'); if (ch && ch._xchart) ch._xchart.tick(c.current_price);
+  }
+}
+function refreshDetail(prev) {
+  const h = pageKey();
+  const id = h === 'xbt' ? S.xbt.coin.id : h.startsWith('coin-') ? h.slice(5) : null;
+  const c = h === 'xbt' ? S.xbt.coin : findCoin(id);
+  if (!c) return;
+  if (c.tier === 'listed') { const was = c.current_price; loadListed().then(() => { const n = findCoin(id); if (n) paint(n, was); }); return; }
+  const was = (prev.coins || []).find((k) => k.id === id);
+  paint(c, was && was.current_price);
+}
+function onLive(msg) {
+  for (const [id, p] of Object.entries(msg.p || {})) {
+    const prevT = LIVE[id] && LIVE[id].t;
+    if (prevT && msg.t < prevT) continue;
+    LIVE[id] = { ...LIVE[id], p, t: msg.t };
+    if (!S || S.status !== 'ok') continue;
+    const c = S.coins.find((k) => k.id === id);
+    if (!c) continue;
+    const old = c.current_price;
+    if (c.isXbt && S.xbt.coin !== c) applyPrice(S.xbt.coin, p);
+    applyPrice(c, p);
+    paint(c, old);
+    if (c.current_price !== old && $('#app .movers')) scheduleMovers();
+  }
+}
+function onLiveSrc(map) {
+  for (const [id, src] of Object.entries(map)) LIVE[id] = { ...LIVE[id], src };
+}
+// One connection per page, for just the coins on screen. Re-opened when they change,
+// closed while the tab is hidden (to save data), and opened again when it's back.
+let liveES = null, liveKey = '';
+function liveIds() {
+  const h = pageKey();
+  if (h === 'xbt') return [S.xbt.coin.id];
+  if (h.startsWith('coin-')) return [h.slice(5)];
+  if ($('#app .movers')) return []; // top movers can come from any listed coin: follow them all
+  const ids = [...document.querySelectorAll('tr.coin[data-id]')].map((tr) => tr.dataset.id);
+  if (S && S.xbt && S.xbt.coin && !ids.includes(S.xbt.coin.id)) ids.push(S.xbt.coin.id); // the XBT card
+  return ids;
+}
+function syncLive() {
+  if (!window.EventSource || !S || S.status !== 'ok' || document.hidden) return;
+  const key = liveIds().join(',');
+  if (key === liveKey && liveES) return;
+  if (liveES) liveES.close();
+  liveKey = key;
+  liveES = new EventSource('/api/live?ids=' + encodeURIComponent(key));
+  liveES.addEventListener('p', (e) => { try { onLive(JSON.parse(e.data)); } catch { /* skip a bad message */ } });
+  liveES.addEventListener('s', (e) => { try { onLiveSrc(JSON.parse(e.data)); } catch { /* skip */ } });
+  liveES.addEventListener('snap', () => load());   // the server just refreshed every coin
+}
+function startLive() { syncLive(); }
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { if (liveES) { liveES.close(); liveES = null; } }
+  else load();   // catch up, then reconnect
+});
+// ---------- light / dark ----------
+const darkMQ = window.matchMedia('(prefers-color-scheme: dark)');
+const isDark = () => (document.documentElement.getAttribute('data-theme') || (darkMQ.matches ? 'dark' : 'light')) === 'dark';
+function syncThemeBtn() {
+  const d = isDark(), b = $('#theme');
+  b.textContent = d ? '☀' : '☾';
+  b.title = d ? 'Switch to light mode' : 'Switch to dark mode';
+  b.setAttribute('aria-label', b.title);
+}
+$('#theme').onclick = () => {
+  const next = isDark() ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', next);
+  try { localStorage.setItem('truecap.theme', next); } catch {}
+  syncThemeBtn(); window.dispatchEvent(new Event('themechange'));
+};
+darkMQ.addEventListener('change', () => { syncThemeBtn(); window.dispatchEvent(new Event('themechange')); });
+syncThemeBtn();
+
+// ---------- visit counting (no cookies; see /stats) ----------
+let firstHit = true;
+function track() {
+  try {
+    if (localStorage.getItem('truecap.notrack') === '1') return;
+    const h = pageKey();
+    const body = JSON.stringify({ p: h || 'home', r: firstHit ? document.referrer : location.href, m: matchMedia('(max-width: 760px)').matches });
+    firstHit = false;
+    if (!(navigator.sendBeacon && navigator.sendBeacon('/api/hit', body))) fetch('/api/hit', { method: 'POST', body, keepalive: true });
+  } catch { /* counting must never break the site */ }
+}
+track();
+$('#q').addEventListener('input', (e) => { query = e.target.value.trim().toLowerCase(); page = 1; if (pageKey()) go('/'); else renderList(); });
+load(true);
+setInterval(load, 60000);
+</script>
+</body>
+</html>
