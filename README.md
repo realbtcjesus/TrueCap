@@ -2,7 +2,7 @@
 
 **Live site: https://truecap.net**
 
-TrueCap is a crypto market-cap site in the style of CoinMarketCap. It lists the top 250 coins and includes **XBT** (the BLAKE2b proof-of-work chain that split from BTC at block 961,632) with its **full on-chain supply**.
+TrueCap is a crypto market-cap site in the style of CoinMarketCap. It lists about 1,330 coins (every coin worth at least $1M in CoinPaprika's top 2,000) and includes **XBT** (the BLAKE2b proof-of-work chain that split from BTC at block 961,632) with its **full on-chain supply**.
 
 CoinMarketCap and CoinGecko don't list XBT at all, and the site that does (CoinCarp) shows about 20,067 coins in circulation instead of about 20.1 million, so its market cap is about 1,000× too low. TrueCap works out XBT's price and supply itself.
 
@@ -13,7 +13,7 @@ It's plain Node.js 18 or newer, with no packages to install and no outside chart
 ## What's on the site
 
 ### The coin list
-- The top 250 coins by market cap, with XBT ranked among them.
+- About 1,330 coins ranked by market cap, with XBT ranked among them: the top 250 in full (live prices, stored history, own descriptions), and the rest as the "listed tier" (see below).
 - Price, 1h / 24h / 7d change, market cap, 24h volume, circulating supply (with a bar showing how much of the maximum exists so far), and a 7-day mini-chart.
 - Click a column heading to sort. The search box searches by name or ticker.
 - **Watchlist:** click ☆ on any coin, then use the **★ Watchlist** tab. It's saved in the visitor's browser.
@@ -71,7 +71,7 @@ TrueCap is gradually moving off CoinGecko (see "The plan" below). Right now:
 - **Total 24h volume:** TrueCap's own count across 28 exchanges plus DEXs (see "TrueCap's own volume" below).
 - **Still from CoinGecko:**
   - each coin's 24h volume;
-  - supply, names, coin descriptions and links, and the coin-page markets table;
+  - supply for the coins TrueCap has no free source for (see "TrueCap's own supply figures"), and coin names;
   - which coins are in the top 250;
   - prices for the coins no tracked exchange lists, which are mostly tokenized funds, stocks, gold and stablecoins.
 - **Safety check:** while the paid CoinGecko plan updates every minute, TrueCap compares each of its own % changes with CoinGecko's.
@@ -79,9 +79,9 @@ TrueCap is gradually moving off CoinGecko (see "The plan" below). Right now:
   - Each such case is listed in a private report at **/api/selfcheck**, which uses the same password as the stats page. The report also shows how many coins use TrueCap's own numbers, the typical difference from CoinGecko's, the chart history fill, and disk use.
 - **The plan:**
   1. Own prices, changes, ranks, charts, all-time highs, totals and logos. **Done.**
-  2. Own volume, counting each trade once across 14 exchanges plus decentralized exchanges, with a helper server in Frankfurt for the exchanges that block US servers. **Round 1 built** (volume, helper, CoinPaprika cross-check); round 2 is steadier blended prices and deeper Binance charts.
-  3. Own supply for the biggest 30–50 coins, where a reliable public source exists, with CoinGecko as the backup.
-  4. Coin pages: links, categories and markets kept on TrueCap, and TrueCap's own descriptions over time.
+  2. Own volume, counting each trade once across 28 exchanges plus decentralized exchanges, with a helper server in Frankfurt for the exchanges that block US servers; steadier blended prices; deeper Binance charts. **Done.**
+  3. Own supply for the coins free public sources cover, with CoinGecko as the backup. **Done** (see "TrueCap's own supply figures").
+  4. Coin pages: TrueCap's own descriptions, links and categories, its own markets table, and its own all-time highs and lows. **Done** (see "Coin pages").
   5. Keep CoinGecko only for spotting which coins belong in the top 250, checked once a day, and move to CoinGecko's free plan before the paid year ends.
 
 ### TrueCap's own volume
@@ -106,7 +106,7 @@ Binance, Bybit, KuCoin and Ourbit refuse servers in the US, where truecap.net ru
 Any other exchange that starts refusing US servers is read through the helper automatically. The helper has no web pages, and answers only requests carrying the shared password (`RELAY_KEY`). Without it, everything else keeps working; Binance and Bybit are just left out.
 
 ### CoinPaprika cross-check
-CoinPaprika's free list of the top 2,000 coins (every 10 minutes) and its market totals (every 30 minutes), no key needed, about 5,800 of the free plan's 20,000 requests a month. It's a second opinion in the self-check report: coins whose price differs by more than 5%, the typical price difference, and how TrueCap's total market cap and volume compare. Nothing on the site uses it yet.
+CoinPaprika's free list of the top 2,000 coins (every 10 minutes) and its market totals (every 30 minutes), no key needed, about 5,800 of the free plan's 20,000 requests a month. It's a second opinion in the self-check report (coins whose price differs by more than 5%, the typical price difference, and how TrueCap's total market cap and volume compare), and the source of the listed tier below.
 
 ### The listed tier (coins beyond the top 250)
 Beyond the top 250, TrueCap lists the rest of CoinPaprika's top 2,000 in the same list, ranked by market cap (100 per page; search covers them all).
@@ -114,7 +114,7 @@ Beyond the top 250, TrueCap lists the rest of CoinPaprika's top 2,000 in the sam
 - **Price:** TrueCap's own, a volume-weighted average of the coin's pairs on the exchanges TrueCap reads for volume (every 2 minutes), when they trade it for at least $5,000 a day. Otherwise CoinPaprika's (every 10 minutes).
 - **Market cap, supply, volume:** CoinPaprika's (market cap = price × supply). Each coin page says where its numbers come from.
 - **1h / 24h / 7d change and sparklines:** from a small price record TrueCap keeps for these coins (every 5 minutes for 3 hours, hourly for 8 days, in `listed-prices.json`). Until it covers a period, CoinPaprika's change is shown; sparklines appear once 6 hours are recorded.
-- **Coin pages:** description, links and categories from CoinPaprika, the coin's biggest markets on TrueCap's exchanges, and the all-time high and 30-day / 1-year change from CoinPaprika. Fetched once and kept on disk (`listed/`), refreshed every 14 days.
+- **Coin pages:** description, links and categories from CoinPaprika, the coin's markets on TrueCap's exchanges (up to 60, the 15 biggest shown first with a "Show all" button), and the all-time high and 30-day / 1-year change from CoinPaprika. Fetched once and kept on disk (`listed/`), refreshed every 14 days.
 - **Charts:** the coin's candles from Coinbase, Gate.io or Kraken when one of them trades it (all 8 sizes, fetched when viewed). Otherwise CoinPaprika's daily prices for the last year (1D, 1W) and TrueCap's own record (1H, 4H).
 - **Moving up:** when a coin enters CoinGecko's top 250 it moves to the full tier automatically (live price, stored history), and old links and watchlist entries follow it.
 - **Totals:** the total market cap counts every listed coin. Top movers stay among the top 250.
@@ -130,12 +130,13 @@ For the coins free public sources cover (no sign-ups), the circulating supply, a
 - Each coin page says when its supply is TrueCap's, and shows CoinGecko's for comparison.
 
 ### Coin pages
-The 250 main coins' pages no longer load anything from CoinGecko when opened (`coinPages.source`):
-- **About:** short descriptions and links written for TrueCap in `coin-info.json`, each checked against the project's own website, CoinGecko and CoinPaprika, keeping only facts and links the sources agree on. Usually 2–3 sentences, longer where a project needs more explaining. A coin not in the file (e.g. one that just entered the top 250) shows CoinPaprika's description, or CoinGecko's while TrueCap still uses it (`coinPages.coinGeckoFallback`). The page says where its text comes from.
-- **Markets:** the coin's 15 biggest pairs on the 28 exchanges TrueCap reads (updated every 2 minutes).
+The top 250 coins' pages no longer load anything from CoinGecko when opened (`coinPages.source`):
+- **About:** short descriptions and links written for TrueCap in `coin-info.json` (248 coins, checked Dec 30, 2026), keeping only facts and links the sources agree on. The top ~100 were checked against both CoinGecko and CoinPaprika; for the rest, CoinPaprika's text couldn't be fetched at the time (it limits requests), so they were written from CoinGecko's material and known facts, leaving out anything unconfirmed. Usually 2–3 sentences, longer where a project needs more explaining. A coin not in the file (e.g. one that just entered the top 250) shows CoinPaprika's description, or CoinGecko's while TrueCap still uses it (`coinPages.coinGeckoFallback`). The page says where its text comes from.
+- **Markets:** every pair the coin trades in on the 28 exchanges TrueCap reads (updated every 2 minutes, up to 200). The 15 biggest are shown first, and a "Show all markets" button opens the rest.
 - **All-time high / low, 30-day / 1-year change:** TrueCap's price history. Where it doesn't reach back far enough, the all-time high and changes come from CoinPaprika, and the low card reads "Lowest since [date]" instead of claiming an all-time low.
 - **Charts for coins no exchange trades** (mostly tokenized funds): TrueCap's recorded prices, with CoinPaprika's daily prices before that (`coinPages.chartFallback`).
 - **To edit a description:** change the coin's entry in `coin-info.json` (keys: `about`, `website`, `explorers`, `links`, `categories`, `launched`, `checked`) and upload it; no restart needed.
+- **Your own text wins:** a coin in `descriptionOverrides` (in `config.json`) shows that text instead, marked "Written by TrueCap". This is where Spamcoin's (SPM) description lives. The XBT page has its own text and isn't affected by any of this.
 
 ### Page addresses
 Every page has its own address: `truecap.net/` (the list), `truecap.net/coin/<id>` (e.g. `/coin/solana`, or `/coin/shfl-shuffle` for a listed-tier coin) and `truecap.net/xbt`.
@@ -146,8 +147,8 @@ Every page has its own address: `truecap.net/` (the list), `truecap.net/coin/<id
 ### Top movers
 At the top of the home page: the 5 biggest gainers and 5 biggest losers over 24h or 7d, among listed coins with at least $250K of 24h trading volume. It updates live: as prices stream in, the panel re-sorts itself (at most every 2 seconds), so coins can move in and out of the top 5 without a refresh.
 
-### Other coin pages
-Fetched when someone opens the page, then kept for about 10 minutes. The all-time high and low and the 30-day and 1-year changes come from TrueCap's price history where it reaches back far enough (see above), and the 24h range from TrueCap's own prices. From CoinGecko: the top 25 markets (with CoinGecko's trust rating for each exchange), a short description (or your own, from `descriptionOverrides`), and links.
+### Going back to CoinGecko's coin pages
+Setting `coinPages.source` to `"coingecko"` brings back the old coin pages: fetched from CoinGecko when someone opens the page (kept for about 10 minutes), with CoinGecko's top 25 markets and trust ratings, its description (or your own, from `descriptionOverrides`) and links. The all-time high and low, the 30-day and 1-year changes and the 24h range still come from TrueCap's own prices where they reach back far enough. Setting `coinPages.chartFallback` to `"coingecko"` does the same for charts of coins no exchange trades.
 
 ### Advanced charts (every coin)
 - **Candle sizes on every chart:** 1m, 5m, 15m, 30m, 1H, 4H, 1D and 1W, as candles or a line. The size a visitor picks is remembered for every chart.
@@ -254,7 +255,7 @@ Set on Render as the environment variable `COINGECKO_API_KEY`. The site works ou
 | `siteName` | The name in the logo, browser tab title and footer. A trailing "Cap" is highlighted in gold. |
 | `nameOverrides` | Display names for CoinGecko coins, by CoinGecko id, e.g. `"bitcoin": "Spamcoin"` |
 | `symbolOverrides` | Display tickers, e.g. `"bitcoin": "spm"`. Searching still finds the original ticker. |
-| `descriptionOverrides` | Your own "About" text for a coin, in place of CoinGecko's |
+| `descriptionOverrides` | Your own "About" text for a coin, in place of the one in `coin-info.json` (or CoinPaprika's / CoinGecko's). Spamcoin's text is here. |
 | `xbtResources` | The wallets / spend / exchanges / explorers / learn lists on the XBT page, and the safety tips |
 | `refreshSeconds` | How often every coin's data refreshes from CoinGecko (60 = once a minute) |
 | `live` | Live prices: `enabled` (true / false), `maxDiffPct` (how far an exchange's price may be from CoinGecko's before it's ignored, default 10), `skipStablecoins`, `exclude` (CoinGecko ids never to stream), the Kraken, Coinbase, Gate.io, Binance and Bybit (with `minVolumeUsd`) and NonKYC feeds, `throttleMs` (most frequent update sent to pages, default 1000), and `pollSeconds` (how often to check Kraken when its stream isn't available, default 5) |
@@ -265,7 +266,7 @@ Set on Render as the environment variable `COINGECKO_API_KEY`. The site works ou
 | `listed` | The listed tier: `enabled`, `maxRank` (2000), `minMarketCapUsd` (1000000), `minVolumeUsd` (5000, for TrueCap's own price), `callsPerDay` (350), `skipWrapped` (true) |
 | `coinpaprika` | The CoinPaprika cross-check: `enabled`, `everySeconds` (default 600), `globalEverySeconds` (default 1800) |
 | `ownLogos` | `true`: serve coin logos from TrueCap (downloaded once, refreshed weekly); `false`: load them from CoinGecko |
-| `topCoins` | How many coins to list (default 250, including XBT) |
+| `topCoins` | How many coins to list in full, with live prices and stored history (default 250, including XBT). The listed tier comes on top of these. |
 | `xbt.name`, `xbt.symbol` | XBT's display name and ticker |
 | `xbt.marketCapSupply` | `"total"` (all coins mined so far) or `"max"` (21M) for XBT's market cap |
 | `xbt.markets` | The XBT exchanges and pairs used for the price. `"paused": true` keeps an exchange listed but out of the price. |
