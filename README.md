@@ -41,7 +41,7 @@ It's plain Node.js 18 or newer, with no packages to install and no outside chart
 - **Logo:** downloaded once from Neoxa, then kept on disk.
 
 ### Live prices
-- **Prices update live, with no page refresh,** for every coin that Kraken or Coinbase trades against the US dollar, or Gate.io against USDT, plus XBT. Once the Frankfurt helper is connected, Binance's and Bybit's USDT prices are added (see "The Frankfurt helper"). That's about 80% of the coins that aren't stablecoins (164 of 204 when this was written), including nearly all of the actively traded ones. When a trade happens:
+- **Prices update live, with no page refresh,** for every coin that Kraken or Coinbase trades against the US dollar, or Gate.io against USDT, plus XBT. Once the Frankfurt helper is connected, Binance's and Bybit's USDT prices are added (see "The Frankfurt helper"). **Blended:** when several exchanges have a price from the last 2 minutes, the price shown is their average weighted by trading volume, leaving out any exchange more than 1% from the rest, so one exchange's odd trade can't move it. The LIVE badge's hover lists the exchanges in the blend. (`live.blend`, `live.blendSeconds`, `live.outlierPct`.) That's about 80% of the coins that aren't stablecoins (164 of 204 when this was written), including nearly all of the actively traded ones. When a trade happens:
   - the price changes and flashes green or red;
   - the % changes and market cap update;
   - the newest chart candle moves.
