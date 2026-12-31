@@ -419,7 +419,29 @@ function renderChrome() {
 
 // ---------- list ----------
 const decOf = (c) => (DEC && DEC.coins && DEC.coins[c.id]) || null;
-const tokOf = (c) => (DEC && DEC.tokens && DEC.tokens[c.id]) || null;
+const tokOf = (c) => (DEC && DEC.tokens && DEC.tokens[c.id]) || autoTok(c);
+const ownChainOf = (c) => !!(DEC && DEC.ownChains && DEC.ownChains.includes(c.id));
+// The automatic contract check (server: lib/token-check.js), turned into a plain-English label.
+function autoTok(c) {
+  const a = DEC && DEC.auto && DEC.auto[c.id];
+  if (!a || (DEC.coins && DEC.coins[c.id]) || ownChainOf(c)) return null;
+  const site = S.siteName || 'TrueCap', when = DEC.autoAt ? new Date(DEC.autoAt).toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' }) : '';
+  if (a.unsupported || a.error) return { auto: true, control: a.unsupported ? `Contract not checked yet (it lives on ${a.chain}, which ${site} doesn't read yet)` : 'Contract could not be read on the last check', note: '', sources: [] };
+  const powers = [];
+  if (a.freeze) powers.push('freeze wallets');
+  if (a.seize) powers.push('take tokens from wallets');
+  if (a.mint) powers.push('create new tokens');
+  if (a.pause) powers.push('pause all transfers');
+  if (a.upgradeable) powers.push("replace the contract's code");
+  const list = powers.length > 1 ? powers.slice(0, -1).join(', ') + ' and ' + powers[powers.length - 1] : powers[0];
+  let control;
+  if (a.owner === 'renounced' && !a.upgradeable && !a.roles) control = powers.length ? `Ownership given up: the contract's admin functions (${list}) can no longer be used` : 'No one controls the contract: no admin functions, and ownership given up';
+  else if (powers.length) control = `An admin can ${list}`;
+  else control = a.roles ? 'No mint, freeze, pause or upgrade functions found, but the contract has admin roles' : 'No mint, freeze, pause or upgrade functions found in the contract';
+  const note = `Read automatically from the token's contract on ${a.chain}${when ? ' on ' + when : ''}.${a.otherChains ? ` Copies on ${a.otherChains} other blockchain${a.otherChains === 1 ? '' : 's'} may have different controls.` : ''} Automatic checks look for the standard function names, so a control with an unusual name can be missed.`;
+  const link = { Ethereum: 'https://etherscan.io/token/', 'BNB Chain': 'https://bscscan.com/token/', Base: 'https://basescan.org/token/', Arbitrum: 'https://arbiscan.io/token/', Polygon: 'https://polygonscan.com/token/', Avalanche: 'https://snowtrace.io/token/', 'OP Mainnet': 'https://optimistic.etherscan.io/token/', Solana: 'https://solscan.io/token/' }[a.chain];
+  return { auto: true, control, note, sources: link && a.address ? [['The contract on ' + a.chain, link + a.address]] : [] };
+}
 function loadDec() {
   if (DEC) return Promise.resolve(DEC);
   return fetch('/api/decentralization').then((r) => r.json()).then((j) => { DEC = j; return j; }).catch(() => null);
@@ -550,7 +572,7 @@ function rowHtml(c) {
     <td class="c-cap">${capCell(c)}</td>
     <td class="c-vol">${big(c.total_volume)}</td>
     <td class="c-sup"><div class="supply"><span>${num(sup)} ${esc(c.symbol.toUpperCase())}</span>${bar}</div></td>
-    <td class="c-dec">${decOf(c) ? `<span class="dec-badge" title="Decentralization score">${decOf(c).total}</span>` : tokOf(c) ? `<span style="color:var(--muted);font-size:12px" title="${esc(tokOf(c).control)}">Token</span>` : '<span style="color:var(--muted)">—</span>'}</td>
+    <td class="c-dec">${decOf(c) ? `<span class="dec-badge" title="Decentralization score">${decOf(c).total}</span>` : tokOf(c) ? `<span style="color:var(--muted);font-size:12px" title="${esc(tokOf(c).control)}">Token</span>` : ownChainOf(c) ? '<span style="color:var(--muted);font-size:12px" title="Has its own blockchain; score coming">Soon</span>' : '<span style="color:var(--muted)">—</span>'}</td>
     <td class="c-spark">${sparkSvg(c.sparkline_in_7d && c.sparkline_in_7d.price)}</td></tr>`;
 }
 
@@ -582,9 +604,10 @@ function decHtml(c) {
   const d = decOf(c), site = esc(S.siteName || 'TrueCap'), t = tokOf(c);
   if (!d && t) return `<div id="dec" class="dec"><h3>Decentralization <span class="tag ghost">Token</span></h3>
     <p style="margin:0 0 4px;color:var(--muted);font-size:12px">${esc(DEC.tokenLabel || 'Token on another blockchain: not scored on its own')}. What matters most for a token is who controls it.</p>
-    <p style="margin:6px 0 2px;font-weight:600">${esc(t.control)}</p><p style="margin:0">${esc(t.note)}</p>
+    <p style="margin:6px 0 2px;font-weight:600">${esc(t.control)}</p>${t.note ? `<p style="margin:0${t.auto ? ';color:var(--muted);font-size:12px' : ''}">${esc(t.note)}</p>` : ''}
     ${t.sources && t.sources.length ? `<p style="margin:8px 0 0;font-size:12px">Source: ${t.sources.map(([n, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener"><u>${esc(n)}</u></a>`).join(', ')}</p>` : ''}
     <p style="margin:8px 0 0;font-size:12px"><a href="/how-it-works#decentralization"><u>How the score works</u></a></p></div>`;
+  if (!d && ownChainOf(c)) return `<div id="dec" class="dec"><h3>Decentralization</h3><p style="margin:0;color:var(--muted)">${esc(c.name)} has its own blockchain. ${site} is researching its score now; scores are researched coin by coin. <a href="/how-it-works#decentralization"><u>How the score works</u></a></p></div>`;
   if (!d) return `<div id="dec" class="dec"><h3>Decentralization</h3><p style="margin:0;color:var(--muted)">${site} hasn't scored ${esc(c.name)} yet. Scores are researched coin by coin. <a href="/how-it-works#decentralization"><u>How the score works</u></a></p></div>`;
   const all = Object.values(DEC.coins).map((x) => x.total).sort((a, b) => b - a);
   const place = all.indexOf(d.total) + 1, n = all.length;
