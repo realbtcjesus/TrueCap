@@ -140,7 +140,23 @@ const volume = VOL.enabled === false ? null : require('./lib/volume')({
   fetchImpl, cfg: VOL, relay: RELAY, mock: MOCK,
   coins: () => (snapshot.coins || []).filter((c) => !c.isXbt).map((c) => ({ id: c.id, symbol: c.origSymbol || c.symbol, price: livePrice(c.id) || c.current_price })),
   known: () => (paprika ? paprika.list() : []),
+  skip: () => volumeSkips(),
 });
+// Exchanges left out of TrueCap's volume count, and so of its prices: those listed in volume.exclude (by
+// hand), and those the exchange check (lib/depth.js) finds reporting more than volume.suspectTurnover times
+// the typical exchange's trading per dollar of orders, a sign of inflated volume (volume.excludeSuspect).
+function volumeSkips() {
+  const out = {};
+  for (const k of VOL.exclude || []) out[k] = 'left out by hand (volume.exclude)';
+  if (VOL.excludeSuspect !== false) {
+    try {
+      const r = typeof depth !== 'undefined' && depth && depth.report();
+      for (const e of (r && r.exchanges) || []) if (e.turnoverVsTypical != null && e.turnoverVsTypical > (VOL.suspectTurnover || 5) && Object.keys(e.coins || {}).length >= 3)
+        out[e.key] = `reports ${e.turnoverVsTypical}× the typical exchange's trading per dollar of orders (exchange check)`;
+    } catch { /* no report yet */ }
+  }
+  return out;
+}
 const relayLive = live && !MOCK && RELAY.url && RELAY.key && VOL.helperLivePrices !== false
   ? require('./lib/relay-client')({ url: RELAY.url, key: RELAY.key, live }) : null;
 // TrueCap's own circulating supply for the coins free public sources cover (see lib/own-supply.js).

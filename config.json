@@ -62,7 +62,10 @@
     "listMinVolumeUsd": 10000,
     "maxSharePct": 40,
     "suspectTurnover": 5,
-    "listExclude": []
+    "listExclude": [
+      "Pionex",
+      "WEEX"
+    ]
   },
   "independence": {
     "_note": "TrueCap's own numbers. ownNumbers: prices from the live exchange streams, and 1h/24h/7d changes, 7-day sparklines and 24h high/low from TrueCap's own price history (kept in the data folder under coin-history). CoinGecko's figures fill in where TrueCap doesn't have them yet. checkAgainstCoinGecko: while CoinGecko updates every minute, show CoinGecko's figure if TrueCap's is far off, and list the difference at /api/selfcheck (same password as the stats page). Turn it off once CoinGecko only updates hourly.",
@@ -70,7 +73,7 @@
     "checkAgainstCoinGecko": true
   },
   "volume": {
-    "_note": "TrueCap's own 24h trading volume, counted from each exchange's full price list every everySeconds, plus DefiLlama's total for decentralized exchanges (DEXs). mode: \"check\" = count it and compare it with CoinGecko's in the self-check report, but keep showing CoinGecko's; \"total\" = show TrueCap's own total volume; \"all\" = also each coin's own volume, shown when it's between coinMinShare and coinMaxShare times CoinPaprika's figure for that coin (CoinGecko's if CoinPaprika doesn't list it); otherwise CoinPaprika's, then CoinGecko's, is shown. TrueCap's count leaves out DEXs, so a coin traded mostly there would look too small, and a count far above the backup usually means a different token with the same ticker got mixed in. TrueCap's figure is only shown while at least minExchanges exchanges answer; otherwise CoinGecko's is. Binance and Bybit (and any exchange that refuses US servers) are read through the Frankfurt helper: set RELAY_URL and RELAY_KEY on the hosting service. maxDiffPct: a pair whose price is further than this from the coin's TrueCap price is left out (usually a different coin with the same ticker).",
+    "_note": "TrueCap's own 24h trading volume, counted from each exchange's full price list every everySeconds, plus DefiLlama's total for decentralized exchanges (DEXs). mode: \"check\" = count it and compare it with CoinGecko's in the self-check report, but keep showing CoinGecko's; \"total\" = show TrueCap's own total volume; \"all\" = also each coin's own volume, shown when it's between coinMinShare and coinMaxShare times CoinPaprika's figure for that coin (CoinGecko's if CoinPaprika doesn't list it); otherwise CoinPaprika's, then CoinGecko's, is shown. TrueCap's count leaves out DEXs, so a coin traded mostly there would look too small, and a count far above the backup usually means a different token with the same ticker got mixed in. TrueCap's figure is only shown while at least minExchanges exchanges answer; otherwise CoinGecko's is. Binance and Bybit (and any exchange that refuses US servers) are read through the Frankfurt helper: set RELAY_URL and RELAY_KEY on the hosting service. maxDiffPct: a pair whose price is further than this from the coin's TrueCap price is left out (usually a different coin with the same ticker). Since Dec 31, 2026, exchanges the exchange check finds reporting more than suspectTurnover times the typical exchange's trading per dollar of orders (a sign of inflated volume, on at least 3 of the checked coins) are left out of the count and of prices (excludeSuspect), and so is any exchange key in exclude.",
     "mode": "all",
     "coinMinShare": 0.25,
     "coinMaxShare": 3,
@@ -109,7 +112,10 @@
     ],
     "defillama": "https://api.llama.fi/overview/dexs?excludeTotalDataChart=true&excludeTotalDataChartBreakdown=true",
     "dexEverySeconds": 900,
-    "helperLivePrices": true
+    "helperLivePrices": true,
+    "excludeSuspect": true,
+    "suspectTurnover": 5,
+    "exclude": []
   },
   "coinpaprika": {
     "_note": "CoinPaprika's free list of the top 2,000 coins (every everySeconds) and its market-wide totals (every globalEverySeconds), used as a second opinion in the self-check report. No key needed; about 5,800 of the free plan's 20,000 requests a month.",
