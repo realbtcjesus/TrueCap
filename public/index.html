@@ -790,7 +790,7 @@ function srcLine(c) {
     : c.supplySource === 'Consensus' ? `${esc(names(c.supplyAgree || []))} agree (within 2%)`
     : c.supplySource === 'Disputed' ? `the referees disagree, so this is the middle of their figures (${Object.entries(c.supplyOpinions || {}).map(([k, v]) => esc(k) + ': ' + num(v)).join(', ')})`
     : esc(c.supplySource || 'CoinGecko') + "'s";
-  const tot = c.chainTotal ? ` Total supply: read from the ${esc(c.chainNetwork === 'bsc' ? 'BNB Chain' : c.chainNetwork[0].toUpperCase() + c.chainNetwork.slice(1))} blockchain${c.supplyCapped ? ' (the referees\' circulating figure was higher than what exists, so it was lowered to it)' : ''}.` : '';
+  const tot = c.chainTotal ? ` Total supply: read from the ${esc(c.chainNetwork === 'bsc' ? 'BNB Chain' : c.chainNetwork[0].toUpperCase() + c.chainNetwork.slice(1))} blockchain.` : '';
   return `Price: ${p}. 24h volume: ${v}. Circulating supply: ${sp}.${tot}`;
 }
 
