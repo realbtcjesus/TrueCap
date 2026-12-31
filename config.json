@@ -179,6 +179,7 @@
     "everyMinutes": 120,
     "limit": 2000
   },
+  "decRefresh": {"_note": "Recounts the developers behind each scored coin (decentralization.json devRepos) from GitHub/GitLab once a month and updates that part of the score. Set GITHUB_TOKEN in Render to make it fast; without it, it runs slowly (GitHub allows 60 requests an hour).", "enabled": true, "everyDays": 30, "pauseMs": 65000, "pauseMsWithToken": 1500, "maxPages": 20},
   "tokenCheck": {
     "_note": "Automatic token contract check (lib/token-check.js): for every listed token, reads its contract from its main blockchain (Ethereum, Solana, BNB Chain, Base, Arbitrum, Polygon, Avalanche, OP Mainnet) once every everyHours and shows on its page whether an admin can create new tokens, freeze wallets, pause transfers or replace the code. Contract addresses: CoinGecko's coin list and CoinPaprika's contract lists. Coins with their own blockchain (decentralization.json: coins and ownChains) and hand-written token labels (tokens) are skipped.",
     "enabled": true,

@@ -62,7 +62,8 @@
      "Bull Bitcoin and Wasabi grant to Luke Dashjr",
      "https://medium.com/bull-bitcoin/bull-bitcoin-and-wasabi-wallet-award-40-000-bitcoin-development-grant-to-luke-jr-4418d03ab230"
     ]
-   ]
+   ],
+   "checked": "2026-12-31"
   },
   "bitcoin": {
    "total": 73,
@@ -103,7 +104,12 @@
      "Bitcoin Core requirements",
      "https://bitcoin.org/en/bitcoin-core/features/requirements"
     ]
-   ]
+   ],
+   "devRepos": [
+    "github:bitcoin/bitcoin"
+   ],
+   "devName": "Bitcoin Core",
+   "checked": "2026-12-30"
   },
   "monero": {
    "total": 74,
@@ -132,7 +138,12 @@
      "Monero Community Crowdfunding System",
      "https://ccs.getmonero.org/"
     ]
-   ]
+   ],
+   "devRepos": [
+    "github:monero-project/monero"
+   ],
+   "devName": "the Monero node",
+   "checked": "2026-12-30"
   },
   "ethereum": {
    "total": 71,
@@ -165,7 +176,21 @@
      "Ethereum Foundation grant reports",
      "https://blog.ethereum.org/2026/08/18/allocation-q2-26"
     ]
-   ]
+   ],
+   "devRepos": [
+    "github:ethereum/go-ethereum",
+    "github:NethermindEth/nethermind",
+    "github:hyperledger/besu",
+    "github:erigontech/erigon",
+    "github:paradigmxyz/reth",
+    "github:sigp/lighthouse",
+    "github:prysmaticlabs/prysm",
+    "github:Consensys/teku",
+    "github:status-im/nimbus-eth2",
+    "github:ChainSafe/lodestar"
+   ],
+   "devName": "the main Ethereum node programs",
+   "checked": "2026-12-30"
   },
   "zcash": {
    "total": 69,
@@ -194,7 +219,13 @@
      "Zcash funding (Blockworks filing)",
      "https://blockworks.com/token-transparency/filing/zcash"
     ]
-   ]
+   ],
+   "devRepos": [
+    "github:zcash/zcash",
+    "github:ZcashFoundation/zebra"
+   ],
+   "devName": "zcashd and Zebra",
+   "checked": "2026-12-30"
   },
   "polkadot": {
    "total": 67,
@@ -227,7 +258,12 @@
      "Polkadot validator requirements",
      "https://docs.polkadot.com/node-infrastructure/run-a-validator/requirements/"
     ]
-   ]
+   ],
+   "devRepos": [
+    "github:paritytech/polkadot-sdk"
+   ],
+   "devName": "the Polkadot SDK",
+   "checked": "2026-12-30"
   },
   "litecoin": {
    "total": 66,
@@ -260,7 +296,12 @@
      "Charlie Lee funding the Foundation (FXStreet)",
      "https://fxstreet.com/cryptocurrencies/news/charlie-lee-to-continue-funding-litecoin-foundation-despite-the-financial-setback-201908300055"
     ]
-   ]
+   ],
+   "devRepos": [
+    "github:litecoin-project/litecoin"
+   ],
+   "devName": "Litecoin Core",
+   "checked": "2026-12-30"
   },
   "dogecoin": {
    "total": 66,
@@ -289,7 +330,12 @@
      "Dogecoin CoreFund announcement",
      "https://foundation.dogecoin.com/announcements/2022-12-31-corefund/"
     ]
-   ]
+   ],
+   "devRepos": [
+    "github:dogecoin/dogecoin"
+   ],
+   "devName": "Dogecoin Core",
+   "checked": "2026-12-30"
   },
   "cardano": {
    "total": 66,
@@ -326,7 +372,12 @@
      "IOG 2025 treasury withdrawal",
      "https://bitcoinist.com/cardano-closes-264-million-ada-budget-cycle/amp"
     ]
-   ]
+   ],
+   "devRepos": [
+    "github:IntersectMBO/cardano-node"
+   ],
+   "devName": "cardano-node",
+   "checked": "2026-12-30"
   },
   "ecash": {
    "total": 64,
@@ -355,7 +406,12 @@
      "Bitcoin ABC 0.28.0 release notes (miner fund 32%)",
      "https://www.bitcoinabc.org/doc/release-notes/release-notes-0.28.0.html"
     ]
-   ]
+   ],
+   "devRepos": [
+    "github:Bitcoin-ABC/bitcoin-abc"
+   ],
+   "devName": "Bitcoin ABC",
+   "checked": "2026-12-30"
   },
   "solana": {
    "total": 45,
@@ -392,7 +448,13 @@
      "Agave validator requirements",
      "https://docs.anza.xyz/operations/requirements"
     ]
-   ]
+   ],
+   "devRepos": [
+    "github:anza-xyz/agave",
+    "github:firedancer-io/firedancer"
+   ],
+   "devName": "Agave and Firedancer",
+   "checked": "2026-12-30"
   },
   "ripple": {
    "total": 34,
@@ -425,7 +487,12 @@
      "XRP validators (BloFin Academy)",
      "https://blofin.com/en/academy/education/xrp-validators-and-decentralization"
     ]
-   ]
+   ],
+   "devRepos": [
+    "github:XRPLF/rippled"
+   ],
+   "devName": "rippled",
+   "checked": "2026-12-30"
   },
   "binancecoin": {
    "total": 32,
@@ -454,7 +521,12 @@
      "Chainspect",
      "https://chainspect.app/"
     ]
-   ]
+   ],
+   "devRepos": [
+    "github:bnb-chain/bsc"
+   ],
+   "devName": "the BNB Chain node",
+   "checked": "2026-12-30"
   },
   "tron": {
    "total": 42,
@@ -483,7 +555,12 @@
      "Chainspect",
      "https://chainspect.app/"
     ]
-   ]
+   ],
+   "devRepos": [
+    "github:tronprotocol/java-tron"
+   ],
+   "devName": "java-tron",
+   "checked": "2026-12-30"
   },
   "avalanche-2": {
    "total": 50,
@@ -516,7 +593,12 @@
      "Avalanche node requirements",
      "https://docs.avax.network/docs/nodes/system-requirements"
     ]
-   ]
+   ],
+   "devRepos": [
+    "github:ava-labs/avalanchego"
+   ],
+   "devName": "AvalancheGo",
+   "checked": "2026-12-30"
   },
   "stellar": {
    "total": 27,
@@ -549,7 +631,12 @@
      "Stellar node requirements",
      "https://developers.stellar.org/docs/run-core-node/prerequisites/"
     ]
-   ]
+   ],
+   "devRepos": [
+    "github:stellar/stellar-core"
+   ],
+   "devName": "stellar-core",
+   "checked": "2026-12-30"
   },
   "bitcoin-cash": {
    "total": 72,
@@ -582,7 +669,12 @@
      "Bitcoin Cash Node",
      "https://gitlab.com/bitcoin-cash-node/bitcoin-cash-node"
     ]
-   ]
+   ],
+   "devRepos": [
+    "gitlab:gitlab.com/bitcoin-cash-node/bitcoin-cash-node"
+   ],
+   "devName": "Bitcoin Cash Node",
+   "checked": "2026-12-30"
   },
   "hedera-hashgraph": {
    "total": 21,
@@ -611,7 +703,12 @@
      "Chainspect",
      "https://chainspect.app/"
     ]
-   ]
+   ],
+   "devRepos": [
+    "github:hiero-ledger/hiero-consensus-node"
+   ],
+   "devName": "the main node repository",
+   "checked": "2026-12-30"
   },
   "sui": {
    "total": 35,
@@ -644,7 +741,12 @@
      "Sui full node requirements",
      "https://docs.sui.io/build/fullnode"
     ]
-   ]
+   ],
+   "devRepos": [
+    "github:MystenLabs/sui"
+   ],
+   "devName": "Sui",
+   "checked": "2026-12-30"
   },
   "the-open-network": {
    "total": 41,
@@ -677,7 +779,12 @@
      "TON node requirements",
      "https://docs.ton.org/v3/guidelines/nodes/running-nodes/full-node"
     ]
-   ]
+   ],
+   "devRepos": [
+    "github:ton-blockchain/ton"
+   ],
+   "devName": "the main node repository",
+   "checked": "2026-12-30"
   },
   "near": {
    "total": 43,
@@ -710,7 +817,12 @@
      "NEAR validator hardware",
      "https://docs.near.org/docs/develop/node/validator/hardware"
     ]
-   ]
+   ],
+   "devRepos": [
+    "github:near/nearcore"
+   ],
+   "devName": "nearcore",
+   "checked": "2026-12-30"
   },
   "aptos": {
    "total": 32,
@@ -739,7 +851,12 @@
      "Aptos tokenomics (Aptos Foundation)",
      "https://aptosfoundation.org/currents/aptos-tokenomics-overview"
     ]
-   ]
+   ],
+   "devRepos": [
+    "github:aptos-labs/aptos-core"
+   ],
+   "devName": "aptos-core",
+   "checked": "2026-12-30"
   },
   "internet-computer": {
    "total": 36,
@@ -772,7 +889,12 @@
      "Internet Computer (Blockworks filing)",
      "https://blockworks.com/token-transparency/filing/internet-computer"
     ]
-   ]
+   ],
+   "devRepos": [
+    "github:dfinity/ic"
+   ],
+   "devName": "the IC node software",
+   "checked": "2026-12-30"
   },
   "kaspa": {
    "total": 61,
@@ -801,7 +923,12 @@
      "Kaspa mining pools (MiningBoard)",
      "https://miningboard.com/pool-stats/kaspa"
     ]
-   ]
+   ],
+   "devRepos": [
+    "github:kaspanet/rusty-kaspa"
+   ],
+   "devName": "rusty-kaspa",
+   "checked": "2026-12-30"
   },
   "ethereum-classic": {
    "total": 53,
@@ -830,7 +957,12 @@
      "ETC mining pools (MiningBoard)",
      "https://miningboard.com/coins/ethereum-classic"
     ]
-   ]
+   ],
+   "devRepos": [
+    "github:etclabscore/core-geth"
+   ],
+   "devName": "core-geth",
+   "checked": "2026-12-30"
   },
   "cosmos": {
    "total": 55,
@@ -859,7 +991,14 @@
      "cosmoshub-4 (GenesisScan)",
      "https://genesisscan.daic.capital/chains/cosmoshub-4"
     ]
-   ]
+   ],
+   "devRepos": [
+    "github:cosmos/gaia",
+    "github:cosmos/cosmos-sdk",
+    "github:cometbft/cometbft"
+   ],
+   "devName": "Gaia, the Cosmos SDK and CometBFT",
+   "checked": "2026-12-30"
   },
   "algorand": {
    "total": 43,
@@ -888,7 +1027,12 @@
      "Algorand allocation (Binance Research)",
      "https://www.binance.com/research/projects/algorand"
     ]
-   ]
+   ],
+   "devRepos": [
+    "github:algorand/go-algorand"
+   ],
+   "devName": "go-algorand",
+   "checked": "2026-12-30"
   },
   "tezos": {
    "total": 69,
@@ -921,7 +1065,12 @@
      "Octez repository",
      "https://gitlab.com/tezos/tezos"
     ]
-   ]
+   ],
+   "devRepos": [
+    "gitlab:gitlab.com/tezos/tezos"
+   ],
+   "devName": "Octez",
+   "checked": "2026-12-30"
   },
   "bitcoin-cash-sv": {
    "total": 38,
@@ -954,7 +1103,12 @@
      "Teranode repository",
      "https://github.com/bsv-blockchain/teranode"
     ]
-   ]
+   ],
+   "devRepos": [
+    "github:bsv-blockchain/teranode"
+   ],
+   "devName": "Teranode",
+   "checked": "2026-12-30"
   },
   "dash": {
    "total": 56,
@@ -983,7 +1137,12 @@
      "Dash mining pools (MiningBoard)",
      "https://miningboard.com/mining/dash"
     ]
-   ]
+   ],
+   "devRepos": [
+    "github:dashpay/dash"
+   ],
+   "devName": "Dash Core",
+   "checked": "2026-12-30"
   },
   "filecoin": {
    "total": 44,
@@ -1012,7 +1171,12 @@
      "Filecoin docs",
      "https://docs.filecoin.io/"
     ]
-   ]
+   ],
+   "devRepos": [
+    "github:filecoin-project/lotus"
+   ],
+   "devName": "Lotus",
+   "checked": "2026-12-30"
   },
   "hyperliquid": {
    "total": 25,
@@ -1041,7 +1205,8 @@
      "Hyperliquid docs (staking, HYPE)",
      "https://hyperliquid.gitbook.io/hyperliquid-docs"
     ]
-   ]
+   ],
+   "checked": "2026-12-31"
   },
   "canton-network": {
    "total": 49,
@@ -1074,7 +1239,12 @@
      "Global Synchronizer Foundation",
      "https://sync.global/"
     ]
-   ]
+   ],
+   "devRepos": [
+    "github:digital-asset/decentralized-canton-sync"
+   ],
+   "devName": "decentralized-canton-sync",
+   "checked": "2026-12-31"
   },
   "bittensor": {
    "total": 35,
@@ -1107,7 +1277,12 @@
      "subtensor on GitHub",
      "https://github.com/opentensor/subtensor"
     ]
-   ]
+   ],
+   "devRepos": [
+    "github:opentensor/subtensor"
+   ],
+   "devName": "subtensor",
+   "checked": "2026-12-31"
   },
   "crypto-com-chain": {
    "total": 16,
@@ -1136,7 +1311,12 @@
      "Chainspect decentralization dashboard",
      "https://chainspect.app/dashboard/decentralization"
     ]
-   ]
+   ],
+   "devRepos": [
+    "github:crypto-org-chain/cronos"
+   ],
+   "devName": "cronos",
+   "checked": "2026-12-31"
   },
   "polygon-ecosystem-token": {
    "total": 31,
@@ -1169,7 +1349,12 @@
      "Polygon",
      "https://polygon.technology/"
     ]
-   ]
+   ],
+   "devRepos": [
+    "github:0xPolygon/bor"
+   ],
+   "devName": "Bor",
+   "checked": "2026-12-31"
   },
   "celestia": {
    "total": 37,
@@ -1202,7 +1387,12 @@
      "TIA allocation (Celestia docs)",
      "https://docs.celestia.org/"
     ]
-   ]
+   ],
+   "devRepos": [
+    "github:celestiaorg/celestia-app"
+   ],
+   "devName": "celestia-app",
+   "checked": "2026-12-31"
   },
   "monad": {
    "total": 20,
@@ -1235,7 +1425,12 @@
      "Monad validator requirements",
      "https://docs.monad.xyz/"
     ]
-   ]
+   ],
+   "devRepos": [
+    "github:category-labs/monad-bft"
+   ],
+   "devName": "monad-bft",
+   "checked": "2026-12-31"
   },
   "sei-network": {
    "total": 32,
@@ -1268,7 +1463,12 @@
      "SEI tokenomics (Sei docs)",
      "https://docs.sei.io/"
     ]
-   ]
+   ],
+   "devRepos": [
+    "github:sei-protocol/sei-chain"
+   ],
+   "devName": "sei-chain",
+   "checked": "2026-12-31"
   },
   "kaia": {
    "total": 17,
@@ -1301,7 +1501,12 @@
      "Kaia validators (Kaia docs)",
      "https://docs.kaia.io/"
     ]
-   ]
+   ],
+   "devRepos": [
+    "github:kaiachain/kaia"
+   ],
+   "devName": "kaia",
+   "checked": "2026-12-31"
   },
   "pi-network": {
    "total": 6,
@@ -1334,7 +1539,8 @@
      "Pi governance (Bybit Learn)",
      "https://www.bybit.com/en/wiki/article/pi-network-governance-2025-who-controls-pi/"
     ]
-   ]
+   ],
+   "checked": "2026-12-31"
   },
   "xdce-crowd-sale": {
    "total": 33,
@@ -1367,7 +1573,12 @@
      "XDC network assessment (arXiv)",
      "https://arxiv.org/html/2408.02115v1"
     ]
-   ]
+   ],
+   "devRepos": [
+    "github:XinFinOrg/XDPoSChain"
+   ],
+   "devName": "XDPoSChain",
+   "checked": "2026-12-31"
   },
   "blockstack": {
    "total": 38,
@@ -1400,7 +1611,12 @@
      "stacks-core on GitHub",
      "https://github.com/stacks-network/stacks-core"
     ]
-   ]
+   ],
+   "devRepos": [
+    "github:stacks-network/stacks-core"
+   ],
+   "devName": "stacks-core",
+   "checked": "2026-12-31"
   },
   "vechain": {
    "total": 38,
@@ -1433,7 +1649,12 @@
      "thor on GitHub",
      "https://github.com/vechain/thor"
     ]
-   ]
+   ],
+   "devRepos": [
+    "github:vechain/thor"
+   ],
+   "devName": "thor",
+   "checked": "2026-12-31"
   },
   "flare-networks": {
    "total": 30,
@@ -1466,7 +1687,12 @@
      "go-flare on GitHub",
      "https://github.com/flare-foundation/go-flare"
     ]
-   ]
+   ],
+   "devRepos": [
+    "github:flare-foundation/go-flare"
+   ],
+   "devName": "go-flare",
+   "checked": "2026-12-31"
   },
   "terra-luna": {
    "total": 45,
@@ -1495,7 +1721,12 @@
      "Terra Classic core on GitHub",
      "https://github.com/classic-terra/core"
     ]
-   ]
+   ],
+   "devRepos": [
+    "github:classic-terra/core"
+   ],
+   "devName": "core",
+   "checked": "2026-12-31"
   },
   "thorchain": {
    "total": 42,
@@ -1528,7 +1759,12 @@
      "thornode on GitLab",
      "https://gitlab.com/thorchain/thornode"
     ]
-   ]
+   ],
+   "devRepos": [
+    "gitlab:gitlab.com/thorchain/thornode"
+   ],
+   "devName": "THORNode",
+   "checked": "2026-12-31"
   },
   "conflux-token": {
    "total": 28,
@@ -1557,7 +1793,12 @@
      "conflux-rust on GitHub",
      "https://github.com/Conflux-Chain/conflux-rust"
     ]
-   ]
+   ],
+   "devRepos": [
+    "github:Conflux-Chain/conflux-rust"
+   ],
+   "devName": "conflux-rust",
+   "checked": "2026-12-31"
   },
   "decred": {
    "total": 60,
@@ -1590,7 +1831,12 @@
      "dcrd on GitHub",
      "https://github.com/decred/dcrd"
     ]
-   ]
+   ],
+   "devRepos": [
+    "github:decred/dcrd"
+   ],
+   "devName": "dcrd",
+   "checked": "2026-12-31"
   },
   "arweave": {
    "total": 30,
@@ -1619,7 +1865,12 @@
      "arweave on GitHub",
      "https://github.com/ArweaveTeam/arweave"
     ]
-   ]
+   ],
+   "devRepos": [
+    "github:ArweaveTeam/arweave"
+   ],
+   "devName": "arweave",
+   "checked": "2026-12-31"
   },
   "plasma": {
    "total": 5,
@@ -1652,7 +1903,8 @@
      "Plasma (Binance Research)",
      "https://www.binance.com/research/projects/plasma"
     ]
-   ]
+   ],
+   "checked": "2026-12-31"
   },
   "sonic-3": {
    "total": 35,
@@ -1685,7 +1937,12 @@
      "sonic on GitHub",
      "https://github.com/0xsoniclabs/sonic"
     ]
-   ]
+   ],
+   "devRepos": [
+    "github:0xsoniclabs/sonic"
+   ],
+   "devName": "sonic",
+   "checked": "2026-12-31"
   },
   "theta-token": {
    "total": 19,
@@ -1718,7 +1975,12 @@
      "theta-protocol-ledger on GitHub",
      "https://github.com/thetatoken/theta-protocol-ledger"
     ]
-   ]
+   ],
+   "devRepos": [
+    "github:thetatoken/theta-protocol-ledger"
+   ],
+   "devName": "theta-protocol-ledger",
+   "checked": "2026-12-31"
   },
   "theta-fuel": {
    "total": 19,
@@ -1751,7 +2013,12 @@
      "theta-protocol-ledger on GitHub",
      "https://github.com/thetatoken/theta-protocol-ledger"
     ]
-   ]
+   ],
+   "devRepos": [
+    "github:thetatoken/theta-protocol-ledger"
+   ],
+   "devName": "theta-protocol-ledger",
+   "checked": "2026-12-31"
   },
   "tfuel-theta-fuel": {
    "total": 19,
@@ -1784,7 +2051,12 @@
      "theta-protocol-ledger on GitHub",
      "https://github.com/thetatoken/theta-protocol-ledger"
     ]
-   ]
+   ],
+   "devRepos": [
+    "github:thetatoken/theta-protocol-ledger"
+   ],
+   "devName": "theta-protocol-ledger",
+   "checked": "2026-12-31"
   },
   "vaulta": {
    "total": 45,
@@ -1813,7 +2085,12 @@
      "spring on GitHub",
      "https://github.com/AntelopeIO/spring"
     ]
-   ]
+   ],
+   "devRepos": [
+    "github:AntelopeIO/spring"
+   ],
+   "devName": "spring",
+   "checked": "2026-12-31"
   },
   "neo": {
    "total": 32,
@@ -1842,7 +2119,12 @@
      "neo on GitHub",
      "https://github.com/neo-project/neo"
     ]
-   ]
+   ],
+   "devRepos": [
+    "github:neo-project/neo"
+   ],
+   "devName": "neo",
+   "checked": "2026-12-31"
   },
   "midnight-3": {
    "total": 38,
@@ -1875,7 +2157,12 @@
      "NIGHT distribution (Midnight)",
      "https://midnight.network/"
     ]
-   ]
+   ],
+   "devRepos": [
+    "github:midnightntwrk/midnight-node"
+   ],
+   "devName": "midnight-node",
+   "checked": "2026-12-31"
   },
   "injective-protocol": {
    "total": 28,
@@ -1908,7 +2195,8 @@
      "Injective filing (Blockworks)",
      "https://blockworks.com/token-transparency/filing/injective/injective-2026-h2-b1-initial"
     ]
-   ]
+   ],
+   "checked": "2026-12-31"
   },
   "beldex": {
    "total": 36,
@@ -1937,7 +2225,12 @@
      "beldex on GitHub",
      "https://github.com/Beldex-Coin/beldex"
     ]
-   ]
+   ],
+   "devRepos": [
+    "github:Beldex-Coin/beldex"
+   ],
+   "devName": "beldex",
+   "checked": "2026-12-31"
   },
   "iota": {
    "total": 49,
@@ -1966,7 +2259,12 @@
      "iota on GitHub",
      "https://github.com/iotaledger/iota"
     ]
-   ]
+   ],
+   "devRepos": [
+    "github:iotaledger/iota"
+   ],
+   "devName": "iota",
+   "checked": "2026-12-31"
   },
   "akash-network": {
    "total": 38,
@@ -1995,7 +2293,8 @@
      "node on GitHub",
      "https://github.com/akash-network/node"
     ]
-   ]
+   ],
+   "checked": "2026-12-31"
   },
   "egld-elrond": {
    "total": 46,
@@ -2028,7 +2327,12 @@
      "mx-chain-go on GitHub",
      "https://github.com/multiversx/mx-chain-go"
     ]
-   ]
+   ],
+   "devRepos": [
+    "github:multiversx/mx-chain-go"
+   ],
+   "devName": "mx-chain-go",
+   "checked": "2026-12-31"
   },
   "elrond-erd-2": {
    "total": 46,
@@ -2061,7 +2365,12 @@
      "mx-chain-go on GitHub",
      "https://github.com/multiversx/mx-chain-go"
     ]
-   ]
+   ],
+   "devRepos": [
+    "github:multiversx/mx-chain-go"
+   ],
+   "devName": "mx-chain-go",
+   "checked": "2026-12-31"
   },
   "wemix-wemix-token": {
    "total": 5,
@@ -2090,7 +2399,12 @@
      "go-wemix on GitHub",
      "https://github.com/wemixarchive/go-wemix"
     ]
-   ]
+   ],
+   "devRepos": [
+    "github:wemixarchive/go-wemix"
+   ],
+   "devName": "go-wemix",
+   "checked": "2026-12-31"
   },
   "wemix-token": {
    "total": 5,
@@ -2119,7 +2433,12 @@
      "go-wemix on GitHub",
      "https://github.com/wemixarchive/go-wemix"
     ]
-   ]
+   ],
+   "devRepos": [
+    "github:wemixarchive/go-wemix"
+   ],
+   "devName": "go-wemix",
+   "checked": "2026-12-31"
   },
   "mina-mina-protocol": {
    "total": 40,
@@ -2148,7 +2467,12 @@
      "mina on GitHub",
      "https://github.com/MinaProtocol/mina"
     ]
-   ]
+   ],
+   "devRepos": [
+    "github:MinaProtocol/mina"
+   ],
+   "devName": "mina",
+   "checked": "2026-12-31"
   },
   "mina-protocol": {
    "total": 40,
@@ -2177,7 +2501,12 @@
      "mina on GitHub",
      "https://github.com/MinaProtocol/mina"
     ]
-   ]
+   ],
+   "devRepos": [
+    "github:MinaProtocol/mina"
+   ],
+   "devName": "mina",
+   "checked": "2026-12-31"
   },
   "ckb-nervos-network": {
    "total": 41,
@@ -2206,7 +2535,12 @@
      "ckb on GitHub",
      "https://github.com/nervosnetwork/ckb"
     ]
-   ]
+   ],
+   "devRepos": [
+    "github:nervosnetwork/ckb"
+   ],
+   "devName": "ckb",
+   "checked": "2026-12-31"
   },
   "nervos-network": {
    "total": 41,
@@ -2235,7 +2569,12 @@
      "ckb on GitHub",
      "https://github.com/nervosnetwork/ckb"
     ]
-   ]
+   ],
+   "devRepos": [
+    "github:nervosnetwork/ckb"
+   ],
+   "devName": "ckb",
+   "checked": "2026-12-31"
   },
   "qtum-qtum": {
    "total": 50,
@@ -2264,7 +2603,12 @@
      "qtum on GitHub",
      "https://github.com/qtumproject/qtum"
     ]
-   ]
+   ],
+   "devRepos": [
+    "github:qtumproject/qtum"
+   ],
+   "devName": "qtum",
+   "checked": "2026-12-31"
   },
   "qtum": {
    "total": 50,
@@ -2293,7 +2637,12 @@
      "qtum on GitHub",
      "https://github.com/qtumproject/qtum"
     ]
-   ]
+   ],
+   "devRepos": [
+    "github:qtumproject/qtum"
+   ],
+   "devName": "qtum",
+   "checked": "2026-12-31"
   },
   "dydx-dydx-chain": {
    "total": 33,
@@ -2322,7 +2671,12 @@
      "v4-chain on GitHub",
      "https://github.com/dydxprotocol/v4-chain"
     ]
-   ]
+   ],
+   "devRepos": [
+    "github:dydxprotocol/v4-chain"
+   ],
+   "devName": "v4-chain",
+   "checked": "2026-12-31"
   },
   "dydx-chain": {
    "total": 33,
@@ -2351,7 +2705,12 @@
      "v4-chain on GitHub",
      "https://github.com/dydxprotocol/v4-chain"
     ]
-   ]
+   ],
+   "devRepos": [
+    "github:dydxprotocol/v4-chain"
+   ],
+   "devName": "v4-chain",
+   "checked": "2026-12-31"
   },
   "ksm-kusama": {
    "total": 65,
@@ -2380,7 +2739,12 @@
      "polkadot-sdk on GitHub",
      "https://github.com/paritytech/polkadot-sdk"
     ]
-   ]
+   ],
+   "devRepos": [
+    "github:paritytech/polkadot-sdk"
+   ],
+   "devName": "the Polkadot SDK (shared with Polkadot)",
+   "checked": "2026-12-30"
   },
   "kusama": {
    "total": 65,
@@ -2409,7 +2773,12 @@
      "polkadot-sdk on GitHub",
      "https://github.com/paritytech/polkadot-sdk"
     ]
-   ]
+   ],
+   "devRepos": [
+    "github:paritytech/polkadot-sdk"
+   ],
+   "devName": "the Polkadot SDK (shared with Polkadot)",
+   "checked": "2026-12-30"
   },
   "dgb-digibyte": {
    "total": 62,
@@ -2438,7 +2807,12 @@
      "digibyte on GitHub",
      "https://github.com/DigiByte-Core/digibyte"
     ]
-   ]
+   ],
+   "devRepos": [
+    "github:DigiByte-Core/digibyte"
+   ],
+   "devName": "digibyte",
+   "checked": "2026-12-31"
   },
   "digibyte": {
    "total": 62,
@@ -2467,7 +2841,12 @@
      "digibyte on GitHub",
      "https://github.com/DigiByte-Core/digibyte"
     ]
-   ]
+   ],
+   "devRepos": [
+    "github:DigiByte-Core/digibyte"
+   ],
+   "devName": "digibyte",
+   "checked": "2026-12-31"
   },
   "zano-zano": {
    "total": 49,
@@ -2496,7 +2875,12 @@
      "zano on GitHub",
      "https://github.com/hyle-team/zano"
     ]
-   ]
+   ],
+   "devRepos": [
+    "github:hyle-team/zano"
+   ],
+   "devName": "zano",
+   "checked": "2026-12-31"
   },
   "zano": {
    "total": 49,
@@ -2525,7 +2909,12 @@
      "zano on GitHub",
      "https://github.com/hyle-team/zano"
     ]
-   ]
+   ],
+   "devRepos": [
+    "github:hyle-team/zano"
+   ],
+   "devName": "zano",
+   "checked": "2026-12-31"
   },
   "polyx-polymesh": {
    "total": 16,
@@ -2554,7 +2943,12 @@
      "Polymesh on GitHub",
      "https://github.com/PolymeshAssociation/Polymesh"
     ]
-   ]
+   ],
+   "devRepos": [
+    "github:PolymeshAssociation/Polymesh"
+   ],
+   "devName": "Polymesh",
+   "checked": "2026-12-31"
   },
   "polymesh": {
    "total": 16,
@@ -2583,7 +2977,12 @@
      "Polymesh on GitHub",
      "https://github.com/PolymeshAssociation/Polymesh"
     ]
-   ]
+   ],
+   "devRepos": [
+    "github:PolymeshAssociation/Polymesh"
+   ],
+   "devName": "Polymesh",
+   "checked": "2026-12-31"
   },
   "ont-ontology": {
    "total": 21,
@@ -2612,7 +3011,12 @@
      "ontology on GitHub",
      "https://github.com/ontio/ontology"
     ]
-   ]
+   ],
+   "devRepos": [
+    "github:ontio/ontology"
+   ],
+   "devName": "ontology",
+   "checked": "2026-12-31"
   },
   "ontology": {
    "total": 21,
@@ -2641,7 +3045,12 @@
      "ontology on GitHub",
      "https://github.com/ontio/ontology"
     ]
-   ]
+   ],
+   "devRepos": [
+    "github:ontio/ontology"
+   ],
+   "devName": "ontology",
+   "checked": "2026-12-31"
   },
   "sc-siacoin": {
    "total": 62,
@@ -2670,7 +3079,12 @@
      "Sia Foundation core on GitHub",
      "https://github.com/SiaFoundation/core"
     ]
-   ]
+   ],
+   "devRepos": [
+    "github:SiaFoundation/core"
+   ],
+   "devName": "core",
+   "checked": "2026-12-31"
   },
   "siacoin": {
    "total": 62,
@@ -2699,7 +3113,12 @@
      "Sia Foundation core on GitHub",
      "https://github.com/SiaFoundation/core"
     ]
-   ]
+   ],
+   "devRepos": [
+    "github:SiaFoundation/core"
+   ],
+   "devName": "core",
+   "checked": "2026-12-31"
   },
   "bera-berachain": {
    "total": 29,
@@ -2728,7 +3147,12 @@
      "beacon-kit on GitHub",
      "https://github.com/berachain/beacon-kit"
     ]
-   ]
+   ],
+   "devRepos": [
+    "github:berachain/beacon-kit"
+   ],
+   "devName": "beacon-kit",
+   "checked": "2026-12-31"
   },
   "berachain-bera": {
    "total": 29,
@@ -2757,7 +3181,12 @@
      "beacon-kit on GitHub",
      "https://github.com/berachain/beacon-kit"
     ]
-   ]
+   ],
+   "devRepos": [
+    "github:berachain/beacon-kit"
+   ],
+   "devName": "beacon-kit",
+   "checked": "2026-12-31"
   },
   "rose-oasis-network": {
    "total": 38,
@@ -2786,7 +3215,12 @@
      "oasis-core on GitHub",
      "https://github.com/oasisprotocol/oasis-core"
     ]
-   ]
+   ],
+   "devRepos": [
+    "github:oasisprotocol/oasis-core"
+   ],
+   "devName": "oasis-core",
+   "checked": "2026-12-31"
   },
   "oasis-network": {
    "total": 38,
@@ -2815,7 +3249,12 @@
      "oasis-core on GitHub",
      "https://github.com/oasisprotocol/oasis-core"
     ]
-   ]
+   ],
+   "devRepos": [
+    "github:oasisprotocol/oasis-core"
+   ],
+   "devName": "oasis-core",
+   "checked": "2026-12-31"
   },
   "steem-steem": {
    "total": 22,
@@ -2844,7 +3283,12 @@
      "steem on GitHub",
      "https://github.com/steemit/steem"
     ]
-   ]
+   ],
+   "devRepos": [
+    "github:steemit/steem"
+   ],
+   "devName": "steem",
+   "checked": "2026-12-31"
   },
   "steem": {
    "total": 22,
@@ -2873,7 +3317,12 @@
      "steem on GitHub",
      "https://github.com/steemit/steem"
     ]
-   ]
+   ],
+   "devRepos": [
+    "github:steemit/steem"
+   ],
+   "devName": "steem",
+   "checked": "2026-12-31"
   },
   "hive-hive": {
    "total": 59,
@@ -2906,7 +3355,12 @@
      "Decentralized Hive Fund (PeakD)",
      "https://peakd.com/proposals"
     ]
-   ]
+   ],
+   "devRepos": [
+    "gitlab:gitlab.syncad.com/hive/hive"
+   ],
+   "devName": "the Hive node",
+   "checked": "2026-12-31"
   },
   "hive": {
    "total": 59,
@@ -2939,7 +3393,12 @@
      "Decentralized Hive Fund (PeakD)",
      "https://peakd.com/proposals"
     ]
-   ]
+   ],
+   "devRepos": [
+    "gitlab:gitlab.syncad.com/hive/hive"
+   ],
+   "devName": "the Hive node",
+   "checked": "2026-12-31"
   },
   "cspr-casper-network": {
    "total": 37,
@@ -2968,7 +3427,12 @@
      "casper-node on GitHub",
      "https://github.com/casper-network/casper-node"
     ]
-   ]
+   ],
+   "devRepos": [
+    "github:casper-network/casper-node"
+   ],
+   "devName": "casper-node",
+   "checked": "2026-12-31"
   },
   "casper-network": {
    "total": 37,
@@ -2997,7 +3461,12 @@
      "casper-node on GitHub",
      "https://github.com/casper-network/casper-node"
     ]
-   ]
+   ],
+   "devRepos": [
+    "github:casper-network/casper-node"
+   ],
+   "devName": "casper-node",
+   "checked": "2026-12-31"
   },
   "xvg-verge": {
    "total": 49,
@@ -3026,7 +3495,12 @@
      "verge on GitHub",
      "https://github.com/vergecurrency/verge"
     ]
-   ]
+   ],
+   "devRepos": [
+    "github:vergecurrency/verge"
+   ],
+   "devName": "verge",
+   "checked": "2026-12-31"
   },
   "verge": {
    "total": 49,
@@ -3055,7 +3529,12 @@
      "verge on GitHub",
      "https://github.com/vergecurrency/verge"
     ]
-   ]
+   ],
+   "devRepos": [
+    "github:vergecurrency/verge"
+   ],
+   "devName": "verge",
+   "checked": "2026-12-31"
   },
   "zil-zilliqa": {
    "total": 30,
@@ -3084,7 +3563,12 @@
      "zq2 on GitHub",
      "https://github.com/Zilliqa/zq2"
     ]
-   ]
+   ],
+   "devRepos": [
+    "github:Zilliqa/zq2"
+   ],
+   "devName": "zq2",
+   "checked": "2026-12-31"
   },
   "zilliqa": {
    "total": 30,
@@ -3113,7 +3597,12 @@
      "zq2 on GitHub",
      "https://github.com/Zilliqa/zq2"
     ]
-   ]
+   ],
+   "devRepos": [
+    "github:Zilliqa/zq2"
+   ],
+   "devName": "zq2",
+   "checked": "2026-12-31"
   },
   "flow-flow": {
    "total": 18,
@@ -3142,7 +3631,12 @@
      "flow-go on GitHub",
      "https://github.com/onflow/flow-go"
     ]
-   ]
+   ],
+   "devRepos": [
+    "github:onflow/flow-go"
+   ],
+   "devName": "flow-go",
+   "checked": "2026-12-31"
   },
   "flow": {
    "total": 18,
@@ -3171,7 +3665,12 @@
      "flow-go on GitHub",
      "https://github.com/onflow/flow-go"
     ]
-   ]
+   ],
+   "devRepos": [
+    "github:onflow/flow-go"
+   ],
+   "devName": "flow-go",
+   "checked": "2026-12-31"
   },
   "iost-iost": {
    "total": 31,
@@ -3200,7 +3699,12 @@
      "go-iost on GitHub",
      "https://github.com/iost-official/go-iost"
     ]
-   ]
+   ],
+   "devRepos": [
+    "github:iost-official/go-iost"
+   ],
+   "devName": "go-iost",
+   "checked": "2026-12-31"
   },
   "iostoken": {
    "total": 31,
@@ -3229,7 +3733,12 @@
      "go-iost on GitHub",
      "https://github.com/iost-official/go-iost"
     ]
-   ]
+   ],
+   "devRepos": [
+    "github:iost-official/go-iost"
+   ],
+   "devName": "go-iost",
+   "checked": "2026-12-31"
   },
   "luna-terra-v2": {
    "total": 44,
@@ -3258,7 +3767,12 @@
      "core on GitHub",
      "https://github.com/terra-money/core"
     ]
-   ]
+   ],
+   "devRepos": [
+    "github:terra-money/core"
+   ],
+   "devName": "core",
+   "checked": "2026-12-31"
   },
   "terra-luna-2": {
    "total": 44,
@@ -3287,7 +3801,12 @@
      "core on GitHub",
      "https://github.com/terra-money/core"
     ]
-   ]
+   ],
+   "devRepos": [
+    "github:terra-money/core"
+   ],
+   "devName": "core",
+   "checked": "2026-12-31"
   },
   "zel-zelcash": {
    "total": 55,
@@ -3316,7 +3835,12 @@
      "fluxd on GitHub",
      "https://github.com/RunOnFlux/fluxd"
     ]
-   ]
+   ],
+   "devRepos": [
+    "github:RunOnFlux/fluxd"
+   ],
+   "devName": "fluxd",
+   "checked": "2026-12-31"
   },
   "zelcash": {
    "total": 55,
@@ -3345,7 +3869,12 @@
      "fluxd on GitHub",
      "https://github.com/RunOnFlux/fluxd"
     ]
-   ]
+   ],
+   "devRepos": [
+    "github:RunOnFlux/fluxd"
+   ],
+   "devName": "fluxd",
+   "checked": "2026-12-31"
   },
   "ethw-ethereum-pow": {
    "total": 42,
@@ -3374,7 +3903,12 @@
      "go-ethereum (ETHW) on GitHub",
      "https://github.com/ethereumpow/go-ethereum"
     ]
-   ]
+   ],
+   "devRepos": [
+    "github:ethereumpow/go-ethereum"
+   ],
+   "devName": "go-ethereum",
+   "checked": "2026-12-31"
   },
   "ethereum-pow-iou": {
    "total": 42,
@@ -3403,7 +3937,12 @@
      "go-ethereum (ETHW) on GitHub",
      "https://github.com/ethereumpow/go-ethereum"
     ]
-   ]
+   ],
+   "devRepos": [
+    "github:ethereumpow/go-ethereum"
+   ],
+   "devName": "go-ethereum",
+   "checked": "2026-12-31"
   },
   "etn-electroneum": {
    "total": 10,
@@ -3432,7 +3971,12 @@
      "electroneum-sc on GitHub",
      "https://github.com/electroneum/electroneum-sc"
     ]
-   ]
+   ],
+   "devRepos": [
+    "github:electroneum/electroneum-sc"
+   ],
+   "devName": "electroneum-sc",
+   "checked": "2026-12-31"
   },
   "electroneum": {
    "total": 10,
@@ -3461,7 +4005,12 @@
      "electroneum-sc on GitHub",
      "https://github.com/electroneum/electroneum-sc"
     ]
-   ]
+   ],
+   "devRepos": [
+    "github:electroneum/electroneum-sc"
+   ],
+   "devName": "electroneum-sc",
+   "checked": "2026-12-31"
   },
   "one-harmony": {
    "total": 34,
@@ -3490,7 +4039,12 @@
      "harmony on GitHub",
      "https://github.com/harmony-one/harmony"
     ]
-   ]
+   ],
+   "devRepos": [
+    "github:harmony-one/harmony"
+   ],
+   "devName": "harmony",
+   "checked": "2026-12-31"
   },
   "harmony": {
    "total": 34,
@@ -3519,7 +4073,12 @@
      "harmony on GitHub",
      "https://github.com/harmony-one/harmony"
     ]
-   ]
+   ],
+   "devRepos": [
+    "github:harmony-one/harmony"
+   ],
+   "devName": "harmony",
+   "checked": "2026-12-31"
   },
   "ctk-shentu": {
    "total": 28,
@@ -3548,7 +4107,12 @@
      "shentu on GitHub",
      "https://github.com/shentufoundation/shentu"
     ]
-   ]
+   ],
+   "devRepos": [
+    "github:shentufoundation/shentu"
+   ],
+   "devName": "shentu",
+   "checked": "2026-12-31"
   },
   "certik": {
    "total": 28,
@@ -3577,7 +4141,12 @@
      "shentu on GitHub",
      "https://github.com/shentufoundation/shentu"
     ]
-   ]
+   ],
+   "devRepos": [
+    "github:shentufoundation/shentu"
+   ],
+   "devName": "shentu",
+   "checked": "2026-12-31"
   },
   "xch-chia-": {
    "total": 38,
@@ -3606,7 +4175,12 @@
      "chia-blockchain on GitHub",
      "https://github.com/Chia-Network/chia-blockchain"
     ]
-   ]
+   ],
+   "devRepos": [
+    "github:Chia-Network/chia-blockchain"
+   ],
+   "devName": "chia-blockchain",
+   "checked": "2026-12-31"
   },
   "chia": {
    "total": 38,
@@ -3635,7 +4209,12 @@
      "chia-blockchain on GitHub",
      "https://github.com/Chia-Network/chia-blockchain"
     ]
-   ]
+   ],
+   "devRepos": [
+    "github:Chia-Network/chia-blockchain"
+   ],
+   "devName": "chia-blockchain",
+   "checked": "2026-12-31"
   },
   "firo-firo": {
    "total": 61,
@@ -3664,7 +4243,12 @@
      "firo on GitHub",
      "https://github.com/firoorg/firo"
     ]
-   ]
+   ],
+   "devRepos": [
+    "github:firoorg/firo"
+   ],
+   "devName": "firo",
+   "checked": "2026-12-31"
   },
   "zcoin": {
    "total": 61,
@@ -3693,7 +4277,12 @@
      "firo on GitHub",
      "https://github.com/firoorg/firo"
     ]
-   ]
+   ],
+   "devRepos": [
+    "github:firoorg/firo"
+   ],
+   "devName": "firo",
+   "checked": "2026-12-31"
   },
   "pokt-pocket-network": {
    "total": 29,
@@ -3722,7 +4311,12 @@
      "poktroll on GitHub",
      "https://github.com/pokt-network/poktroll"
     ]
-   ]
+   ],
+   "devRepos": [
+    "github:pokt-network/poktroll"
+   ],
+   "devName": "poktroll",
+   "checked": "2026-12-31"
   },
   "pocket-network": {
    "total": 29,
@@ -3751,7 +4345,12 @@
      "poktroll on GitHub",
      "https://github.com/pokt-network/poktroll"
     ]
-   ]
+   ],
+   "devRepos": [
+    "github:pokt-network/poktroll"
+   ],
+   "devName": "poktroll",
+   "checked": "2026-12-31"
   },
   "waves-waves": {
    "total": 44,
@@ -3780,7 +4379,12 @@
      "Waves on GitHub",
      "https://github.com/wavesplatform/Waves"
     ]
-   ]
+   ],
+   "devRepos": [
+    "github:wavesplatform/Waves"
+   ],
+   "devName": "Waves",
+   "checked": "2026-12-31"
   },
   "waves": {
    "total": 44,
@@ -3809,7 +4413,12 @@
      "Waves on GitHub",
      "https://github.com/wavesplatform/Waves"
     ]
-   ]
+   ],
+   "devRepos": [
+    "github:wavesplatform/Waves"
+   ],
+   "devName": "Waves",
+   "checked": "2026-12-31"
   },
   "rvn-ravencoin": {
    "total": 59,
@@ -3838,7 +4447,12 @@
      "Ravencoin on GitHub",
      "https://github.com/RavenProject/Ravencoin"
     ]
-   ]
+   ],
+   "devRepos": [
+    "github:RavenProject/Ravencoin"
+   ],
+   "devName": "Ravencoin",
+   "checked": "2026-12-31"
   },
   "ravencoin": {
    "total": 59,
@@ -3867,7 +4481,12 @@
      "Ravencoin on GitHub",
      "https://github.com/RavenProject/Ravencoin"
     ]
-   ]
+   ],
+   "devRepos": [
+    "github:RavenProject/Ravencoin"
+   ],
+   "devName": "Ravencoin",
+   "checked": "2026-12-31"
   },
   "core-core-dao": {
    "total": 32,
@@ -3896,7 +4515,12 @@
      "core-chain on GitHub",
      "https://github.com/coredao-org/core-chain"
     ]
-   ]
+   ],
+   "devRepos": [
+    "github:coredao-org/core-chain"
+   ],
+   "devName": "core-chain",
+   "checked": "2026-12-31"
   },
   "core-2": {
    "total": 32,
@@ -3925,7 +4549,12 @@
      "core-chain on GitHub",
      "https://github.com/coredao-org/core-chain"
     ]
-   ]
+   ],
+   "devRepos": [
+    "github:coredao-org/core-chain"
+   ],
+   "devName": "core-chain",
+   "checked": "2026-12-31"
   },
   "ela-elastos": {
    "total": 30,
@@ -3954,7 +4583,8 @@
      "Elastos on GitHub",
      "https://github.com/elastos"
     ]
-   ]
+   ],
+   "checked": "2026-12-31"
   },
   "elastos": {
    "total": 30,
@@ -3983,7 +4613,8 @@
      "Elastos on GitHub",
      "https://github.com/elastos"
     ]
-   ]
+   ],
+   "checked": "2026-12-31"
   },
   "glmr-moonbeam": {
    "total": 32,
@@ -4012,7 +4643,12 @@
      "moonbeam on GitHub",
      "https://github.com/moonbeam-foundation/moonbeam"
     ]
-   ]
+   ],
+   "devRepos": [
+    "github:moonbeam-foundation/moonbeam"
+   ],
+   "devName": "moonbeam",
+   "checked": "2026-12-31"
   },
   "moonbeam": {
    "total": 32,
@@ -4041,7 +4677,624 @@
      "moonbeam on GitHub",
      "https://github.com/moonbeam-foundation/moonbeam"
     ]
-   ]
+   ],
+   "devRepos": [
+    "github:moonbeam-foundation/moonbeam"
+   ],
+   "devName": "moonbeam",
+   "checked": "2026-12-31"
+  },
+  "memecore": {
+   "total": 21,
+   "scores": {
+    "block": 26,
+    "control": 30,
+    "funding": 10,
+    "dev": 0,
+    "launch": 20,
+    "node": 30
+   },
+   "raw": {
+    "builders": 3,
+    "devs": 0
+   },
+   "notes": {
+    "block": "Only the top 7 validators by stake produce blocks, so about 3 of them could stall it.",
+    "control": "Anyone can stake to become a validator, but only the 7 largest produce blocks. Anteater Labs steers development. No public node code was found.",
+    "funding": "Development is paid by Anteater Labs and the MemeCore foundation, which hold large amounts of M.",
+    "dev": "We couldn't find MemeCore's node code in public, so we couldn't count its developers.",
+    "launch": "Estimate: 58% of M is labeled 'community', but most of it is released over time as rewards; at launch most of the supply sat with the foundation (15%), investors (12%), core contributors (13%) and reserves.",
+    "node": "Needs a server (64 to 128 GB of memory and fast NVMe drives)."
+   },
+   "sources": [
+    [
+     "MemeCore validators (IQ.wiki)",
+     "https://iq.wiki/en/wiki/memecore"
+    ],
+    [
+     "M allocation (CoinStats)",
+     "https://coinstats.app/ai/a/fundamental-analysis-memecore"
+    ]
+   ],
+   "checked": "2026-12-31"
+  },
+  "qu-qubic": {
+   "total": 46,
+   "scores": {
+    "block": 39,
+    "control": 50,
+    "funding": 15,
+    "dev": 41,
+    "launch": 100,
+    "node": 10
+   },
+   "raw": {
+    "builders": 5,
+    "devs": 7
+   },
+   "notes": {
+    "block": "Estimate: 676 'Computors' run the network and 451 must agree, but many seats are run by a few large operators, so we count about 5 independent ones.",
+    "control": "Anyone can earn a Computor seat by mining, re-ranked every week; founder Sergey Ivancheglo's team steers development. One node program.",
+    "funding": "Development is paid by the Qubic team and its foundation.",
+    "dev": "At least 7 people made changes to core in the last 90 days.",
+    "launch": "Fair launch: no premine, no coin sale and no venture capital. Every QUBIC is issued as a reward.",
+    "node": "Estimate: Computors need dedicated high-end servers with very large memory."
+   },
+   "sources": [
+    [
+     "Qubic consensus (CoinMarketCap)",
+     "https://coinmarketcap.com/cmc-ai/qubic/what-is"
+    ],
+    [
+     "Qubic launch (altFINS)",
+     "https://altfins.com/crypto-screener/qubic-qubic"
+    ]
+   ],
+   "checked": "2026-12-31",
+   "devRepos": [
+    "github:qubic/core"
+   ],
+   "devName": "core"
+  },
+  "qubic-network": {
+   "total": 46,
+   "scores": {
+    "block": 39,
+    "control": 50,
+    "funding": 15,
+    "dev": 41,
+    "launch": 100,
+    "node": 10
+   },
+   "raw": {
+    "builders": 5,
+    "devs": 7
+   },
+   "notes": {
+    "block": "Estimate: 676 'Computors' run the network and 451 must agree, but many seats are run by a few large operators, so we count about 5 independent ones.",
+    "control": "Anyone can earn a Computor seat by mining, re-ranked every week; founder Sergey Ivancheglo's team steers development. One node program.",
+    "funding": "Development is paid by the Qubic team and its foundation.",
+    "dev": "At least 7 people made changes to core in the last 90 days.",
+    "launch": "Fair launch: no premine, no coin sale and no venture capital. Every QUBIC is issued as a reward.",
+    "node": "Estimate: Computors need dedicated high-end servers with very large memory."
+   },
+   "sources": [
+    [
+     "Qubic consensus (CoinMarketCap)",
+     "https://coinmarketcap.com/cmc-ai/qubic/what-is"
+    ],
+    [
+     "Qubic launch (altFINS)",
+     "https://altfins.com/crypto-screener/qubic-qubic"
+    ]
+   ],
+   "checked": "2026-12-31",
+   "devRepos": [
+    "github:qubic/core"
+   ],
+   "devName": "core"
+  },
+  "astr-astar": {
+   "total": 26,
+   "scores": {
+    "block": 26,
+    "control": 20,
+    "funding": 15,
+    "dev": 14,
+    "launch": 20,
+    "node": 60
+   },
+   "raw": {
+    "builders": 3,
+    "devs": 1
+   },
+   "notes": {
+    "block": "Estimate: a few dozen collators make the blocks, and Polkadot's validators finalize them; a few could stop new blocks.",
+    "control": "Since October 2025, new collators must be approved by Astar's governance council or a public vote, and need 3.2 million ASTR. One node program.",
+    "funding": "Development is paid by the Astar Foundation and Startale, which hold large amounts of ASTR.",
+    "dev": "About 1 person made changes to Astar in the last 90 days.",
+    "launch": "Estimate: part of ASTR went to people who lent DOT in Polkadot's crowdloan; most of the rest went to the team, investors and foundation funds.",
+    "node": "Needs a good desktop computer (16 to 32 GB of memory and a fast drive)."
+   },
+   "sources": [
+    [
+     "Astar collator approval (Astar forum)",
+     "https://forum.astar.network/t/astar-collator-system-update-transitioning-to-governance-approved-collator-selection/9204"
+    ],
+    [
+     "Astar collator requirements (docs)",
+     "https://docs.astar.network/docs/build/nodes/collator/requirements"
+    ]
+   ],
+   "checked": "2026-12-31",
+   "devRepos": [
+    "github:AstarNetwork/Astar"
+   ],
+   "devName": "Astar"
+  },
+  "astar": {
+   "total": 26,
+   "scores": {
+    "block": 26,
+    "control": 20,
+    "funding": 15,
+    "dev": 14,
+    "launch": 20,
+    "node": 60
+   },
+   "raw": {
+    "builders": 3,
+    "devs": 1
+   },
+   "notes": {
+    "block": "Estimate: a few dozen collators make the blocks, and Polkadot's validators finalize them; a few could stop new blocks.",
+    "control": "Since October 2025, new collators must be approved by Astar's governance council or a public vote, and need 3.2 million ASTR. One node program.",
+    "funding": "Development is paid by the Astar Foundation and Startale, which hold large amounts of ASTR.",
+    "dev": "About 1 person made changes to Astar in the last 90 days.",
+    "launch": "Estimate: part of ASTR went to people who lent DOT in Polkadot's crowdloan; most of the rest went to the team, investors and foundation funds.",
+    "node": "Needs a good desktop computer (16 to 32 GB of memory and a fast drive)."
+   },
+   "sources": [
+    [
+     "Astar collator approval (Astar forum)",
+     "https://forum.astar.network/t/astar-collator-system-update-transitioning-to-governance-approved-collator-selection/9204"
+    ],
+    [
+     "Astar collator requirements (docs)",
+     "https://docs.astar.network/docs/build/nodes/collator/requirements"
+    ]
+   ],
+   "checked": "2026-12-31",
+   "devRepos": [
+    "github:AstarNetwork/Astar"
+   ],
+   "devName": "Astar"
+  },
+  "saga-saga": {
+   "total": 27,
+   "scores": {
+    "block": 17,
+    "control": 40,
+    "funding": 15,
+    "dev": 0,
+    "launch": 20,
+    "node": 60
+   },
+   "raw": {
+    "builders": 2,
+    "devs": 0
+   },
+   "notes": {
+    "block": "Just 2 of its 19 active validators hold a third of the stake, enough to halt the chain (Stakescope).",
+    "control": "Anyone with enough stake can win one of the validator seats; Saga's company steers development. One node program.",
+    "funding": "Development is paid by Saga's company and foundation, funded by private investors.",
+    "dev": "No public changes to the main node repository in the last 90 days.",
+    "launch": "4.5% went to a Binance Launchpool and 15.5% is set aside for airdrops. Most of the rest went to the ecosystem fund (30%), the foundation (10%), the team and investors.",
+    "node": "Needs a good desktop computer (16 to 32 GB of memory and a fast drive)."
+   },
+   "sources": [
+    [
+     "Saga stake (Stakescope)",
+     "https://stakescope.nodestake.org/chains/ssc-1"
+    ],
+    [
+     "SAGA allocation (Binance Research)",
+     "https://www.binance.com/my-MM/research/projects/saga"
+    ]
+   ],
+   "checked": "2026-12-31",
+   "devRepos": [
+    "github:sagaxyz/ssc"
+   ],
+   "devName": "ssc"
+  },
+  "saga-2": {
+   "total": 27,
+   "scores": {
+    "block": 17,
+    "control": 40,
+    "funding": 15,
+    "dev": 0,
+    "launch": 20,
+    "node": 60
+   },
+   "raw": {
+    "builders": 2,
+    "devs": 0
+   },
+   "notes": {
+    "block": "Just 2 of its 19 active validators hold a third of the stake, enough to halt the chain (Stakescope).",
+    "control": "Anyone with enough stake can win one of the validator seats; Saga's company steers development. One node program.",
+    "funding": "Development is paid by Saga's company and foundation, funded by private investors.",
+    "dev": "No public changes to the main node repository in the last 90 days.",
+    "launch": "4.5% went to a Binance Launchpool and 15.5% is set aside for airdrops. Most of the rest went to the ecosystem fund (30%), the foundation (10%), the team and investors.",
+    "node": "Needs a good desktop computer (16 to 32 GB of memory and a fast drive)."
+   },
+   "sources": [
+    [
+     "Saga stake (Stakescope)",
+     "https://stakescope.nodestake.org/chains/ssc-1"
+    ],
+    [
+     "SAGA allocation (Binance Research)",
+     "https://www.binance.com/my-MM/research/projects/saga"
+    ]
+   ],
+   "checked": "2026-12-31",
+   "devRepos": [
+    "github:sagaxyz/ssc"
+   ],
+   "devName": "ssc"
+  },
+  "enj-enjin-coin": {
+   "total": 34,
+   "scores": {
+    "block": 39,
+    "control": 40,
+    "funding": 10,
+    "dev": 0,
+    "launch": 40,
+    "node": 60
+   },
+   "raw": {
+    "builders": 5,
+    "devs": 0
+   },
+   "notes": {
+    "block": "Estimate: 25 validators are elected by stake, so about 9 would be needed to stall it; much of the stake flows through pools that Enjin set up, so we count about 5 independent ones.",
+    "control": "Anyone with enough backing can validate (32.5 million ENJ was needed at one point). The Enjin company steers development. One node program.",
+    "funding": "Development is paid by Enjin, the company that created ENJ.",
+    "dev": "We couldn't find a single main node repository for Enjin to count developers.",
+    "launch": "Estimate: ENJ began in 2017 as an Ethereum token, partly sold in a coin sale; the rest went to the company, team and partners. It moved to Enjin Blockchain in 2023.",
+    "node": "Needs a good desktop computer (16 to 32 GB of memory and a fast drive)."
+   },
+   "sources": [
+    [
+     "Enjin validator set (Enjin)",
+     "https://enjin.io/blog/enjin-relaychain-validator-expansion/"
+    ],
+    [
+     "Enjin validators (eGamers)",
+     "https://egamers.io/enjin-governance-vote-would-grow-relaychain-validators-from-25-to-35/"
+    ]
+   ],
+   "checked": "2026-12-31"
+  },
+  "enjincoin": {
+   "total": 34,
+   "scores": {
+    "block": 39,
+    "control": 40,
+    "funding": 10,
+    "dev": 0,
+    "launch": 40,
+    "node": 60
+   },
+   "raw": {
+    "builders": 5,
+    "devs": 0
+   },
+   "notes": {
+    "block": "Estimate: 25 validators are elected by stake, so about 9 would be needed to stall it; much of the stake flows through pools that Enjin set up, so we count about 5 independent ones.",
+    "control": "Anyone with enough backing can validate (32.5 million ENJ was needed at one point). The Enjin company steers development. One node program.",
+    "funding": "Development is paid by Enjin, the company that created ENJ.",
+    "dev": "We couldn't find a single main node repository for Enjin to count developers.",
+    "launch": "Estimate: ENJ began in 2017 as an Ethereum token, partly sold in a coin sale; the rest went to the company, team and partners. It moved to Enjin Blockchain in 2023.",
+    "node": "Needs a good desktop computer (16 to 32 GB of memory and a fast drive)."
+   },
+   "sources": [
+    [
+     "Enjin validator set (Enjin)",
+     "https://enjin.io/blog/enjin-relaychain-validator-expansion/"
+    ],
+    [
+     "Enjin validators (eGamers)",
+     "https://egamers.io/enjin-governance-vote-would-grow-relaychain-validators-from-25-to-35/"
+    ]
+   ],
+   "checked": "2026-12-31"
+  },
+  "supra-supra": {
+   "total": 14,
+   "scores": {
+    "block": 26,
+    "control": 20,
+    "funding": 10,
+    "dev": 0,
+    "launch": 11,
+    "node": 10
+   },
+   "raw": {
+    "builders": 3,
+    "devs": 0
+   },
+   "notes": {
+    "block": "Estimate: blocks are produced by validators chosen by Supra; a few could stop it.",
+    "control": "Validator seats are controlled by Supra for now. No public node code was found.",
+    "funding": "Development is paid by Supra's company and foundation, funded by investors.",
+    "dev": "We couldn't find Supra's node code in public, so we couldn't count its developers.",
+    "launch": "About 5% was sold publicly and about 4% airdropped. The rest went to the foundation and treasury, early contributors and investors. (Block rewards for later years aren't counted.)",
+    "node": "Ordinary people can't run a block-producing validator."
+   },
+   "sources": [
+    [
+     "SUPRA allocation (Supra)",
+     "https://supra.com/news/supra-token-tokenomics-and-utility"
+    ],
+    [
+     "Supra public sale (MEXC)",
+     "https://www.mexc.com/ar-AE/price/SUPRA/tokenomics"
+    ]
+   ],
+   "checked": "2026-12-31"
+  },
+  "clo-callisto-network": {
+   "total": 44,
+   "scores": {
+    "block": 0,
+    "control": 60,
+    "funding": 5,
+    "dev": 0,
+    "launch": 80,
+    "node": 100
+   },
+   "raw": {
+    "builders": 1,
+    "devs": 0
+   },
+   "notes": {
+    "block": "Estimate: very little mining power remains, so a single miner could take over the chain.",
+    "control": "Anyone can mine and run a node. One node program.",
+    "funding": "There's little or no active development funding.",
+    "dev": "No public changes to the main node repository in the last 90 days.",
+    "launch": "Callisto copied Ethereum Classic balances when it split off in 2018, so it carries that distribution (plus a share of block rewards for a treasury).",
+    "node": "A cheap home computer is enough (about 8 GB of memory or less)."
+   },
+   "sources": [
+    [
+     "go-callisto on GitHub",
+     "https://github.com/EthereumCommonwealth/go-callisto"
+    ]
+   ],
+   "checked": "2026-12-31",
+   "devRepos": [
+    "github:EthereumCommonwealth/go-callisto"
+   ],
+   "devName": "go-callisto"
+  },
+  "tlos-telos": {
+   "total": 39,
+   "scores": {
+    "block": 39,
+    "control": 50,
+    "funding": 25,
+    "dev": 28,
+    "launch": 50,
+    "node": 30
+   },
+   "raw": {
+    "builders": 5,
+    "devs": 3
+   },
+   "notes": {
+    "block": "Estimate: 21 elected block producers make the blocks; a few large holders decide most votes.",
+    "control": "Anyone can run for block producer; the Telos Foundation steers development. It runs on the Antelope node software shared with Vaulta (EOS).",
+    "funding": "Development is paid from a treasury holders vote on, through the Telos Foundation.",
+    "dev": "About 3 people made changes to Antelope's Spring node software (shared with Vaulta) in the last 90 days.",
+    "launch": "Estimate: most TLOS at launch was airdropped to EOS holders (capped per account); the rest went to the founders and the foundation.",
+    "node": "Needs a server (64 to 128 GB of memory and fast NVMe drives)."
+   },
+   "sources": [
+    [
+     "Telos",
+     "https://www.telos.net"
+    ]
+   ],
+   "checked": "2026-12-31",
+   "devRepos": [
+    "github:AntelopeIO/spring"
+   ],
+   "devName": "Antelope's Spring node software (shared with Vaulta)"
+  },
+  "telos": {
+   "total": 36,
+   "scores": {
+    "block": 39,
+    "control": 50,
+    "funding": 25,
+    "dev": 0,
+    "launch": 50,
+    "node": 30
+   },
+   "raw": {
+    "builders": 5,
+    "devs": 0
+   },
+   "notes": {
+    "block": "Estimate: 21 elected block producers make the blocks; a few large holders decide most votes.",
+    "control": "Anyone can run for block producer; the Telos Foundation steers development. It runs on the Antelope node software shared with Vaulta (EOS).",
+    "funding": "Development is paid from a treasury holders vote on, through the Telos Foundation.",
+    "dev": "Telos uses Antelope's node software (also used by Vaulta), so its own developer count isn't separate.",
+    "launch": "Estimate: most TLOS at launch was airdropped to EOS holders (capped per account); the rest went to the founders and the foundation.",
+    "node": "Needs a server (64 to 128 GB of memory and fast NVMe drives)."
+   },
+   "sources": [
+    [
+     "Telos",
+     "https://www.telos.net"
+    ]
+   ],
+   "checked": "2026-12-31"
+  },
+  "ewt-energy-web-token": {
+   "total": 12,
+   "scores": {
+    "block": 26,
+    "control": 10,
+    "funding": 10,
+    "dev": 0,
+    "launch": 10,
+    "node": 10
+   },
+   "raw": {
+    "builders": 3,
+    "devs": 0
+   },
+   "notes": {
+    "block": "Estimate: blocks are produced by a permissioned set of validators run by energy companies that Energy Web approves.",
+    "control": "Permissioned: only approved energy companies validate. Energy Web steers development.",
+    "funding": "Development is paid by Energy Web, a non-profit funded by energy companies.",
+    "dev": "We couldn't find a single main node repository for Energy Web to count developers.",
+    "launch": "Estimate: EWT went mostly to Energy Web and its member companies, not to the public.",
+    "node": "Only approved companies can run validators."
+   },
+   "sources": [
+    [
+     "Energy Web",
+     "https://www.energyweb.org"
+    ]
+   ],
+   "checked": "2026-12-31"
+  },
+  "energy-web-token": {
+   "total": 12,
+   "scores": {
+    "block": 26,
+    "control": 10,
+    "funding": 10,
+    "dev": 0,
+    "launch": 10,
+    "node": 10
+   },
+   "raw": {
+    "builders": 3,
+    "devs": 0
+   },
+   "notes": {
+    "block": "Estimate: blocks are produced by a permissioned set of validators run by energy companies that Energy Web approves.",
+    "control": "Permissioned: only approved energy companies validate. Energy Web steers development.",
+    "funding": "Development is paid by Energy Web, a non-profit funded by energy companies.",
+    "dev": "We couldn't find a single main node repository for Energy Web to count developers.",
+    "launch": "Estimate: EWT went mostly to Energy Web and its member companies, not to the public.",
+    "node": "Only approved companies can run validators."
+   },
+   "sources": [
+    [
+     "Energy Web",
+     "https://www.energyweb.org"
+    ]
+   ],
+   "checked": "2026-12-31"
+  },
+  "gun-gunz": {
+   "total": 3,
+   "scores": {
+    "block": 0,
+    "control": 0,
+    "funding": 5,
+    "dev": 0,
+    "launch": 5,
+    "node": 10
+   },
+   "raw": {
+    "builders": 1,
+    "devs": 0
+   },
+   "notes": {
+    "block": "Estimate: GUNZ is an Avalanche-based chain whose validators are chosen by Gunzilla Games, so one company controls block production.",
+    "control": "Permissioned: Gunzilla chooses the validators. No public node code was found.",
+    "funding": "Development is paid by Gunzilla Games.",
+    "dev": "We couldn't find GUNZ's node code in public, so we couldn't count its developers.",
+    "launch": "Estimate: nearly all GUN went to Gunzilla, its investors and game rewards.",
+    "node": "Only approved validators can produce blocks."
+   },
+   "sources": [
+    [
+     "GUNZ",
+     "https://gunbygunz.com"
+    ]
+   ],
+   "checked": "2026-12-31"
+  },
+  "gunz": {
+   "total": 3,
+   "scores": {
+    "block": 0,
+    "control": 0,
+    "funding": 5,
+    "dev": 0,
+    "launch": 5,
+    "node": 10
+   },
+   "raw": {
+    "builders": 1,
+    "devs": 0
+   },
+   "notes": {
+    "block": "Estimate: GUNZ is an Avalanche-based chain whose validators are chosen by Gunzilla Games, so one company controls block production.",
+    "control": "Permissioned: Gunzilla chooses the validators. No public node code was found.",
+    "funding": "Development is paid by Gunzilla Games.",
+    "dev": "We couldn't find GUNZ's node code in public, so we couldn't count its developers.",
+    "launch": "Estimate: nearly all GUN went to Gunzilla, its investors and game rewards.",
+    "node": "Only approved validators can produce blocks."
+   },
+   "sources": [
+    [
+     "GUNZ",
+     "https://gunbygunz.com"
+    ]
+   ],
+   "checked": "2026-12-31"
+  },
+  "kucoin-shares": {
+   "total": 17,
+   "scores": {
+    "block": 0,
+    "control": 10,
+    "funding": 5,
+    "dev": 0,
+    "launch": 50,
+    "node": 30
+   },
+   "raw": {
+    "builders": 1,
+    "devs": 0
+   },
+   "notes": {
+    "block": "Estimate: KCS runs on KuCoin Community Chain, whose validators are run by KuCoin and its partners, so one company effectively controls it.",
+    "control": "KuCoin decides who validates. One node program.",
+    "funding": "Development is paid by KuCoin, the exchange that issued KCS.",
+    "dev": "We couldn't count developers for KCC's node software.",
+    "launch": "Estimate: about half of KCS was sold in KuCoin's 2017 sale; the rest went to the team.",
+    "node": "Needs a server (64 to 128 GB of memory and fast NVMe drives)."
+   },
+   "sources": [
+    [
+     "KuCoin",
+     "https://www.kucoin.com"
+    ]
+   ],
+   "checked": "2026-12-31"
   }
  },
  "tokens": {
@@ -4168,25 +5421,14 @@
  },
  "tokenLabel": "Token on another blockchain: not scored on its own",
  "ownChains": [
-  "memecore",
-  "kucoin-shares",
-  "clo-callisto-network",
   "ab-ab",
-  "enj-enjin-coin",
-  "qu-qubic",
-  "astr-astar",
-  "ark-ark",
+  "konet-konet",
+  "bxn-bxn",
   "nil-nillion",
   "vana-vana",
+  "xion-xion",
   "ardr-ardor",
   "strax-stratis",
-  "xion-xion",
-  "saga-saga",
-  "gun-gunz",
-  "ewt-energy-web-token",
-  "supra-supra",
-  "tlos-telos",
-  "konet-konet",
-  "bxn-bxn"
+  "ark-ark"
  ]
 }

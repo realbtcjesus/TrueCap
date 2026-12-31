@@ -5129,7 +5129,6 @@
   "toshi-toshi": {
    "about": "Toshi is a cat meme token on Base, named after the cat of Coinbase's CEO.",
    "checked": "2026-12-30",
-   "website": "https://toshibase.com",
    "launched": "2023-08",
    "categories": [
     "Meme",
@@ -6030,7 +6029,6 @@
   "mlk-milk-alliance": {
    "about": "MiL.k (MLK) is a Korean loyalty-points token: partner companies' reward points can be swapped into MLK and back.",
    "checked": "2026-12-30",
-   "website": "https://www.millkalliance.io",
    "launched": "2019",
    "categories": [
     "Loyalty"
@@ -7162,7 +7160,7 @@
   "alice-my-neighbor-alice": {
    "about": "ALICE is the token of My Neighbor Alice, a farming and building game with land and items as NFTs.",
    "checked": "2026-12-30",
-   "website": "https://www.myneighboralice.com",
+   "website": "https://myneighboralice.com",
    "launched": "2021-03",
    "categories": [
     "Gaming"
@@ -8761,6 +8759,593 @@
    "categories": [
     "Metaverse",
     "NFT"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "mana-decentraland": {
+   "about": "MANA is the token of Decentraland, a virtual world launched in 2020 where users buy land plots and items as NFTs and build scenes and games. MANA is used to buy land and items and to vote on the world's rules.",
+   "checked": "2026-12-30",
+   "website": "https://decentraland.org",
+   "launched": "2017-08",
+   "categories": [
+    "Metaverse",
+    "NFT"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "ff-falcon-finance": {
+   "about": "FF is the token of Falcon Finance, which issues USDf, a synthetic dollar backed by deposited crypto and tokenized assets. FF holders vote on the protocol and get staking benefits.",
+   "checked": "2026-12-30",
+   "website": "https://falcon.finance",
+   "launched": "2025-09",
+   "categories": [
+    "DeFi",
+    "Stablecoins"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "cards-collector-crypt": {
+   "about": "CARDS is the token of Collector Crypt, a Solana app that turns graded trading cards (mostly Pokémon) stored in a vault into NFTs that can be traded or redeemed for the physical card.",
+   "checked": "2026-12-30",
+   "website": "https://collectorcrypt.com",
+   "launched": "2025-08",
+   "categories": [
+    "Collectibles",
+    "Real-world assets",
+    "Solana"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "br-bedrock-dao": {
+   "about": "BR is the token of Bedrock, which issues liquid tokens for restaked assets such as uniBTC (bitcoin) and uniETH.",
+   "checked": "2026-12-30",
+   "website": "https://www.bedrock.technology",
+   "launched": "2025-03",
+   "categories": [
+    "Restaking",
+    "Bitcoin"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "aztec-aztec": {
+   "about": "AZTEC is the token of Aztec, an Ethereum layer-2 network built for privacy: transactions and smart contracts can keep their data hidden using zero-knowledge proofs.",
+   "checked": "2026-12-30",
+   "website": "https://aztec.network",
+   "categories": [
+    "Privacy",
+    "Layer 2",
+    "Zero-knowledge"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "birb-moonbirds": {
+   "about": "BIRB is the token of Moonbirds, an owl-themed NFT collection created by PROOF in 2022 and later bought by Orange Cap Games.",
+   "checked": "2026-12-30",
+   "website": "https://www.moonbirds.xyz",
+   "categories": [
+    "NFT"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "ctr-citrea": {
+   "about": "CTR is the token of Citrea, a zero-knowledge rollup on Bitcoin that runs Ethereum-style apps and settles proofs on Bitcoin.",
+   "checked": "2026-12-30",
+   "website": "https://citrea.xyz",
+   "categories": [
+    "Bitcoin",
+    "Layer 2",
+    "Zero-knowledge"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "mobile-helium-mobile": {
+   "about": "MOBILE is the token of Helium Mobile, a cell-phone service whose coverage partly comes from hotspots run by individuals, who earn MOBILE. It runs on Solana within the Helium network.",
+   "checked": "2026-12-30",
+   "website": "https://hellohelium.com",
+   "launched": "2023-04",
+   "categories": [
+    "DePIN",
+    "Wireless",
+    "Solana"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "mln-enzyme": {
+   "about": "MLN is the token of Enzyme (formerly Melon), an Ethereum platform for creating and managing on-chain investment funds.",
+   "checked": "2026-12-30",
+   "website": "https://enzyme.finance",
+   "launched": "2017-02",
+   "categories": [
+    "DeFi",
+    "Asset management"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "ant-aragon": {
+   "about": "ANT was the token of Aragon, a project for creating DAOs. In 2023 Aragon's association dissolved its DAO and let ANT holders redeem their tokens for ETH from the treasury.",
+   "checked": "2026-12-30",
+   "website": "https://aragon.org",
+   "launched": "2017-05",
+   "categories": [
+    "DAO tools"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "zbc-zebec-protocol": {
+   "about": "ZBC is the token of Zebec Protocol, which offers continuous 'streaming' payments, such as payroll paid by the second, and crypto cards.",
+   "checked": "2026-12-30",
+   "website": "https://zebec.io",
+   "launched": "2022-03",
+   "categories": [
+    "Payments"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "xym-symbol": {
+   "about": "Symbol (XYM) is a proof-of-stake blockchain launched in 2021 by the NEM community as NEM's successor. NEM (XEM) holders received XYM at launch.",
+   "checked": "2026-12-30",
+   "website": "https://symbol-community.com",
+   "launched": "2021-03",
+   "categories": [
+    "Layer 1"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "lcx-lcx": {
+   "about": "LCX is the token of LCX, a regulated crypto exchange based in Liechtenstein. It gives fee discounts and other benefits.",
+   "checked": "2026-12-30",
+   "website": "https://www.lcx.com",
+   "launched": "2018",
+   "categories": [
+    "Exchange token"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "trust-intuition": {
+   "about": "TRUST is the coin of Intuition, a network for publishing and staking on claims about people, projects and data, to build shared reputation information.",
+   "checked": "2026-12-30",
+   "website": "https://intuition.systems",
+   "launched": "2025-11",
+   "categories": [
+    "Data",
+    "Reputation"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "xan-anoma": {
+   "about": "XAN is the token of Anoma, a project for 'intent-based' apps where users state what they want and the network finds a way to do it across blockchains.",
+   "checked": "2026-12-30",
+   "website": "https://anoma.net",
+   "launched": "2025-09",
+   "categories": [
+    "Infrastructure"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "naoris-naoris-protocol": {
+   "about": "NAORIS is the token of Naoris Protocol, a cybersecurity network that checks devices and promotes cryptography meant to resist future quantum computers.",
+   "checked": "2026-12-30",
+   "website": "https://naorisprotocol.com",
+   "launched": "2025-07",
+   "categories": [
+    "Security"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "f-synfutures": {
+   "about": "F is the token of SynFutures, a decentralized exchange for perpetual futures on Base and other networks.",
+   "checked": "2026-12-30",
+   "website": "https://www.synfutures.com",
+   "launched": "2024-12",
+   "categories": [
+    "DeFi",
+    "Derivatives exchange"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "up-superform": {
+   "about": "UP is the token of Superform, an app that offers yield from many DeFi vaults across blockchains in one place.",
+   "checked": "2026-12-30",
+   "website": "https://www.superform.xyz",
+   "launched": "2025",
+   "categories": [
+    "DeFi",
+    "Yield"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "sapien-sapien": {
+   "about": "SAPIEN is the token of Sapien, a network that pays people to label and check data used to train AI.",
+   "checked": "2026-12-30",
+   "website": "https://www.sapien.io",
+   "launched": "2025-08",
+   "categories": [
+    "AI",
+    "Data"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "wet-humidifi": {
+   "about": "WET is the token of HumidiFi, a trading venue on Solana where prices are set by the operator's own market-making system rather than a public pool.",
+   "checked": "2026-12-30",
+   "categories": [
+    "DeFi",
+    "Exchange",
+    "Solana"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "grvt-grvt-token": {
+   "about": "GRVT is the token of GRVT, a crypto derivatives exchange built on its own ZKsync-based network that combines an exchange-style order book with self-custody.",
+   "checked": "2026-12-30",
+   "website": "https://grvt.io",
+   "categories": [
+    "Derivatives exchange"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "zest-zest-protocol": {
+   "about": "ZEST is the token of Zest Protocol, a bitcoin lending app on Stacks.",
+   "checked": "2026-12-30",
+   "website": "https://www.zestprotocol.com",
+   "categories": [
+    "Bitcoin",
+    "DeFi",
+    "Lending"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "at-apro": {
+   "about": "AT is the token of APRO, an oracle that supplies price and other data to smart contracts, with a focus on Bitcoin-based networks and AI apps.",
+   "checked": "2026-12-30",
+   "website": "https://www.apro.com",
+   "launched": "2025-10",
+   "categories": [
+    "Oracle"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "zrc-zircuit": {
+   "about": "ZRC is the token of Zircuit, an Ethereum layer-2 network that screens transactions for attacks before including them.",
+   "checked": "2026-12-30",
+   "website": "https://www.zircuit.com",
+   "launched": "2024-11",
+   "categories": [
+    "Layer 2"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "lmts-limitless": {
+   "about": "LMTS is the token of Limitless, a prediction market on Base.",
+   "checked": "2026-12-30",
+   "website": "https://limitless.exchange",
+   "categories": [
+    "Prediction markets",
+    "Base"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "pack-hashpack": {
+   "about": "PACK is the token of HashPack, the most widely used wallet on the Hedera network.",
+   "checked": "2026-12-30",
+   "website": "https://www.hashpack.app",
+   "categories": [
+    "Wallet",
+    "Hedera"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "rio-realio-network": {
+   "about": "RIO is the coin of Realio Network, a Cosmos-based blockchain for tokenized real estate and other real-world assets.",
+   "checked": "2026-12-30",
+   "categories": [
+    "Real-world assets",
+    "Layer 1"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "avl-avalon": {
+   "about": "AVL is the token of Avalon Labs, which offers bitcoin-backed loans and the USDa stablecoin.",
+   "checked": "2026-12-30",
+   "launched": "2025-02",
+   "categories": [
+    "Bitcoin",
+    "DeFi",
+    "Lending"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "inx-infinex": {
+   "about": "INX is the token of Infinex, an app started by Synthetix founder Kain Warwick that lets users trade across many blockchains from one account.",
+   "checked": "2026-12-30",
+   "website": "https://infinex.xyz",
+   "categories": [
+    "DeFi",
+    "Wallet"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "opn-opinion": {
+   "about": "OPN is the token of Opinion, a prediction market on BNB Chain.",
+   "checked": "2026-12-30",
+   "website": "https://opinion.trade",
+   "categories": [
+    "Prediction markets",
+    "BNB Chain"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "natix-natix-network": {
+   "about": "NATIX is the token of NATIX Network, which pays drivers for sharing street-level camera data from their phones and cars, used for maps and self-driving research.",
+   "checked": "2026-12-30",
+   "website": "https://www.natix.network",
+   "launched": "2024-04",
+   "categories": [
+    "DePIN",
+    "Data"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "roam-roam": {
+   "about": "ROAM is the token of Roam, a global Wi-Fi network app that rewards users for connecting to and sharing hotspots.",
+   "checked": "2026-12-30",
+   "categories": [
+    "DePIN",
+    "Wireless"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "grove-grove-finance": {
+   "about": "GROVE is the token of Grove, a credit fund manager in the Sky (formerly MakerDAO) ecosystem that invests stablecoin reserves in tokenized loans and Treasury funds.",
+   "checked": "2026-12-30",
+   "website": "https://grove.finance",
+   "categories": [
+    "DeFi",
+    "Real-world assets"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "mamo-mamo": {
+   "about": "MAMO is the token of Mamo, an AI-assisted savings app on Base built by the team behind Moonwell.",
+   "checked": "2026-12-30",
+   "categories": [
+    "DeFi",
+    "AI",
+    "Base"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "ol-openloot": {
+   "about": "OL is the token of Open Loot, a game publishing and item marketplace platform from the makers of Big Time.",
+   "checked": "2026-12-30",
+   "website": "https://openloot.com",
+   "categories": [
+    "Gaming",
+    "Marketplace"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "prompt-wayfinder": {
+   "about": "PROMPT is the token of Wayfinder, a tool that lets AI agents find their way through blockchains and apps, from the team behind the Parallel game.",
+   "checked": "2026-12-30",
+   "website": "https://www.wayfinder.ai",
+   "launched": "2025-04",
+   "categories": [
+    "AI"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "laptop-hunter-bidens-laptop": {
+   "about": "Hunter Biden's Laptop (LAPTOP) is a political meme token. It has no use beyond trading.",
+   "checked": "2026-12-30",
+   "categories": [
+    "Meme"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "car-central-african-republic-meme": {
+   "about": "CAR is a Solana meme token launched in February 2025 by the President of the Central African Republic, Faustin-Archange Touadéra, who called it an experiment to promote the country.",
+   "checked": "2026-12-30",
+   "launched": "2025-02",
+   "categories": [
+    "Meme",
+    "Solana"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "giggle-giggle-fund-1": {
+   "about": "GIGGLE is a BNB Chain meme token named after Giggle Academy, the free online school backed by Binance founder Changpeng Zhao. Some of its trading fees are donated to the academy.",
+   "checked": "2026-12-30",
+   "categories": [
+    "Meme",
+    "BNB Chain"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "bnkr-bankrcoin": {
+   "about": "BNKR is the token of Bankr, an AI bot on X and Farcaster that trades and launches tokens on Base when users ask it.",
+   "checked": "2026-12-30",
+   "website": "https://bankr.bot",
+   "launched": "2024-12",
+   "categories": [
+    "AI",
+    "Base"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "b2-bsquared-network": {
+   "about": "B2 is the token of B² Network, a network built on top of Bitcoin to run apps with Ethereum-style smart contracts.",
+   "checked": "2026-12-30",
+   "website": "https://www.bsquared.network",
+   "launched": "2025-04",
+   "categories": [
+    "Bitcoin",
+    "Layer 2"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "lcs-localcoinswap": {
+   "about": "LCS is the token of LocalCoinSwap, a peer-to-peer marketplace where people trade crypto directly with each other.",
+   "checked": "2026-12-30",
+   "website": "https://localcoinswap.com",
+   "launched": "2018",
+   "categories": [
+    "Exchange"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "pci-payprotocol-paycoin": {
+   "about": "Paycoin (PCI) is the token of PayProtocol, a crypto payments service from the Korean payments company Danal.",
+   "checked": "2026-12-30",
+   "launched": "2019",
+   "categories": [
+    "Payments"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "gps1-goplus": {
+   "about": "GPS is the token of GoPlus Security, which checks tokens, addresses and apps for scams and risks and offers this data to wallets and users.",
+   "checked": "2026-12-30",
+   "website": "https://gopluslabs.io",
+   "launched": "2025-01",
+   "categories": [
+    "Security"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "griffain-test-griffaincom": {
+   "about": "GRIFFAIN is a token for griffain, a Solana app where users give AI agents tasks such as trading, from the early-2025 AI-agent trend.",
+   "checked": "2026-12-30",
+   "website": "https://griffain.com",
+   "launched": "2024-11",
+   "categories": [
+    "AI",
+    "Solana"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "cys-cysic": {
+   "about": "CYS is the token of Cysic, which builds hardware and a network for generating zero-knowledge proofs quickly.",
+   "checked": "2026-12-30",
+   "categories": [
+    "Zero-knowledge",
+    "Computing"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "mcb-mcdex": {
+   "about": "MCB is the token of MCDEX, an older decentralized exchange for perpetual futures on Arbitrum.",
+   "checked": "2026-12-30",
+   "website": "https://mcdex.io",
+   "launched": "2020",
+   "categories": [
+    "DeFi",
+    "Derivatives exchange"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "skr-seeker": {
+   "about": "SKR is the token of Solana Mobile's Seeker phone ecosystem, used for rewards and its app store.",
+   "checked": "2026-12-30",
+   "website": "https://solanamobile.com",
+   "categories": [
+    "Solana",
+    "Mobile"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "troll-troll2": {
+   "about": "Troll is a Solana meme token based on the classic 'trollface' internet meme.",
+   "checked": "2026-12-30",
+   "categories": [
+    "Meme",
+    "Solana"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "neet1-not-in-employment-education-or-training": {
+   "about": "NEET (Not in Employment, Education, or Training) is a Solana meme token based on internet jokes about being unemployed.",
+   "checked": "2026-12-30",
+   "categories": [
+    "Meme",
+    "Solana"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "pros-pharos": {
+   "about": "PROS is the coin of Pharos Network, an Ethereum-compatible blockchain for real-world assets started by former Ant Group engineers.",
+   "checked": "2026-12-30",
+   "categories": [
+    "Real-world assets",
+    "Layer 1"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "cbk-cobak-token": {
+   "about": "CBK is the token of Cobak, a Korean crypto community app.",
+   "checked": "2026-12-30",
+   "launched": "2020",
+   "categories": [
+    "Social"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "chip-usdai": {
+   "about": "CHIP is the token of USD.AI, a protocol whose dollar token earns yield from loans to companies buying AI computing hardware (GPUs).",
+   "checked": "2026-12-30",
+   "categories": [
+    "DeFi",
+    "AI"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "home-home2": {
+   "about": "HOME is the token of Defi App, an app that lets users trade across several blockchains from one account without paying gas directly.",
+   "checked": "2026-12-30",
+   "website": "https://defi.app",
+   "launched": "2025-06",
+   "categories": [
+    "DeFi",
+    "Wallet"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "edge-definitive": {
+   "about": "EDGE is the token of Definitive, a trading platform for DeFi that offers advanced order types across many blockchains.",
+   "checked": "2026-12-30",
+   "website": "https://www.definitive.fi",
+   "categories": [
+    "DeFi",
+    "Trading"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "space-spacecoin2": {
+   "about": "SPACE is the token of Spacecoin, a project to provide internet access through small satellites, with payments on blockchains.",
+   "checked": "2026-12-30",
+   "categories": [
+    "DePIN",
+    "Satellite"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "hunt-hunt": {
+   "about": "HUNT is the token of HUNT Town (formerly Steemhunt), a community for discovering new products that rewards users in HUNT.",
+   "checked": "2026-12-30",
+   "website": "https://hunt.town",
+   "launched": "2019",
+   "categories": [
+    "Social"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "dos-dappos": {
+   "about": "DOS is the token of dappOS, an 'intent' network that lets users act across many blockchains in one step.",
+   "checked": "2026-12-30",
+   "website": "https://dappos.com",
+   "launched": "2025",
+   "categories": [
+    "Infrastructure"
    ],
    "from": "the project's public information and CoinPaprika"
   }

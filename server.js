@@ -180,6 +180,30 @@ function tokenAddresses() {
   try { const f = path.join(ROOT, 'token-addresses.json'), st = fs.statSync(f); if (st.mtimeMs !== addrCache.at) addrCache = { at: st.mtimeMs, coins: JSON.parse(fs.readFileSync(f, 'utf8')).coins || {} }; } catch { /* keep */ }
   return addrCache.coins;
 }
+// Keeps the developer counts in the decentralization scores current (lib/dec-refresh.js).
+const decRefresh = config.decRefresh && config.decRefresh.enabled === false || process.argv.includes('--check') || MOCK ? null
+  : require('./lib/dec-refresh')({ fetchImpl, file: path.join(DATA_DIR, 'dec-refresh.json'), token: process.env.GITHUB_TOKEN || '', coins: () => (decentralization() || {}).coins, cfg: config.decRefresh || {} });
+const DEC_W = { block: 0.20, control: 0.20, funding: 0.15, dev: 0.10, launch: 0.20, node: 0.15 };
+// decentralization.json with the latest automatic developer counts applied (score, total and note).
+function decentralizationLive() {
+  const d = decentralization();
+  if (!d || !decRefresh) return d;
+  const coins = {};
+  for (const [id, c] of Object.entries(d.coins || {})) {
+    const r = decRefresh.get(c);
+    if (!r) { coins[id] = c; continue; }
+    const dev = Math.round(Math.min(1, Math.log(1 + r.devs) / Math.log(151)) * 100);
+    const scores = { ...c.scores, dev };
+    const total = Math.round(Object.keys(DEC_W).reduce((t, k) => t + (scores[k] || 0) * DEC_W[k], 0));
+    const where = c.devName || c.devRepos.map((x) => x.split('/').pop()).join(', ');
+    const n = r.devs, who = n === 1 ? 'person' : 'people';
+    const note = n ? `${r.capped ? 'At least' : 'About'} ${n} ${who} made changes to ${where} in the last 90 days (counted automatically on ${new Date(r.at).toISOString().slice(0, 10)}).`
+      : `No public changes to ${where} in the last 90 days (checked automatically on ${new Date(r.at).toISOString().slice(0, 10)}).`;
+    coins[id] = { ...c, scores, total, raw: { ...c.raw, devs: n }, notes: { ...c.notes, dev: note }, devCheckedAt: r.at };
+  }
+  return { ...d, coins };
+}
+
 // Total supply straight from the blockchains, for single-chain tokens (lib/chain-supply.js).
 const chainSupply = config.chainSupply && config.chainSupply.enabled === false || process.argv.includes('--check') ? null
   : require('./lib/chain-supply')({ fetchImpl, heliusKey: process.env.HELIUS_API_KEY || '', addresses: tokenAddresses, cfg: config.chainSupply || {} });
@@ -889,6 +913,7 @@ async function loop() {
         setInterval(() => fillContracts().catch(() => {}), (MOCK ? 1 : 30) * 60e3).unref(); setTimeout(() => fillContracts().catch(() => {}), MOCK ? 20e3 : 5 * 60e3);
       }
       if (tokenCheck) { setTimeout(runTokenCheck, MOCK ? 35e3 : 6 * 60e3); setInterval(runTokenCheck, 6 * 36e5).unref(); }
+      if (decRefresh) { setTimeout(() => decRefresh.run().catch((e) => console.log('Developer count failed:', e.message)), 10 * 60e3); setInterval(() => decRefresh.run().catch(() => {}), 24 * 36e5).unref(); }
       if (ownSupply) { const runSup = () => ownSupply.run((snapshot.coins || []).map((c) => c.id)).catch((e) => console.error('Own supply failed:', e.message)); setTimeout(runSup, MOCK ? 2e3 : 20e3); setInterval(runSup, (SUP.everyMinutes || 60) * 60e3).unref(); }
     }
   } catch (e) {
@@ -1623,7 +1648,7 @@ function serve() {
       const auto = {};
       if (tokenCheck) for (const [id, r] of Object.entries(tokenCheck.all())) auto[id] = r.unsupported ? { chain: r.chainName, unsupported: true } : r.error ? { chain: r.chainName, error: true }
         : { chain: r.chainName, address: r.address, mint: r.mint, freeze: r.freeze, seize: r.seize, pause: r.pause, upgradeable: r.upgradeable, roles: r.roles, owner: r.owner, otherChains: r.otherChains, at: r.at };
-      return send(res, 200, { ...decentralization(), auto, autoAt: tokenCheck ? tokenCheck.at() : null });
+      return send(res, 200, { ...decentralizationLive(), auto, autoAt: tokenCheck ? tokenCheck.at() : null });
     }
     if (url.pathname === '/api/health') { // private: the state of every data source (stats page)
       if (!statsAllowed(req)) return statsDenied(res);
