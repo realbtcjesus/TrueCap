@@ -164,6 +164,16 @@ Every page has its own address: `truecap.net/` (the list), `truecap.net/coin/<id
 - **Old links keep working:** `#coin-<id>` and `#xbt` links move to the new address. A coin that moves from the listed tier to the full tier gets a permanent redirect from its old address.
 - **Tip:** once this is live, add the site to Google Search Console (search.google.com/search-console) and submit `https://truecap.net/sitemap.xml`, so Google finds the coin pages sooner.
 
+### The exchange check (a report; nothing on the site changes)
+Heavy real trading needs real orders behind it, so an exchange that reports far more trading than its order books could support is probably inflating its volume. Every 30 minutes TrueCap reads the order books of BTC, ETH, SOL, XRP and DOGE on each of the 28 exchanges (Binance, Bybit and Ourbit through the Frankfurt helper) and compares:
+- **depth:** dollars of buy and sell orders within 2% of the price;
+- **reported:** the exchange's own 24h volume for that pair;
+- **turnover:** reported ÷ depth, and how that compares with the typical exchange on the same coins (`turnoverVsTypical`: 1 = typical, 5 = five times more trading per dollar of orders).
+It keeps 48 hours of readings and compares medians, so one odd moment doesn't count. Private report: **/api/exchange-check** (stats password). Settings: `exchangeCheck` in config.json.
+
+### Daily volume record (for the listing rules)
+Every hour TrueCap records each coin's 24h volume on every exchange it reads and on DEX pools, and keeps the day's average in `volume-days/` on the disk (120 days). This is what rules like "at least $X a day averaged over 7 days, on at least 2 exchanges" will use. Private: **/api/eligibility** shows each coin's figures.
+
 ### Data-source alerts (on the stats page)
 The private stats page (/stats) starts with a **data sources** panel: every source TrueCap depends on (the CoinGecko and CoinPaprika lists, the live price streams, the Frankfurt helper, each of the 28 exchanges' price lists, DefiLlama, DexPaprika, each supply source, and XBT's explorers and markets), with its state.
 - **Green:** all working. Click "All __ data sources" to see each one and its latest reading.
@@ -347,6 +357,8 @@ lib/own-supply.js      TrueCap's own supply figures
 coin-info.json         TrueCap's own About text and links for coin pages
 token-addresses.json   each coin's contract addresses on each blockchain (for DEX volume)
 lib/dex.js             decentralized-exchange volume from DexPaprika's pool lists
+lib/depth.js           the exchange check (order-book depth vs reported volume)
+lib/volume-days.js     the daily record of each coin's volume on each exchange
 relay.js               the Frankfurt helper (a separate small service)
 render.yaml            Render settings for both services
 lib/history.js         TrueCap's own price history for every coin

@@ -199,6 +199,18 @@ async function fillContracts() {
   if (n) dexBook();
 }
 
+// The exchange check: order-book depth next to reported volume on each exchange (lib/depth.js). A report only.
+const XC = config.exchangeCheck || {};
+const exchangeList = () => VOL.exchanges || [];
+exchangeList.names = Object.fromEntries(Object.entries(require('./lib/tickers').EXCHANGES).map(([k, e]) => [k, e.name]));
+const depth = XC.enabled === false || process.argv.includes('--check') || !volume ? null : require('./lib/depth')({
+  fetchImpl, relay: RELAY, cfg: XC, file: path.join(DATA_DIR, MOCK ? 'exchange-check-mock.json' : 'exchange-check.json'), volume, exchanges: exchangeList,
+});
+// A daily record of each coin's volume on each exchange and on DEXs (lib/volume-days.js), for the listing rules.
+const volumeDays = !volume || process.argv.includes('--check') ? null : require('./lib/volume-days')({
+  dir: path.join(DATA_DIR, MOCK ? 'volume-days-mock' : 'volume-days'), volume, dexVolume: () => dexVolume(),
+});
+
 // The volume shown: TrueCap's own once volume.mode is "total" or "all" (and enough exchanges answered).
 function ownVolume() {
   const v = volume && volume.get();
@@ -755,6 +767,8 @@ async function loop() {
         if (Object.keys(m).length) live.setMarkets('binance', m);
       }).catch((e) => console.error('Volume count failed:', e.message)); setTimeout(runVol, MOCK ? 5e3 : 45e3); setInterval(runVol, (VOL.everySeconds || 120) * 1000).unref(); }
       if (paprika) { setTimeout(paprika.run, MOCK ? 1e3 : 10e3); setInterval(paprika.run, 60e3).unref(); }
+      if (depth) { const runDepth = () => depth.run().catch((e) => console.error('Exchange check failed:', e.message)); setTimeout(runDepth, MOCK ? 15e3 : 3 * 60e3); setInterval(runDepth, (XC.sampleMinutes ?? 30) * 60e3).unref(); }
+      if (volumeDays) { setTimeout(() => volumeDays.sample(), MOCK ? 30e3 : 10 * 60e3); setInterval(() => volumeDays.sample(), 60 * 60e3).unref(); }
       if (dex) {
         const runDex = () => { dexBook(); return dex.run(); };
         setTimeout(runDex, MOCK ? 8e3 : 90e3); setInterval(() => runDex().catch(() => {}), 5 * 60e3).unref();
@@ -768,6 +782,34 @@ async function loop() {
     else snapshot.lastError = e.message;
   }
   setTimeout(loop, config.refreshSeconds * 1000);
+}
+
+// ---------- listing-rule data (private, for choosing the rules) ----------
+// For every coin: market cap, its 24h volume on each exchange and on DEXs today, the 7-day average from
+// the daily record, how long it has traded (CoinPaprika's first-data date), and whether it looks like a
+// tokenized fund, stock or loan (from coin-info.json's categories, or its name).
+const TOKENIZED_CAT = /^(Tokenized fund|Tokenized stock|Private credit|Tokenized assets)$/i;
+const TOKENIZED_NAME = /\b(xStock|bStocks?|Tokenized|SSTN|SSTL|SSL|Fund|T-?Bills?|Treasur(y|ies)|Money Market|CLO|Warrants?|HELOC)\b/i;
+function eligibilityData() {
+  const info = coinInfoFile() || {};
+  const days = volumeDays ? volumeDays.last(7) : [];
+  const v = volume && volume.get(), dv = dexVolume();
+  const sum = (o) => Object.values(o || {}).reduce((a, b) => a + b, 0);
+  const row = (key, base) => {
+    const ex = (v && v.coinExchanges && v.coinExchanges[key]) || {};
+    const per = days.map((d) => d.coins[key]).filter(Boolean);
+    const avg7 = per.length ? per.reduce((a, c) => a + sum(c.ex) + (c.dex || 0), 0) / per.length : null;
+    return { ...base, today: { exchanges: Object.fromEntries(Object.entries(ex).filter(([, u]) => u >= 1000).map(([k, u]) => [k, Math.round(u)])), dex: Math.round((dv && dv.coins[base.id]) || 0), pools: ((dv && dv.pools[base.id]) || []).length },
+      avg7: avg7 != null ? Math.round(avg7) : null, daysRecorded: per.length };
+  };
+  const full = (snapshot.coins || []).filter((c) => !c.isXbt).map((c) => {
+    const t = paprikaOf(c), cats = (info[c.id] && info[c.id].categories) || [];
+    return row(c.id, { id: c.id, tier: 'top', rank: c.rank, name: c.name, symbol: c.symbol, marketCap: Math.round(c.market_cap || 0), volumeShown: Math.round(c.total_volume || 0), volumeSource: c.volumeSource,
+      firstData: (t && t.firstData) || null, tokenized: cats.some((k) => TOKENIZED_CAT.test(k)) || TOKENIZED_NAME.test(c.name), categories: cats });
+  });
+  const lst = (snapshot.listed || []).map((c) => row('paprika:' + c.pid, { id: c.id, tier: 'listed', rank: c.rank, name: c.name, symbol: c.symbol, marketCap: Math.round(c.market_cap || 0), volumeShown: Math.round(c.total_volume || 0), volumeSource: c.volumeSource,
+    firstData: c.firstData || null, tokenized: TOKENIZED_NAME.test(c.name) }));
+  return { at: new Date().toISOString(), daysRecorded: volumeDays ? volumeDays.daysRecorded() : 0, exchangeNames: exchangeList.names, coins: [...full, ...lst] };
 }
 
 // ---------- data-source health (shown on the private stats page) ----------
@@ -1327,6 +1369,14 @@ function serve() {
         return send(res, 200, stats.summary(d));
       }
       return fs.readFile(path.join(ROOT, 'lib', 'stats.html'), (err, buf) => send(res, err ? 500 : 200, err ? 'missing stats page' : buf, 'text/html; charset=utf-8'));
+    }
+    if (url.pathname === '/api/exchange-check') { // private: order-book depth vs reported volume on each exchange
+      if (!statsAllowed(req)) return statsDenied(res);
+      return send(res, 200, depth ? depth.report() : { error: 'turned off' });
+    }
+    if (url.pathname === '/api/eligibility') { // private: what each coin would need for the listing rules
+      if (!statsAllowed(req)) return statsDenied(res);
+      return send(res, 200, eligibilityData());
     }
     if (url.pathname === '/api/health') { // private: the state of every data source (stats page)
       if (!statsAllowed(req)) return statsDenied(res);
