@@ -982,11 +982,15 @@ function applyListingRules(all) {
     return 0;
   }
   const now = Date.now(), grace = (RULES.graceDays ?? 7) * 864e5;
-  if (!rulesState) rulesState = { started: new Date(now).toISOString(), failingSince: {}, version: 2 };
+  if (!rulesState) rulesState = { started: new Date(now).toISOString(), failingSince: {}, version: 3 };
   if (!rulesState.seenAt) rulesState.seenAt = {};
-  // Version 2 (Dec 31, 2026): earlier versions forgot the removed listed-tier coins at every restart and gave them
+  // Version 3 (Dec 31, 2026): earlier versions forgot the removed listed-tier coins at every restart and gave them
   // a new 7-day grace. Start the 2-hour window again once, so coins that still fail are removed again, as at switch-on.
-  if (rulesState.version !== 2) { rulesState.version = 2; rulesState.started = new Date(now).toISOString(); }
+  if (rulesState.version !== 3) {
+    rulesState.version = 3; rulesState.started = new Date(now).toISOString();
+    // coins put into a new grace period by the old restart bug are treated as already past it (they come off if they still fail)
+    for (const id of Object.keys(rulesState.failingSince)) rulesState.failingSince[id] = Math.min(rulesState.failingSince[id], now - grace);
+  }
   const seen = new Set();
   let n = 0;
   for (const c of all) {
