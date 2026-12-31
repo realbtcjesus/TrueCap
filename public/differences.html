@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Where CoinGecko and CoinMarketCap differ from the blockchain | TrueCap</title>
+<meta name="description" content="Coins whose circulating supply or trading volume on CoinGecko and CoinMarketCap differs most from what the blockchains and exchanges show. Updated automatically.">
+<link rel="canonical" href="https://truecap.net/differences">
+<script>try{var t=localStorage.getItem('truecap.theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<style>
+:root{--bg:#fff;--bg2:#f7f8fa;--fg:#0d1421;--muted:#6b7280;--line:#eef0f3;--accent:#f7b500;--accent-ink:#8a5a00;color-scheme:light}
+:root[data-theme=dark]{--bg:#0b0f17;--bg2:#121826;--fg:#e8ebf1;--muted:#8a93a6;--line:#1d2433;--accent-ink:#f7c948;color-scheme:dark}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0b0f17;--bg2:#121826;--fg:#e8ebf1;--muted:#8a93a6;--line:#1d2433;--accent-ink:#f7c948;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+a{color:inherit}
+header{border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;gap:24px;height:62px}
+.wrap{max-width:820px;margin:0 auto;padding:0 20px}
+.logo{display:flex;align-items:center;gap:9px;font-weight:800;font-size:19px;letter-spacing:-.02em;text-decoration:none}
+.logo i{display:grid;place-items:center;width:28px;height:28px;border-radius:7px;background:#111827;color:var(--accent);font-style:normal;font-size:15px}
+.logo span{color:var(--accent-ink)}
+nav{display:flex;gap:18px;font-weight:600;font-size:14px;color:var(--muted)}
+nav a{text-decoration:none}nav a:hover,nav a.on{color:var(--fg)}
+h1{font-size:30px;letter-spacing:-.02em;margin:34px 0 6px;line-height:1.2}
+.lead{color:var(--muted);font-size:18px;margin:0 0 26px}
+h2{font-size:21px;letter-spacing:-.01em;margin:38px 0 8px;padding-top:6px}
+h3{font-size:16px;margin:22px 0 4px}
+p,li{max-width:72ch}
+ul{padding-left:22px}li{margin:5px 0}
+.box{border:1px solid var(--line);background:var(--bg2);border-radius:12px;padding:14px 18px;margin:16px 0}
+.toc{columns:2;gap:24px;padding-left:20px;font-size:15px}
+.muted{color:var(--muted)}
+footer{border-top:1px solid var(--line);margin-top:50px;padding:22px 0 40px;color:var(--muted);font-size:14px}
+@media (max-width:640px){.toc{columns:1}h1{font-size:25px}}
+.wrap{max-width:1000px}
+table{width:100%;border-collapse:collapse;font-size:14px;margin:8px 0 6px}
+th,td{padding:8px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th{font-size:12.5px;color:var(--muted);font-weight:700}
+th.l,td.l{text-align:left}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.up{color:#16a34a}.down{color:#dc2626}
+td small{color:var(--muted)}
+td.src{white-space:normal;min-width:180px;max-width:260px}
+.big{font-size:15px}
+.card{display:inline-block;border:1px solid var(--line);background:var(--bg2);border-radius:12px;padding:10px 14px;margin:0 8px 8px 0;min-width:200px}
+.card b{display:block;font-size:20px}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <a class="logo" href="/"><i>T</i><b>True<span>Cap</span></b></a>
+  <nav><a href="/">Cryptocurrencies</a><a href="/xbt">XBT</a><a href="/differences" class="on">Differences</a><a href="/how-it-works">How it works</a></nav>
+</div></header>
+<main class="wrap">
+<h1>Where the big sites differ from the blockchain</h1>
+<p class="lead">Coins whose circulating supply or trading volume on CoinGecko and CoinMarketCap differs most from what TrueCap reads directly from the blockchains, the issuers and the exchanges. Updated automatically.</p>
+<div id="out"><p class="muted">Loading…</p></div>
+<h2>How to read this</h2>
+<ul>
+<li><b>Supply:</b> for coins where TrueCap reads the supply itself (from the blockchain, or from the issuer's published figures for stablecoins and similar), we compare it with what CoinGecko, CoinMarketCap and CoinPaprika show. The "market cap gap" is the difference in coins times today's price: how far off that site's market cap is because of supply alone.</li>
+<li><b>Volume:</b> TrueCap counts each coin's trading on 28 major exchanges from their own price lists, plus decentralized exchanges, and leaves out pairs whose price doesn't match the coin (usually a different token with the same ticker). A much higher figure elsewhere usually means that site counts exchanges TrueCap doesn't track. Some of those are known for inflated volume, but not all, so a higher figure isn't automatically wrong.</li>
+<li><b>Differences aren't always errors.</b> Sites define "circulating" differently (for example, whether locked or treasury coins count), and figures update at different times. Each coin page shows the sources, and you can suggest a correction there.</li>
+</ul>
+<p class="muted"><a href="/how-it-works#supply"><u>How TrueCap checks supply and volume</u></a> · Data: <a href="/api/differences"><u>/api/differences</u></a> (free to use with a link back)</p>
+</main>
+<footer><div class="wrap"><a href="/">← Back to TrueCap</a></div></footer>
+<script>
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const num = (n) => n == null ? '—' : Math.round(n).toLocaleString('en-US');
+const usd = (n) => { if (n == null) return '—'; const a = Math.abs(n); return '$' + (a >= 1e12 ? (n / 1e12).toFixed(2) + 'T' : a >= 1e9 ? (n / 1e9).toFixed(2) + 'B' : a >= 1e6 ? (n / 1e6).toFixed(1) + 'M' : a >= 1e3 ? (n / 1e3).toFixed(0) + 'K' : n.toFixed(0)); };
+const pct = (p) => `<small>${p > 0 ? '+' : ''}${p.toFixed(p > -10 && p < 10 ? 1 : 0)}%</small>`;
+const coin = (c) => `<a href="/coin/${esc(c.id)}"><b>${esc(c.name)}</b></a> <small>${esc(c.symbol)}</small>`;
+const SITES = ['CoinGecko', 'CoinMarketCap', 'CoinPaprika'];
+fetch('/api/differences').then((r) => r.json()).then((d) => {
+  const sup = d.supply || [], vol = d.volume || [], vt = d.volumeTotals || {};
+  const ratio = (t) => t && t.ours > 0 ? (t.theirs / t.ours) : null;
+  const cg = ratio(vt.CoinGecko), cmc = ratio(vt.CoinMarketCap);
+  $('#out').innerHTML = `
+  <div>
+    <div class="card">Supply differences of ${esc(d.thresholds.minSupplyPct)}% or more<b>${sup.length}</b><small class="muted">of the ${num(d.ownSupplyCoins)} coins TrueCap reads itself</small></div>
+    ${cg ? `<div class="card">CoinGecko's volume vs TrueCap's count<b>${cg.toFixed(2)}×</b><small class="muted">same coins, last 24 hours</small></div>` : ''}
+    ${cmc ? `<div class="card">CoinMarketCap's volume vs TrueCap's count<b>${cmc.toFixed(2)}×</b><small class="muted">same coins, last 24 hours</small></div>` : ''}
+  </div>
+  ${d.xbt ? `<div class="box"><b>XBT (Bitcoin BLAKE2b):</b> TrueCap shows ${num(d.xbt.supply)} XBT in circulation, because XBT kept Bitcoin's full ledger when it split off. Listings that show only a few thousand XBT leave out every coin that already existed at the split. <a href="/xbt"><u>Why</u></a></div>` : ''}
+  <h2>Circulating supply</h2>
+  ${sup.length ? `<div class="tw"><table><thead><tr><th class="l">Coin</th><th>TrueCap's supply</th>${SITES.map((s) => `<th>${s}</th>`).join('')}<th>Biggest market cap gap</th><th class="l">TrueCap's source</th></tr></thead><tbody>
+    ${sup.map((c) => `<tr><td class="l">${coin(c)}</td><td>${num(c.supply)}</td>${SITES.map((s) => { const o = c.others.find((x) => x.site === s); return `<td>${o ? `${num(o.supply)}<br>${pct(o.diffPct)}` : '—'}</td>`; }).join('')}<td class="big">${usd(c.worstGapUsd)}</td><td class="l src"><small>${esc(c.source || '')}</small></td></tr>`).join('')}
+  </tbody></table></div>` : '<p class="muted">No coin currently differs by more than ' + esc(d.thresholds.minSupplyPct) + '%.</p>'}
+  ${(d.disputed || []).length ? `<h3>Coins the big sites disagree on among themselves</h3><p class="muted" style="margin-top:0">For these, CoinGecko, CoinPaprika and CoinMarketCap show circulating supplies too far apart for TrueCap to pick one, and TrueCap doesn't yet read the supply itself.</p><div class="tw"><table><thead><tr><th class="l">Coin</th>${SITES.map((s) => `<th>${s}</th>`).join('')}</tr></thead><tbody>${d.disputed.map((c) => `<tr><td class="l">${coin(c)}</td>${SITES.map((s) => `<td>${num((c.opinions || {})[s])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>` : ''}
+  <h2>Trading volume</h2>
+  ${vol.length ? `<p class="muted" style="margin-top:0">Coins where another site reports at least ${esc(d.thresholds.minVolumeRatio)}× the 24-hour volume TrueCap counts.</p><div class="tw"><table><thead><tr><th class="l">Coin</th><th>TrueCap's count</th>${SITES.map((s) => `<th>${s}</th>`).join('')}</tr></thead><tbody>
+    ${vol.map((c) => `<tr><td class="l">${coin(c)}</td><td>${usd(c.volume)}</td>${SITES.map((s) => { const o = c.others.find((x) => x.site === s); return `<td>${o ? `${usd(o.volume)}<br><small>${o.ratio.toFixed(1)}×</small>` : '—'}</td>`; }).join('')}</tr>`).join('')}
+  </tbody></table></div>` : '<p class="muted">No large volume differences right now.</p>'}
+  <p class="muted">Checked ${num(d.coinsChecked)} coins. Updated ${esc(new Date(d.at).toLocaleString())}.</p>`;
+}).catch(() => { $('#out').innerHTML = '<p class="muted">Couldn\'t load the data right now. Try again in a minute.</p>'; });
+</script>
+</body>
+</html>
