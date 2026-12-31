@@ -180,6 +180,10 @@ function tokenAddresses() {
   try { const f = path.join(ROOT, 'token-addresses.json'), st = fs.statSync(f); if (st.mtimeMs !== addrCache.at) addrCache = { at: st.mtimeMs, coins: JSON.parse(fs.readFileSync(f, 'utf8')).coins || {} }; } catch { /* keep */ }
   return addrCache.coins;
 }
+// Corrections sent by visitors from coin pages (lib/corrections.js), read on the private stats page.
+const corrections = config.corrections && config.corrections.enabled === false ? null
+  : require('./lib/corrections')({ file: path.join(DATA_DIR, MOCK ? 'corrections-mock.json' : 'corrections.json'), cfg: config.corrections || {} });
+
 // Keeps the developer counts in the decentralization scores current (lib/dec-refresh.js).
 const decRefresh = config.decRefresh && config.decRefresh.enabled === false || process.argv.includes('--check') || MOCK ? null
   : require('./lib/dec-refresh')({ fetchImpl, file: path.join(DATA_DIR, 'dec-refresh.json'), token: process.env.GITHUB_TOKEN || '', coins: () => (decentralization() || {}).coins, cfg: config.decRefresh || {} });
@@ -1649,6 +1653,28 @@ function serve() {
         res.writeHead(204); res.end();
       });
       return;
+    }
+    if (url.pathname === '/api/corrections' && req.method === 'POST') { // public: a visitor's suggested correction
+      if (!corrections) return send(res, 503, { ok: false, error: 'Corrections are turned off.' });
+      let body = '';
+      req.on('data', (c) => { body += c; if (body.length > 8192) req.destroy(); });
+      req.on('end', () => {
+        let j; try { j = JSON.parse(body || '{}'); } catch { return send(res, 400, { ok: false, error: 'Bad request.' }); }
+        const r = corrections.add(j, clientIp(req));
+        send(res, r.ok ? 200 : r.status, r.ok ? { ok: true } : { ok: false, error: r.error });
+      });
+      return;
+    }
+    if (url.pathname === '/api/corrections' || url.pathname === '/api/corrections/status') { // private: read them, mark them done
+      if (!statsAllowed(req)) return statsDenied(res);
+      if (!corrections) return send(res, 200, { items: [], off: true });
+      if (req.method === 'POST') {
+        let body = '';
+        req.on('data', (c) => { body += c; if (body.length > 1024) req.destroy(); });
+        req.on('end', () => { let j = {}; try { j = JSON.parse(body || '{}'); } catch { /* bad */ } send(res, corrections.setStatus(j.id, j.status) ? 200 : 400, { ok: true }); });
+        return;
+      }
+      return send(res, 200, { items: corrections.list(), counts: corrections.counts() });
     }
     if (url.pathname === '/stats/login' && req.method === 'POST') return handleLogin(req, res);
     if (url.pathname === '/stats/logout') { res.writeHead(303, { location: '/stats', 'set-cookie': `${STATS_COOKIE}=; Path=/; HttpOnly; SameSite=Strict; Max-Age=0`, 'cache-control': 'no-store' }); return res.end(); }

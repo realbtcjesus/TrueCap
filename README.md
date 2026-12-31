@@ -333,6 +333,11 @@ Set on Render as the environment variable `COINGECKO_API_KEY`. The site works ou
 
 ---
 
+### Corrections from visitors
+- **What visitors see:** a "Suggest a correction" link at the bottom of every coin page (and XBT's), and one in each decentralization section. It opens a short form: what it's about, what's wrong and what it should say, an optional source link, and an optional email or X handle for a reply.
+- **Where they go:** saved in `DATA_DIR/corrections.json` (newest first, up to 2,000) and listed in a "Corrections from visitors" box at the top of the private stats page, where each can be marked done or dismissed. **Nothing changes on the site by itself.** To act on one, check its source and ask Claude to make the fix.
+- **Abuse limits:** 5 per visitor per hour and 300 a day in total, length limits, and a hidden field that only bots fill in. Visitors' IP addresses are used for the hourly limit in memory only and never saved. Settings: `corrections` in config.json (`enabled`, `perIpPerHour`, `perDay`, `keep`).
+
 ### Decentralization scores (coin pages, information only)
 - **What it is:** a score out of 100 on each scored coin's page, with six parts and the reasons and sources for each, plus a sortable "Decentralization" column in the coin list (hidden on phones). It does not affect listing. Explained for visitors at /how-it-works#decentralization.
 - **The six parts and weights:** block production 20% (independent block builders needed to control the chain; DATUM and P2Pool miners count separately; 64+ = 100), control 20%, development funding 15% (concentration 50 points, conflicts 30, published 20), developers 10% (active in 90 days, sliding scale to 150), fair launch 20% (share of the starting supply not given to insiders), cost to run a node 15% (100 home PC, 60 desktop, 30 server, 10 data center).

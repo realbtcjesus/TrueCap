@@ -653,5 +653,12 @@
       "text": "News, wallet reviews, buying guides, mining calculators, a free price API and the daily reference price.",
       "button": "Visit xbt.live"
     }
+  },
+  "corrections": {
+    "_note": "'Suggest a correction' on coin pages. Visitors' suggestions are saved in DATA_DIR/corrections.json and shown on the private stats page; nothing changes on the site by itself. perIpPerHour and perDay limit abuse.",
+    "enabled": true,
+    "perIpPerHour": 5,
+    "perDay": 300,
+    "keep": 2000
   }
 }
