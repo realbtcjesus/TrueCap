@@ -69,11 +69,11 @@ TrueCap is gradually moving off CoinGecko (see "The plan" below). Right now:
   - **Logos:** downloaded once and served from truecap.net (`/logo/<coin id>`), refreshed weekly, so pages don't depend on CoinGecko's image servers.
   - **XBT's quote prices:** the SPM, XMR, USDT and USDC prices used to convert XBT's pairs come from TrueCap's own live prices. CoinGecko is only asked about a currency TrueCap doesn't list, such as NEOX.
 - **Total 24h volume:** TrueCap's own count across 28 exchanges plus DEXs (see "TrueCap's own volume" below).
+- **Backups before CoinGecko** (see "Backups" below): where TrueCap has no figure of its own, a coin's price, volume and supply come from CoinPaprika where it agrees with CoinGecko.
 - **Still from CoinGecko:**
-  - each coin's 24h volume;
-  - supply for the coins TrueCap has no free source for (see "TrueCap's own supply figures"), and coin names;
-  - which coins are in the top 250;
-  - prices for the coins no tracked exchange lists, which are mostly tokenized funds, stocks, gold and stablecoins.
+  - which coins are in the top 250, and their names;
+  - figures for the ~55 top-250 coins CoinPaprika doesn't list (mostly tokenized funds, stocks and private-credit tokens), and for coins where CoinPaprika's figure is far from CoinGecko's;
+  - the safety check below.
 - **Safety check:** while the paid CoinGecko plan updates every minute, TrueCap compares each of its own % changes with CoinGecko's.
   - If one is far off (more than 3 percentage points and more than half the size), CoinGecko's figure is shown instead.
   - Each such case is listed in a private report at **/api/selfcheck**, which uses the same password as the stats page. The report also shows how many coins use TrueCap's own numbers, the typical difference from CoinGecko's, the chart history fill, and disk use.
@@ -94,8 +94,8 @@ TrueCap is gradually moving off CoinGecko (see "The plan" below). Right now:
 - **Only real coins:** a pair is counted only if its coin is on TrueCap or in CoinPaprika's top 2,000 (price-checked the same way, and not counting the tokenized stocks CoinPaprika also lists). That leaves out exchanges' own tokenized stocks (Bitget alone reports well over $100B a day on those, which CoinGecko doesn't count) and tiny tokens. The self-check report shows how much was left out on each exchange (`leftOut`). Set `volume.onlyKnownCoins` to `false` to count everything.
 - **What's shown:** set by `volume.mode` in config.json:
   - `"check"`: counted and compared in the self-check report; the site shows CoinGecko's.
-  - `"total"` (now, since Dec 29, 2026): the site's total volume is TrueCap's own, labelled "28 exchanges + DEXs" (the number that answered), with a per-exchange breakdown on hover.
-  - `"all"`: each coin's volume too (DEXs aren't included per coin; coins those exchanges don't list keep CoinGecko's figure).
+  - `"total"`: the site's total volume is TrueCap's own, labelled "28 exchanges + DEXs" (the number that answered), with a per-exchange breakdown on hover.
+  - `"all"` (now, since Dec 30, 2026): each coin's volume too. DEXs aren't included per coin, so TrueCap's count is only shown when it's between `coinMinShare` (0.25) and `coinMaxShare` (3) times CoinPaprika's figure for that coin (CoinGecko's if CoinPaprika doesn't list it). Below that, the coin trades mostly on DEXs or exchanges TrueCap doesn't read; above it, a different token with the same ticker and price has usually been mixed in. Either way CoinPaprika's figure is shown, then CoinGecko's. When this was switched on, TrueCap's count was typically about 0.65x CoinGecko's, and about 70 of the top 250 fell outside the range. The self-check report shows how many coins use each source (`eachCoinShown`) and the ones that were too high (`tooHigh`).
   - If fewer than `minExchanges` (20) exchanges answer, the site shows CoinGecko's figure until they're back.
 - **Expect a smaller number than CoinGecko's:** CoinGecko adds up hundreds of exchanges, so TrueCap's total will be lower. The self-check report shows the ratio.
 
@@ -126,8 +126,17 @@ For the coins free public sources cover (no sign-ups), the circulating supply, a
 - **What the blockchain reports:** Ethereum, Bitcoin Cash, Litecoin and Monero (Blockchair), Cardano (Koios: circulation plus unclaimed staking rewards), Stellar (the Stellar Development Foundation's dashboard), NEAR (total supply, all circulating), Hedera (mirror node, released supply), Hyperliquid (its own API).
 - **US-dollar stablecoins** (USDT, USDC, RLUSD, PYUSD, USD1…): DefiLlama's count of tokens in circulation on every chain.
 - **When the figures differ a lot:** a coin whose figure is more than 10% away from CoinGecko's keeps CoinGecko's, because the sources usually count "circulating" differently (e.g. tokens parked in a savings version). The self-check report lists every coin with both figures, flags any more than 2% apart, and shows source errors. Settings: `supply.mode`, `supply.maxDiffPct`, `supply.useCoinGecko`, `supply.skip`.
-- **Not covered:** XRP, BNB, Solana, TRON and Zcash (their sources need a sign-up, or a call on which wallets count), and tokens like LINK, UNI, AAVE and SHIB, whose "circulating" amount is a judgment about team and treasury wallets. These keep CoinGecko's figure.
+- **Not covered:** XRP, BNB, Solana, TRON and Zcash (their sources need a sign-up, or a call on which wallets count), and tokens like LINK, UNI, AAVE and SHIB, whose "circulating" amount is a judgment about team and treasury wallets. These use CoinPaprika's figure where it agrees with CoinGecko's (see "Backups").
 - Each coin page says when its supply is TrueCap's, and shows CoinGecko's for comparison.
+
+### Backups (where TrueCap has no figure of its own)
+For the top 250, in this order (`backups` in config.json):
+- **Price**, for coins no live stream covers: TrueCap's volume-weighted average across the price lists of the 28 exchanges it reads (every 2 minutes, at least $5,000 of trading a day, and within 5% of CoinGecko's price); then CoinPaprika's (every 10 minutes, within 10%); then CoinGecko's. The closeness checks keep out a different token with the same ticker. % changes and charts then come from TrueCap's own price history, as for the other coins.
+- **Circulating supply**, for coins without TrueCap's own figure: CoinPaprika's (its market cap ÷ its price) when it's within 10% of CoinGecko's. That's about 140 of the top 250; for most the two are within a fraction of a percent. Where they're further apart (about 30 coins, e.g. Zcash, IOTA, LayerZero), one of them counts "circulating" differently or is wrong, so CoinGecko's stays and the self-check report lists the coin with both figures (`supply.coinPaprika.disagreeWithCoinGecko`).
+- **Volume:** see `"all"` under "TrueCap's own volume".
+- **Each coin page** says where its price, volume and supply come from.
+- **Right after a restart**, the first minute or two use CoinGecko's figures until CoinPaprika's list has loaded and been matched.
+- **Limit:** about 55 of the top 250 aren't in CoinPaprika's top 2,000 at all (mostly tokenized funds, tokenized stocks and private-credit tokens). For those, CoinGecko is still the only backup.
 
 ### Coin pages
 The top 250 coins' pages no longer load anything from CoinGecko when opened (`coinPages.source`):
@@ -261,8 +270,9 @@ Set on Render as the environment variable `COINGECKO_API_KEY`. The site works ou
 | `live` | Live prices: `enabled` (true / false), `maxDiffPct` (how far an exchange's price may be from CoinGecko's before it's ignored, default 10), `skipStablecoins`, `exclude` (CoinGecko ids never to stream), the Kraken, Coinbase, Gate.io, Binance and Bybit (with `minVolumeUsd`) and NonKYC feeds, `throttleMs` (most frequent update sent to pages, default 1000), and `pollSeconds` (how often to check Kraken when its stream isn't available, default 5) |
 | `independence` | `ownNumbers`: use TrueCap's own prices, % changes, sparklines and 24h high/low where it has them (true / false). `checkAgainstCoinGecko`: show CoinGecko's figure when TrueCap's is far off, and list it at /api/selfcheck (turn off once CoinGecko only updates hourly) |
 | `charts` | `windows`: how many candles each chart size loads (0 = all). `keepHourlyYears`: `"forever"` (the default) keeps hourly candles forever; a number of years condenses older ones into 4h and daily candles. `topUpMinutes`: how often the latest hourly candles are added (default 15). `cacheSeconds`: how long a minute chart is reused before asking the exchange again |
-| `volume` | TrueCap's own volume: `mode` (`"check"`, `"total"` or `"all"`, see "TrueCap's own volume"), `everySeconds` (default 120), `minExchanges` (set to 20), `maxDiffPct` (default 25), `onlyKnownCoins` (default true), `exchanges` (which to count), `defillama` and `dexEverySeconds` (DEX total), `helperLivePrices` (live Binance and Bybit prices through the helper) |
+| `volume` | TrueCap's own volume: `mode` (`"check"`, `"total"` or `"all"`, see "TrueCap's own volume"), `everySeconds` (default 120), `minExchanges` (set to 20), `coinMinShare` and `coinMaxShare` (when each coin's own count is shown; 0.25 and 3), `maxDiffPct` (default 25), `onlyKnownCoins` (default true), `exchanges` (which to count), `defillama` and `dexEverySeconds` (DEX total), `helperLivePrices` (live Binance and Bybit prices through the helper) |
 | `coinPages` | Coin pages: `source` ("truecap" or "coingecko"), `coinGeckoFallback`, `chartFallback` ("coinpaprika" or "coingecko") |
+| `backups` | Where TrueCap has no figure of its own: `minListVolumeUsd` and `maxListPriceDiffPct` for prices from the exchanges' lists, `maxPriceDiffPct` and `maxSupplyDiffPct` for CoinPaprika's price and supply, `coinPaprika: false` to stop using CoinPaprika as a backup |
 | `listed` | The listed tier: `enabled`, `maxRank` (2000), `minMarketCapUsd` (1000000), `minVolumeUsd` (5000, for TrueCap's own price), `callsPerDay` (350), `skipWrapped` (true) |
 | `coinpaprika` | The CoinPaprika cross-check: `enabled`, `everySeconds` (default 600), `globalEverySeconds` (default 1800) |
 | `ownLogos` | `true`: serve coin logos from TrueCap (downloaded once, refreshed weekly); `false`: load them from CoinGecko |

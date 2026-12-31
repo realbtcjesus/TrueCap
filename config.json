@@ -63,8 +63,10 @@
     "checkAgainstCoinGecko": true
   },
   "volume": {
-    "_note": "TrueCap's own 24h trading volume, counted from each exchange's full price list every everySeconds, plus DefiLlama's total for decentralized exchanges (DEXs). mode: \"check\" = count it and compare it with CoinGecko's in the self-check report, but keep showing CoinGecko's; \"total\" = show TrueCap's own total volume; \"all\" = also each coin's own volume. TrueCap's figure is only shown while at least minExchanges exchanges answer; otherwise CoinGecko's is. Binance and Bybit (and any exchange that refuses US servers) are read through the Frankfurt helper: set RELAY_URL and RELAY_KEY on the hosting service. maxDiffPct: a pair whose price is further than this from the coin's TrueCap price is left out (usually a different coin with the same ticker).",
-    "mode": "total",
+    "_note": "TrueCap's own 24h trading volume, counted from each exchange's full price list every everySeconds, plus DefiLlama's total for decentralized exchanges (DEXs). mode: \"check\" = count it and compare it with CoinGecko's in the self-check report, but keep showing CoinGecko's; \"total\" = show TrueCap's own total volume; \"all\" = also each coin's own volume, shown when it's between coinMinShare and coinMaxShare times CoinPaprika's figure for that coin (CoinGecko's if CoinPaprika doesn't list it); otherwise CoinPaprika's, then CoinGecko's, is shown. TrueCap's count leaves out DEXs, so a coin traded mostly there would look too small, and a count far above the backup usually means a different token with the same ticker got mixed in. TrueCap's figure is only shown while at least minExchanges exchanges answer; otherwise CoinGecko's is. Binance and Bybit (and any exchange that refuses US servers) are read through the Frankfurt helper: set RELAY_URL and RELAY_KEY on the hosting service. maxDiffPct: a pair whose price is further than this from the coin's TrueCap price is left out (usually a different coin with the same ticker).",
+    "mode": "all",
+    "coinMinShare": 0.25,
+    "coinMaxShare": 3,
     "everySeconds": 120,
     "minExchanges": 20,
     "maxDiffPct": 25,
@@ -125,6 +127,15 @@
     "maxDiffPct": 10,
     "useCoinGecko": [],
     "skip": []
+  },
+  "backups": {
+    "_note": "Where TrueCap has no figure of its own for a top-250 coin. Price (coins no live stream covers): TrueCap's volume-weighted average across the exchanges' price lists (at least minListVolumeUsd of trading a day, and within maxListPriceDiffPct of CoinGecko's price), then CoinPaprika's (within maxPriceDiffPct), then CoinGecko's. Circulating supply (coins without TrueCap's own figure): CoinPaprika's when it's within maxSupplyDiffPct of CoinGecko's, otherwise CoinGecko's (listed in the self-check report). Volume: see volume.coinMinShare. coinPaprika: false turns CoinPaprika off as a backup.",
+    "enabled": true,
+    "coinPaprika": true,
+    "minListVolumeUsd": 5000,
+    "maxListPriceDiffPct": 5,
+    "maxPriceDiffPct": 10,
+    "maxSupplyDiffPct": 10
   },
   "coinPages": {
     "_note": "Coin pages for the full-tier coins. source: \"truecap\" = TrueCap's own: the About section from coin-info.json (short descriptions and checked links written for TrueCap), otherwise CoinPaprika's (otherwise CoinGecko's, while coinGeckoFallback is on); markets from the exchanges TrueCap reads; all-time high/low and 30-day/1-year change from TrueCap's price history, with CoinPaprika's where it doesn't reach. \"coingecko\" = the old CoinGecko pages. chartFallback: for coins no exchange trades, \"coinpaprika\" (daily prices) or \"coingecko\".",

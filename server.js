@@ -105,15 +105,35 @@ const relayLive = live && !MOCK && RELAY.url && RELAY.key && VOL.helperLivePrice
   ? require('./lib/relay-client')({ url: RELAY.url, key: RELAY.key, live }) : null;
 // TrueCap's own circulating supply for the coins free public sources cover (see lib/own-supply.js).
 const SUP = config.supply || {};
+// Backups for the top 250 where TrueCap has no figure of its own: TrueCap's exchange lists (prices),
+// then CoinPaprika, and only then CoinGecko (config "backups").
+const BK = config.backups || {};
+const paprikaOf = (c) => (BK.coinPaprika !== false && listed && listed.paprikaFor ? listed.paprikaFor(c.id) : null);
+const within = (a, b, pct) => a > 0 && b > 0 && Math.abs(a / b - 1) * 100 <= pct;
 const ownSupply = SUP.enabled === false ? null : require('./lib/own-supply')({ fetchImpl, cfg: SUP });
 // Use TrueCap's figure in place of CoinGecko's (unless supply.mode is "check", the coin is in
 // supply.useCoinGecko, or the two differ by more than supply.maxDiffPct, which usually means
 // they count "circulating" differently: then CoinGecko's stays and the self-check lists it).
+// CoinPaprika's circulating supply (its market cap / its price), used when it's within backups.maxSupplyDiffPct
+// of CoinGecko's. When they disagree more, one of them counts "circulating" differently (or is wrong), so
+// CoinGecko's stays and the coin is listed in the self-check report.
+function paprikaSupply(c) {
+  const t = paprikaOf(c);
+  const cp = t && t.price > 0 && t.cap > 0 ? t.cap / t.price : null;
+  if (!cp) return;
+  const cg = c.circulating_supply;
+  c.cgCirculating = cg; c.cpCirculating = cp;
+  if (cg > 0 && !within(cp, cg, BK.maxSupplyDiffPct ?? 10)) { c.supplySource = 'CoinGecko'; c.supplyDisagrees = true; return; }
+  c.circulating_supply = cp; c.supplySource = 'CoinPaprika';
+  if (c.current_price > 0) c.market_cap = c.current_price * cp;
+  if (c.total_supply != null && c.total_supply < cp) c.total_supply = cp;
+}
 function applySupply(coins) {
-  if (!ownSupply) return;
+  if (!ownSupply) { for (const c of coins) if (!c.isXbt) paprikaSupply(c); return; }
   for (const c of coins) {
     const f = ownSupply.get(c.id);
-    if (!f || c.isXbt) continue;
+    if (c.isXbt) continue;
+    if (!f) { paprikaSupply(c); continue; }
     const cg = c.circulating_supply;
     c.cgCirculating = cg; c.ownSupply = f.supply; c.ownSupplySource = f.source;
     c.supplyDiffPct = cg > 0 ? (f.supply / cg - 1) * 100 : null;
@@ -128,7 +148,11 @@ function supplyCheck() {
   if (!ownSupply) return null;
   const rows = (snapshot.coins || []).filter((c) => c.ownSupply).map((c) => ({ id: c.id, truecap: Math.round(c.ownSupply), coinGecko: Math.round(c.cgCirculating), diffPct: c.supplyDiffPct != null ? +c.supplyDiffPct.toFixed(2) : null, used: c.supplySource, source: c.ownSupplySource }));
   const errors = Object.entries(ownSupply.all()).filter(([, f]) => f.error).map(([id, f]) => ({ id, error: f.error }));
-  return { mode: SUP.mode || 'use', maxDiffPct: SUP.maxDiffPct ?? null, coins: rows.length, usingTrueCap: rows.filter((r) => r.used === 'TrueCap').length,
+  const cs = snapshot.coins || [];
+  const coinPaprika = { using: cs.filter((c) => c.supplySource === 'CoinPaprika').length, maxDiffPct: BK.maxSupplyDiffPct ?? 10,
+    disagreeWithCoinGecko: cs.filter((c) => c.supplyDisagrees).map((c) => ({ id: c.id, coinPaprika: Math.round(c.cpCirculating), coinGecko: Math.round(c.cgCirculating), diffPct: +((c.cpCirculating / c.cgCirculating - 1) * 100).toFixed(1) })) };
+  const sources = cs.reduce((m, c) => { if (!c.isXbt) { const k = c.supplySource || 'CoinGecko'; m[k] = (m[k] || 0) + 1; } return m; }, {});
+  return { mode: SUP.mode || 'use', maxDiffPct: SUP.maxDiffPct ?? null, sources, coinPaprika, coins: rows.length, usingTrueCap: rows.filter((r) => r.used === 'TrueCap').length,
     over2pct: rows.filter((r) => r.diffPct != null && Math.abs(r.diffPct) > 2).sort((a, b) => Math.abs(b.diffPct) - Math.abs(a.diffPct)), all: rows, errors };
 }
 
@@ -479,12 +503,25 @@ async function buildXbt(quoteUsd) {
 const HOUR_MS = 36e5, DAY_MS = 864e5;
 let selfcheck = null;
 const CHANGES = [['1h', 'price_change_percentage_1h_in_currency', HOUR_MS], ['24h', 'price_change_percentage_24h_in_currency', DAY_MS], ['7d', 'price_change_percentage_7d_in_currency', 7 * DAY_MS]];
+// A price for a coin no live stream covers: TrueCap's volume-weighted average across the exchanges' price
+// lists (lib/volume.js, every 2 minutes), then CoinPaprika's (every 10 minutes). Each must be close to
+// CoinGecko's price (a different token with the same ticker could otherwise slip in); otherwise CoinGecko's stays.
+function backupPrice(c) {
+  if (!(c.current_price > 0) || BK.enabled === false) return null;
+  const v = volume && volume.get();
+  const lp = v && v.prices && v.prices[c.id];
+  if (lp && lp.volume >= (BK.minListVolumeUsd || 5000) && within(lp.price, c.current_price, BK.maxListPriceDiffPct ?? 5)) return { price: lp.price, src: 'Exchange lists' };
+  const t = paprikaOf(c);
+  if (t && within(t.price, c.current_price, BK.maxPriceDiffPct ?? 10)) return { price: t.price, src: 'CoinPaprika' };
+  return null;
+}
 function applyOwn(coins) {
   const now = Date.now();
   const sc = { at: new Date(now).toISOString(), coins: coins.length, livePrice: 0, own: { '1h': 0, '24h': 0, '7d': 0, sparkline: 0 }, coinGecko: { '1h': 0, '24h': 0, '7d': 0, sparkline: 0 }, mismatches: [], diffs: { '1h': [], '24h': [], '7d': [] } };
   const check = IND.checkAgainstCoinGecko !== false;
   for (const c of coins) {
-    const lp = livePrice(c.id);
+    let lp = livePrice(c.id), lsrc = lp ? live.prices[c.id].src : null;
+    if (!lp) { const bp = backupPrice(c); if (bp) { lp = bp.price; lsrc = bp.src; } }
     if (lp && c.current_price > 0) {
       const k = lp / c.current_price;
       const adj = (v) => (v == null || !isFinite(v) ? v : ((1 + v / 100) * k - 1) * 100);
@@ -492,7 +529,7 @@ function applyOwn(coins) {
       if (c.market_cap != null) c.market_cap *= k;
       if (c.fully_diluted_valuation != null) c.fully_diluted_valuation *= k;
       for (const [, key] of CHANGES) c[key] = adj(c[key]); // CoinGecko's changes, moved to the same price
-      c.priceSource = live.prices[c.id].src; sc.livePrice++;
+      c.priceSource = lsrc; if (livePrice(c.id)) sc.livePrice++; else sc.backupPrice = (sc.backupPrice || 0) + 1;
     } else c.priceSource = 'CoinGecko';
     if (!(c.current_price > 0)) continue;
     coinHistory.record(c.id, c.current_price, now);
@@ -536,6 +573,9 @@ function volumeCheck() {
     exchangesAnswering: `${v.exchangesOk} of ${v.exchangesTracked}`,
     byExchange: v.exchanges.map((e) => (e.ok ? { name: e.name, volume: Math.round(e.volume), pairs: e.pairs, leftOut: Math.round(e.leftOut || 0), via: e.via, warning: e.warning } : { name: e.name, error: e.error })),
     typicalCoinVsCoinGecko: ratios.length ? +ratios[Math.floor(ratios.length / 2)].toFixed(2) : null, top30: top,
+    eachCoinShown: (snapshot.coins || []).reduce((m, c) => { if (!c.isXbt) m[c.volumeSource] = (m[c.volumeSource] || 0) + 1; return m; }, {}),
+    eachCoinRule: `TrueCap's count when it's ${VOL.coinMinShare ?? 0.25}x to ${VOL.coinMaxShare ?? 3}x CoinPaprika's (or CoinGecko's); otherwise CoinPaprika's, then CoinGecko's`,
+    tooHigh: (snapshot.coins || []).filter((c) => c.ownVolume && c.volumeSource !== 'TrueCap' && c.ownVolume > (c.cpVolume || c.cgVolume) * (VOL.coinMaxShare ?? 3)).map((c) => ({ id: c.id, truecap: Math.round(c.ownVolume), backup: Math.round(c.cpVolume || c.cgVolume) })).slice(0, 30),
     onlyKnownCoins: v.onlyKnownCoins, knownCoins: v.knownCoins, leftOutUnknownTokens: { pairs: v.unknownPairs, volume: Math.round(v.unknownUsd) },
     skippedPairs: v.skippedPairs, unpricedPairs: v.unpricedPairs, quoteRates: v.quoteRates,
   };
@@ -588,9 +628,20 @@ async function refresh() {
   if (IND.ownNumbers !== false) applyOwn(coins);
   applySupply(coins);
   // Each coin's volume from TrueCap's exchanges (volume.mode "all"); CoinGecko's where TrueCap has none.
+  // TrueCap's count leaves out decentralized exchanges (DEXs), so a coin traded mostly there would look tiny,
+  // and a far higher count than the backup usually means another token with the same ticker and price got mixed in.
+  // So TrueCap's figure is shown when it's between minShare and maxShare of the backup (CoinPaprika's, else CoinGecko's);
+  // otherwise the backup is shown.
   const ov = VOL.mode === 'all' && ownVolume();
+  const [lo, hi] = [VOL.coinMinShare ?? 0.25, VOL.coinMaxShare ?? 3];
   for (const c of coins) {
-    if (ov && ov.coins[c.id] > 0) { c.cgVolume = c.total_volume; c.total_volume = ov.coins[c.id]; c.volumeSource = 'TrueCap'; }
+    if (c.isXbt) continue;
+    c.cgVolume = c.total_volume;
+    const t = paprikaOf(c), cpv = t && t.volume > 0 ? t.volume : null;
+    const ref = cpv || c.total_volume, own = ov ? ov.coins[c.id] || 0 : 0;
+    c.ownVolume = own || null; c.cpVolume = cpv;
+    if (own > 0 && (!(ref > 0) || (own >= ref * lo && own <= ref * hi))) { c.total_volume = own; c.volumeSource = 'TrueCap'; }
+    else if (cpv && BK.coinPaprika !== false) { c.total_volume = cpv; c.volumeSource = 'CoinPaprika'; }
     else c.volumeSource = 'CoinGecko';
   }
   if (relayLive) relayLive.update();
