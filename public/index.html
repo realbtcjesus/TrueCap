@@ -290,12 +290,14 @@ const PER = 100;
 // the rest load from /api/listed when needed (page 3 onwards, search, sorting, a listed coin's page).
 let LISTED = null, listedAt = 0, listedJob = null;
 const SPARKS = {}; // listed coin id -> 7-day sparkline
+// The ranked list (cryptocurrencies). Tokenized funds, stocks and loans are in their own tab.
 function allCoins() {
-  const out = [...S.coins], seen = new Set(out.map((c) => c.id));
-  for (const c of LISTED || S.listedTop || []) if (!seen.has(c.id)) { seen.add(c.id); out.push(c); }
+  const out = S.coins.filter((c) => !c.tokenized && !c.unlisted), seen = new Set(out.map((c) => c.id));
+  for (const c of LISTED || S.listedTop || []) if (!c.tokenized && !c.unlisted && !seen.has(c.id)) { seen.add(c.id); out.push(c); }
   return out;
 }
-const findCoin = (id) => S && (S.coins.find((k) => k.id === id) || (LISTED || []).find((k) => k.id === id) || (S.listedTop || []).find((k) => k.id === id));
+const tokenizedCoins = () => [...S.coins.filter((c) => c.tokenized), ...(S.tokenized || [])];
+const findCoin = (id) => S && (S.coins.find((k) => k.id === id) || (LISTED || []).find((k) => k.id === id) || (S.listedTop || []).find((k) => k.id === id) || (S.tokenized || []).find((k) => k.id === id));
 function loadListed(force) {
   if (!S || !S.listedCount) return Promise.resolve();
   if (LISTED && !force && Date.now() - listedAt < 110e3) return Promise.resolve();
@@ -401,7 +403,7 @@ function renderChrome() {
 
 // ---------- list ----------
 function sortVal(c, k) {
-  return { rank: c.rank, name: c.name.toLowerCase(), price: c.current_price, h1: c.price_change_percentage_1h_in_currency,
+  return { rank: c.rank ?? c.tRank, name: c.name.toLowerCase(), price: c.current_price, h1: c.price_change_percentage_1h_in_currency,
     h24: c.price_change_percentage_24h_in_currency, d7: c.price_change_percentage_7d_in_currency, cap: c.market_cap,
     vol: c.total_volume, supply: c.circulating_supply }[k];
 }
@@ -435,7 +437,7 @@ function scheduleMovers() { // at most every 2 seconds, so the rows don't jump a
 let moversWin = LS.get('xbtcap.moversWin', '24h');
 function moversHtml() {
   const key = moversWin === '7d' ? 'price_change_percentage_7d_in_currency' : 'price_change_percentage_24h_in_currency';
-  const pool = S.coins.filter((c) => c[key] != null && isFinite(c[key]) && (c.total_volume || 0) >= 250000);
+  const pool = S.coins.filter((c) => !c.tokenized && !c.unlisted && c[key] != null && isFinite(c[key]) && (c.total_volume || 0) >= 250000);
   if (pool.length < 10) return '';
   const sorted = [...pool].sort((a, b) => b[key] - a[key]);
   const row = (c) => `<div class="mv-row" data-id="${esc(c.id)}" data-href="${esc(coinPath(c))}">
@@ -454,11 +456,12 @@ function moversHtml() {
 
 function renderList() {
   const g = S.global, x = S.xbt.coin;
-  const total = S.coins.length + (S.listedCount || 0);
+  const total = S.coins.filter((c) => !c.tokenized && !c.unlisted).length + (S.listedCount || 0);
   // Pages past the full tier, a search, a sort or a watchlist with listed coins need the whole list.
-  const needAll = S.listedCount && !LISTED && (page > 2 || query || sortKey !== 'rank' || sortDir !== 1 || (view === 'watch' && [...watch].some((id) => !S.coins.some((c) => c.id === id))));
+  const needAll = view !== 'tokenized' && S.listedCount && !LISTED && (page > 2 || query || sortKey !== 'rank' || sortDir !== 1 || (view === 'watch' && [...watch].some((id) => !S.coins.some((c) => c.id === id))));
   if (needAll) loadListed().then(() => { if (!pageKey()) renderList(); });
-  let list = allCoins().filter((c) => (!query || c.name.toLowerCase().includes(query) || c.symbol.toLowerCase().includes(query) || (c.origSymbol || '').toLowerCase().includes(query)) && (view === 'all' || watch.has(c.id)));
+  const base = view === 'tokenized' ? tokenizedCoins() : view === 'watch' ? [...allCoins(), ...tokenizedCoins(), ...S.coins.filter((c) => c.unlisted), ...(LISTED || []).filter((c) => c.unlisted)] : allCoins();
+  let list = base.filter((c) => (!query || c.name.toLowerCase().includes(query) || c.symbol.toLowerCase().includes(query) || (c.origSymbol || '').toLowerCase().includes(query)) && (view !== 'watch' || watch.has(c.id)));
   list = [...list].sort((a, b) => {
     const A = sortVal(a, sortKey), B = sortVal(b, sortKey);
     if (A == null) return 1; if (B == null) return -1;
@@ -489,7 +492,9 @@ function renderList() {
     <div class="views">
       <button data-view="all" class="${view === 'all' ? 'on' : ''}">All coins</button>
       <button data-view="watch" class="${view === 'watch' ? 'on' : ''}">★ Watchlist <span class="cnt" id="wcount">${watch.size}</span></button>
+      ${tokenizedCoins().length ? `<button data-view="tokenized" class="${view === 'tokenized' ? 'on' : ''}">Tokenized assets <span class="cnt">${tokenizedCoins().length}</span></button>` : ''}
     </div>
+    ${view === 'tokenized' ? `<p class="mv-note" style="margin:0 0 10px">Funds, stocks and loans recorded on a blockchain, such as tokenized Treasury funds, private-credit notes and tokenized shares. Most can only be bought or redeemed by approved investors through the issuer rather than traded openly, so they aren't ranked with cryptocurrencies or counted in the total market cap. <a href="/how-it-works#listing"><u>How TrueCap lists coins</u></a></p>` : ''}
     <div class="tablewrap"><table class="coins">
       <thead><tr><th class="l c-star"></th>${th('rank', '#', 'l c-rank')}${th('name', 'Name', 'l')}${th('price', 'Price')}${th('h1', '1h %', 'c-1h')}${th('h24', '24h %', 'c-24h')}${th('d7', '7d %', 'c-7d')}${th('cap', 'Market Cap')}${th('vol', `<span title="${esc(volColTitle())}">Volume (24h)</span>`, 'c-vol')}${th('supply', 'Circulating Supply', 'c-sup')}<th class="c-spark">Last 7 Days</th></tr></thead>
       <tbody>${rows.map(rowHtml).join('') || `<tr><td colspan="11" class="l empty">${needAll ? 'Loading coins…' : view === 'watch' && !watch.size ? 'Your watchlist is empty. Tap the ☆ next to any coin to add it.' : query ? `No coins match “${esc(query)}”.` : 'None of your watchlist coins are in the current list.'}</td></tr>`}</tbody>
@@ -514,7 +519,7 @@ function rowHtml(c) {
   const bar = max ? `<div class="bar" title="${((sup / max) * 100).toFixed(1)}% of max supply"><i style="width:${Math.min(100, (sup / max) * 100)}%"></i></div>` : '';
   return `<tr class="coin ${c.isXbt ? 'xbt' : ''}" data-id="${esc(c.id)}"${c.tier === 'listed' ? ' data-tier="listed"' : ''} data-href="${esc(coinPath(c))}" style="cursor:pointer">
     <td class="l c-star">${starBtn(c.id)}</td>
-    <td class="rank l c-rank">${c.rank}</td>
+    <td class="rank l c-rank">${c.rank ?? c.tRank ?? ''}</td>
     <td class="l"><a class="name rowlink" href="${esc(coinPath(c))}">${avatar(c)}<span class="nm"><span class="nm1">${esc(c.name).replace(/-/g, '\u2011')}</span>${c.name.toUpperCase() === c.symbol.toUpperCase() ? '' : ` <small>${esc(c.symbol)}</small>`}</span></a></td>
     <td class="c-price">${priceCell(c)}</td>
     <td class="c-1h">${pct(c.price_change_percentage_1h_in_currency)}</td>
@@ -688,7 +693,7 @@ function renderCoin(id) {
   $('#app').innerHTML = `
     <div class="crumb"><a href="/">Cryptocurrencies</a> › ${esc(c.name)}</div>
     <div class="dgrid"><div>
-      <div class="dname">${avatar(c)} ${esc(c.name)} <small>${esc(c.symbol.toUpperCase())}</small> <span class="tag ghost">#${c.rank}</span> ${starBtn(c.id, true)}</div>
+      <div class="dname">${avatar(c)} ${esc(c.name)} <small>${esc(c.symbol.toUpperCase())}</small> <span class="tag ghost">${c.rank ? '#' + c.rank : c.unlisted ? 'Not listed' : 'Tokenized asset'}</span> ${starBtn(c.id, true)}</div>
       <div class="dprice"><span id="dprice" data-id="${esc(c.id)}">${usd(c.current_price)}</span>${liveBadge(c.id)}</div><div><span id="dchg">${pct(c.price_change_percentage_24h_in_currency)}</span> <span style="color:var(--muted)">(24h)</span></div>
       <div class="stats">
         <div class="card"><div class="k">Market cap</div><div class="v" id="dcap">${big(c.market_cap)}</div></div>
@@ -700,6 +705,7 @@ function renderCoin(id) {
         <div class="card"><div class="k">Max supply</div><div class="v">${c.max_supply ? num(c.max_supply) : '∞'}</div><div class="s" style="color:var(--muted)">Total ${num(c.total_supply)}</div></div>
       </div>
       ${isListed ? `<p style="color:var(--muted);font-size:12px;margin:8px 2px 0">${c.priceSource === 'TrueCap' ? `Price: ${esc(S.siteName || 'TrueCap')}'s average across the exchanges it reads (updated every 2 minutes).` : 'Price: CoinPaprika\'s (updated every 10 minutes).'} Market cap, supply and volume: CoinPaprika.</p>` : ''}
+      ${c.unlisted ? `<p class="note" style="border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:12px 0 0">Not listed on ${esc(S.siteName || 'TrueCap')}: it ${esc((c.unlistedReasons || []).join(', and it '))}. Its figures are still shown here. <a href="/how-it-works#listing"><u>How TrueCap lists coins</u></a></p>` : ''}
       ${!isListed && !c.isXbt ? `<p style="color:var(--muted);font-size:12px;margin:8px 2px 0">${srcLine(c)}</p>` : ''}
       ${c.supplySource === 'TrueCap' ? `<p style="color:var(--muted);font-size:12px;margin:8px 2px 0">Circulating supply is ${esc(S.siteName || 'TrueCap')}'s own figure, from ${esc(c.ownSupplySource)}${c.cgCirculating ? ` (CoinGecko's: ${num(c.cgCirculating)})` : ''}.</p>` : ''}
       <div id="extra"><div class="note" style="color:var(--muted)">Loading more details…</div></div>

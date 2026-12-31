@@ -84,12 +84,14 @@ footer{border-top:1px solid var(--line);margin-top:50px;padding:22px 0 40px;colo
 </ul>
 
 <h2 id="listing">Which coins are listed</h2>
-<p>TrueCap currently lists about 1,330 coins:</p>
+<p>TrueCap starts from the top 250 coins by market cap, plus CoinPaprika's top 2,000 coins worth at least $1 million. Wrapped, staked and bridged versions of other coins (such as WBTC or stETH) are left out, so the same money isn't counted twice. Then:</p>
 <ul>
-<li><b>The top 250 by market cap</b>, with live prices, stored price history and TrueCap's own descriptions.</li>
-<li><b>About 1,080 more</b> from CoinPaprika's top 2,000, if they're worth at least $1 million. Wrapped, staked and bridged versions of other coins (such as WBTC or stETH) are left out, so the same money isn't counted twice.</li>
+<li><b>Real trading, in more than one place.</b> A coin needs at least <b>$100,000 a day</b> of trading, averaged over the last 7 days, on at least <b>2 independent venues</b>: an exchange where it trades at least $10,000 a day, or a real DEX pool. Only TrueCap's own count of trading is used, not figures reported by the coin's project.</li>
+<li><b>Not mostly on one exchange.</b> A coin whose trading happens almost entirely in one place, often on the exchange that issued it, is easy to inflate. Coins with more than 90% of their trading on a single venue will be left out once TrueCap has finished checking each exchange's data.</li>
+<li><b>No flickering.</b> A coin that drops below the bar stays listed until it has been below it for 7 days in a row.</li>
+<li><b>Tokenized assets have their own tab.</b> Tokenized funds, stocks and loans (for example tokenized Treasury funds, private-credit notes and tokenized shares) are real-world assets recorded on a blockchain. Most can only be bought or redeemed by approved investors through the issuer, so they're listed under "Tokenized assets" and aren't ranked with cryptocurrencies or counted in the total market cap. Tokenized gold and silver that trade openly on exchanges are treated like other coins.</li>
 </ul>
-<p class="muted">We're tightening these rules so the list only includes coins with real, verifiable trading on more than one exchange and some track record. This section will describe the rules in full once they're in place.</p>
+<p>Coins that don't meet these rules aren't ranked or counted in the totals, but their pages stay up and say why they aren't listed. Because TrueCap's own count of trading can occasionally miss an exchange, a coin is only left out for low trading when CoinGecko, CoinPaprika and CoinMarketCap also report less than the minimum.</p>
 
 <h2 id="exchanges">Exchanges we read</h2>
 <p>Binance, Bybit, OKX, Coinbase, Bitget, Upbit, MEXC, Gate, HTX, KuCoin, Kraken, Crypto.com, Bitfinex, Bitstamp, Pionex, Bitazza, Bullish, WEEX, Biconomy, Hotcoin, Toobit, LBank, DigiFinex, Ourbit, WhiteBIT, XT.COM, Bithumb and CoinW, plus DEX pools as described above.</p>
