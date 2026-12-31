@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How TrueCap works: where every number comes from</title>
+<meta name="description" content="Where TrueCap's prices, volume, supply and rankings come from, how they're checked, and which coins are listed.">
+<link rel="canonical" href="https://truecap.net/how-it-works">
+<script>try{var t=localStorage.getItem('truecap.theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<style>
+:root{--bg:#fff;--bg2:#f7f8fa;--fg:#0d1421;--muted:#6b7280;--line:#eef0f3;--accent:#f7b500;--accent-ink:#8a5a00;color-scheme:light}
+:root[data-theme=dark]{--bg:#0b0f17;--bg2:#121826;--fg:#e8ebf1;--muted:#8a93a6;--line:#1d2433;--accent-ink:#f7c948;color-scheme:dark}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0b0f17;--bg2:#121826;--fg:#e8ebf1;--muted:#8a93a6;--line:#1d2433;--accent-ink:#f7c948;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+a{color:inherit}
+header{border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;gap:24px;height:62px}
+.wrap{max-width:820px;margin:0 auto;padding:0 20px}
+.logo{display:flex;align-items:center;gap:9px;font-weight:800;font-size:19px;letter-spacing:-.02em;text-decoration:none}
+.logo i{display:grid;place-items:center;width:28px;height:28px;border-radius:7px;background:#111827;color:var(--accent);font-style:normal;font-size:15px}
+.logo span{color:var(--accent-ink)}
+nav{display:flex;gap:18px;font-weight:600;font-size:14px;color:var(--muted)}
+nav a{text-decoration:none}nav a:hover,nav a.on{color:var(--fg)}
+h1{font-size:30px;letter-spacing:-.02em;margin:34px 0 6px;line-height:1.2}
+.lead{color:var(--muted);font-size:18px;margin:0 0 26px}
+h2{font-size:21px;letter-spacing:-.01em;margin:38px 0 8px;padding-top:6px}
+h3{font-size:16px;margin:22px 0 4px}
+p,li{max-width:72ch}
+ul{padding-left:22px}li{margin:5px 0}
+.box{border:1px solid var(--line);background:var(--bg2);border-radius:12px;padding:14px 18px;margin:16px 0}
+.toc{columns:2;gap:24px;padding-left:20px;font-size:15px}
+.muted{color:var(--muted)}
+footer{border-top:1px solid var(--line);margin-top:50px;padding:22px 0 40px;color:var(--muted);font-size:14px}
+@media (max-width:640px){.toc{columns:1}h1{font-size:25px}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <a class="logo" href="/"><i>T</i><b>True<span>Cap</span></b></a>
+  <nav><a href="/">Cryptocurrencies</a><a href="/xbt">XBT</a><a href="/how-it-works" class="on">How it works</a></nav>
+</div></header>
+<main class="wrap">
+<h1>How TrueCap works</h1>
+<p class="lead">Where every number on TrueCap comes from, how it's checked, and what we do when sources disagree.</p>
+
+<div class="box"><b>The short version.</b> TrueCap reads prices and trading straight from exchanges and blockchains wherever it can. CoinGecko, CoinPaprika and CoinMarketCap are used as referees, not as the answer: when TrueCap has no figure of its own, it uses the one at least two of them agree on, and says so when they don't. Every coin page tells you where its price, volume and supply came from.</div>
+
+<ul class="toc">
+<li><a href="#prices">Prices</a></li>
+<li><a href="#volume">Trading volume</a></li>
+<li><a href="#supply">Supply and market cap</a></li>
+<li><a href="#listing">Which coins are listed</a></li>
+<li><a href="#exchanges">Exchanges we read</a></li>
+<li><a href="#xbt">XBT</a></li>
+<li><a href="#checks">How we check ourselves</a></li>
+<li><a href="#sources">Data sources</a></li>
+</ul>
+
+<h2 id="prices">Prices</h2>
+<ul>
+<li><b>Live prices</b> come from trades as they happen on Kraken, Coinbase, Gate.io, Binance and Bybit. When several of them trade a coin, TrueCap blends their prices, weighted by trading volume, and leaves out any exchange more than 1% away from the others, so one odd price can't move the number.</li>
+<li><b>Coins those exchanges don't trade</b> are priced from the price lists of the 28 exchanges TrueCap reads, as a volume-weighted average, updated every 2 minutes. A coin needs at least $5,000 a day of trading for this.</li>
+<li><b>Only after that</b> does TrueCap use a referee's price: CoinPaprika's, then CoinMarketCap's, then CoinGecko's. Each must be close to the others, so a different token with the same ticker can't slip in.</li>
+<li><b>Price changes and charts</b> (1 hour, 24 hours, 7 days and longer) come from TrueCap's own price history, kept since the site started, with exchange candles filling in the earlier years.</li>
+</ul>
+
+<h2 id="volume">Trading volume</h2>
+<ul>
+<li><b>Centralized exchanges:</b> every 2 minutes, TrueCap reads the full price list of each of the 28 exchanges below and adds up each coin's trading, on either side of a pair.</li>
+<li><b>Decentralized exchanges (DEXs)</b> such as Uniswap, PancakeSwap, Orca and Raydium are included from <a href="https://dexpaprika.com" rel="noopener">DexPaprika</a>'s pool lists, across 18 blockchains. DEX lists are full of fake volume, so a pool only counts if it holds at least $100,000 and had at least 500 trades in the last day, and a pool whose volume is more than 50 times the money in it is left out. Pools are matched to coins by contract address, never by name.</li>
+<li><b>Only real coins count.</b> Exchanges' own tokenized stocks and tiny unknown tokens are left out, as are trades at prices far from a coin's real price (usually a different coin with the same ticker).</li>
+<li><b>When TrueCap's count doesn't cover a coin well</b> (it's far below or far above what the referees report), the coin shows the middle of CoinGecko's, CoinPaprika's and CoinMarketCap's figures instead.</li>
+<li><b>Total market volume</b> is TrueCap's own count across the 28 exchanges, plus all DEXs from <a href="https://defillama.com" rel="noopener">DefiLlama</a>, with each trade counted once.</li>
+</ul>
+
+<h2 id="supply">Supply and market cap</h2>
+<p>Market cap is price × circulating supply. Circulating supply is the number that most often goes wrong elsewhere, so TrueCap checks it several ways.</p>
+<ul>
+<li><b>From the blockchain itself</b> where a reliable public source exists: Bitcoin (SPM) and Dogecoin from their block height and issuance rules; Ethereum, Bitcoin Cash, Litecoin and Monero from Blockchair; Cardano from Koios; Stellar, NEAR, Hedera, Hyperliquid and Solana from their own networks; and dollar stablecoins from DefiLlama's count of tokens in circulation on every chain.</li>
+<li><b>Otherwise, the referees' figure:</b> the number at least two of CoinGecko, CoinPaprika and CoinMarketCap agree on (within 2%). If none of them agree, TrueCap uses the middle figure and the coin page says the sources disagree, showing all three.</li>
+<li><b>Total supply</b> for many tokens is read straight from the token's contract on its blockchain. It's used only when it's consistent with the circulating figure, because some listed contracts are copies of a coin on another chain.</li>
+<li><b>Why "circulating" is a judgment call:</b> a blockchain tells you exactly how many tokens exist, but not which ones the project's team, treasury or locked contracts hold. Different trackers draw that line differently, which is why TrueCap shows where its figure came from.</li>
+</ul>
+
+<h2 id="listing">Which coins are listed</h2>
+<p>TrueCap currently lists about 1,330 coins:</p>
+<ul>
+<li><b>The top 250 by market cap</b>, with live prices, stored price history and TrueCap's own descriptions.</li>
+<li><b>About 1,080 more</b> from CoinPaprika's top 2,000, if they're worth at least $1 million. Wrapped, staked and bridged versions of other coins (such as WBTC or stETH) are left out, so the same money isn't counted twice.</li>
+</ul>
+<p class="muted">We're tightening these rules so the list only includes coins with real, verifiable trading on more than one exchange and some track record. This section will describe the rules in full once they're in place.</p>
+
+<h2 id="exchanges">Exchanges we read</h2>
+<p>Binance, Bybit, OKX, Coinbase, Bitget, Upbit, MEXC, Gate, HTX, KuCoin, Kraken, Crypto.com, Bitfinex, Bitstamp, Pionex, Bitazza, Bullish, WEEX, Biconomy, Hotcoin, Toobit, LBank, DigiFinex, Ourbit, WhiteBIT, XT.COM, Bithumb and CoinW, plus DEX pools as described above.</p>
+<p>Some exchanges refuse connections from the United States, where TrueCap's main server runs, so TrueCap reads those through a small helper server in Frankfurt.</p>
+<p>We're also testing each exchange's reported volume against the money actually sitting in its order books, because heavy real trading needs real orders behind it. Exchanges that report far more trading than their order books could support may have their volume left out of TrueCap's counts.</p>
+
+<h2 id="xbt">XBT</h2>
+<p>XBT is the BLAKE2b proof-of-work chain that split from Bitcoin at block 961,632, keeping Bitcoin's full ledger and issuance schedule. TrueCap lists it at its full on-chain supply, worked out from its current block height (read from public XBT explorers) and Bitcoin's issuance rules. Its price is the volume-weighted average across its exchanges. See the <a href="/xbt">XBT page</a> for its markets.</p>
+
+<h2 id="checks">How we check ourselves</h2>
+<ul>
+<li>TrueCap's own prices, changes and supply figures are compared with the referees' around the clock. When one of TrueCap's own price changes is far from theirs, the referees' figure is shown instead and the case is logged for review.</li>
+<li>Every data source TrueCap depends on, about 60 of them, is monitored. When one breaks, the site falls back to the next source rather than showing stale or wrong numbers.</li>
+<li>Each coin page says where its price, volume and supply came from.</li>
+</ul>
+
+<h2 id="sources">Data sources</h2>
+<ul>
+<li><b>Exchanges:</b> the 28 listed above, read directly from their public data.</li>
+<li><b>Decentralized exchanges:</b> <a href="https://dexpaprika.com" rel="noopener">DexPaprika</a> (pools) and <a href="https://defillama.com" rel="noopener">DefiLlama</a> (totals and stablecoin supply).</li>
+<li><b>Blockchains:</b> mempool.space, Blockchair, Koios, the Stellar Development Foundation, NEAR, Hedera's mirror node, Hyperliquid, Helius (Solana), and each chain's own public connection for token contracts.</li>
+<li><b>Referees:</b> <a href="https://www.coingecko.com" rel="noopener">CoinGecko</a>, <a href="https://coinpaprika.com" rel="noopener">CoinPaprika</a> and <a href="https://coinmarketcap.com" rel="noopener">CoinMarketCap</a>.</li>
+</ul>
+
+<div class="box muted">TrueCap shows market data for information only. It isn't investment advice, and listing a coin isn't a recommendation to buy it.</div>
+</main>
+<footer><div class="wrap"><a href="/">← Back to TrueCap</a></div></footer>
+</body>
+</html>
