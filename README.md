@@ -332,6 +332,11 @@ Set on Render as the environment variable `COINGECKO_API_KEY`. The site works ou
 
 ---
 
+### Decentralization scores (coin pages, information only)
+- **What it is:** a score out of 100 on each scored coin's page, with six parts and the reasons and sources for each, plus a sortable "Decentralization" column in the coin list (hidden on phones). It does not affect listing. Explained for visitors at /how-it-works#decentralization.
+- **The six parts and weights:** block production 20% (independent block builders needed to control the chain; DATUM and P2Pool miners count separately; 64+ = 100), control 20%, development funding 15% (concentration 50 points, conflicts 30, published 20), developers 10% (active in 90 days, sliding scale to 150), fair launch 20% (share of the starting supply not given to insiders), cost to run a node 15% (100 home PC, 60 desktop, 30 server, 10 data center).
+- **Where it lives:** `decentralization.json` (researched by hand, first scored Dec 31, 2026; 10 coins so far). The server re-reads it when it changes, so editing and uploading it updates the site with no restart. Each coin entry has `total`, `scores`, `raw`, `notes` (one per part) and `sources`. If you change a part's score, change `total` to match: the weighted sum of the six parts, rounded.
+
 ## Data feeds (JSON)
 
 | Address | Returns |
@@ -348,6 +353,7 @@ Set on Render as the environment variable `COINGECKO_API_KEY`. The site works ou
 | `/stats`, `/api/stats?days=30` | Private traffic stats (password) |
 | `/logo/bitcoin` | A coin's logo, served from TrueCap |
 | `/sitemap.xml` | Every page address, for search engines |
+| `/api/decentralization` | TrueCap's decentralization scores, reasons and sources |
 | `/api/listed` | Every listed-tier coin (price, market cap, volume, changes, supply) |
 | `/api/sparks?ids=a,b` | 7-day sparklines for listed coins |
 | `/api/selfcheck` | Private: how TrueCap's own % changes and volume compare with CoinGecko's and CoinPaprika's, the Frankfurt helper, and the state of each live price stream (same password) |
@@ -369,6 +375,7 @@ lib/paprika.js         CoinPaprika: the cross-check and the list behind the list
 lib/listed.js          the listed tier (coins beyond the top 250)
 lib/own-supply.js      TrueCap's own supply figures
 coin-info.json         TrueCap's own About text and links for coin pages
+decentralization.json  decentralization scores, reasons and sources for coin pages
 token-addresses.json   each coin's contract addresses on each blockchain (for DEX volume)
 lib/dex.js             decentralized-exchange volume from DexPaprika's pool lists
 lib/depth.js           the exchange check (order-book depth vs reported volume)

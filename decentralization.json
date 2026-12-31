@@ -1,0 +1,361 @@
+{
+ "asOf": "2026-12-31",
+ "weights": {
+  "block": 20,
+  "control": 20,
+  "funding": 15,
+  "dev": 10,
+  "launch": 20,
+  "node": 15
+ },
+ "labels": {
+  "block": "Block production",
+  "control": "Control",
+  "funding": "Development funding",
+  "dev": "Developers",
+  "launch": "Fair launch",
+  "node": "Cost to run a node"
+ },
+ "sources": [
+  [
+   "Chainspect (stake-based counts)",
+   "https://chainspect.app/"
+  ],
+  [
+   "CAPTURE series by hodlonaut (Citadel21)",
+   "https://www.citadel21.com/the-network"
+  ]
+ ],
+ "coins": {
+  "bitcoin-blake2b": {
+   "total": 76,
+   "scores": {
+    "block": 71,
+    "control": 70,
+    "funding": 48,
+    "dev": 61,
+    "launch": 100,
+    "node": 100
+   },
+   "raw": {
+    "builders": 19,
+    "devs": 20
+   },
+   "notes": {
+    "block": "19 independent block builders. XBT pools use DATUM, so every miner builds its own blocks; counted by miner tag on mempool.kilombino.com over the last month (by pool it would be 3: lazarus 20%, alphapool 19.6%, convoy 16.4%).",
+    "control": "Anyone can mine and run a node. Two people have published Bitcoin Knots releases (Luke Dashjr and Kyle Santiago), but Luke Dashjr merged nearly every recent change. Bitcoin Knots is the only node software.",
+    "funding": "No large institution pays for Knots: Luke Dashjr has lived on donations and grants (such as a no-strings $40,000 grant from Bull Bitcoin and Wasabi Wallet in 2021). Points off because the person who approves nearly every change also runs a mining venture (CONVOY) that rule changes affect, and because funding is not published.",
+    "dev": "About 20 people opened changes to Bitcoin Knots in the last 90 days.",
+    "launch": "No pre-mine. XBT copied every Bitcoin balance at the split (block 961,632); no coins were set aside for developers.",
+    "node": "A cheap home computer or Raspberry Pi is enough (about 8 GB of memory or less)."
+   },
+   "sources": [
+    [
+     "mempool.kilombino.com (XBT blocks)",
+     "https://mempool.kilombino.com/"
+    ],
+    [
+     "Bitcoin Knots releases",
+     "https://github.com/bitcoinknots/bitcoin/releases"
+    ],
+    [
+     "Bull Bitcoin and Wasabi grant to Luke Dashjr",
+     "https://medium.com/bull-bitcoin/bull-bitcoin-and-wasabi-wallet-award-40-000-bitcoin-development-grant-to-luke-jr-4418d03ab230"
+    ]
+   ]
+  },
+  "bitcoin": {
+   "total": 74,
+   "scores": {
+    "block": 26,
+    "control": 90,
+    "funding": 51,
+    "dev": 79,
+    "launch": 100,
+    "node": 100
+   },
+   "raw": {
+    "builders": 3,
+    "devs": 51
+   },
+   "notes": {
+    "block": "3 mining pools produce over half the blocks (Foundry 24.2%, AntPool 21.2%, F2Pool 15.5%; mempool.space, last month). DATUM miners on OCEAN count separately but are only about 2-3% of blocks.",
+    "control": "Anyone can mine and run a node. Several maintainers, paid by different organizations, can merge changes to Bitcoin Core. Other node software exists (such as Bitcoin Knots), but most nodes run Bitcoin Core.",
+    "funding": "Funding is published and comes from several groups (Brink, Chaincode Labs, OpenSats, Spiral, MIT DCI and others), but it is concentrated: Brink's own 2025 report says a Brink-funded engineer merged 56% of the year's changes, and Chaincode accounted for 46% of employment spending on Core in 2023. Some funders have businesses that rule changes affect (see the CAPTURE series).",
+    "dev": "About 51 people had changes merged into Bitcoin Core in the last 90 days.",
+    "launch": "No pre-mine. Every coin was earned by mining.",
+    "node": "A cheap home computer or Raspberry Pi is enough (about 8 GB of memory or less)."
+   },
+   "sources": [
+    [
+     "mempool.space mining pools",
+     "https://mempool.space/mining"
+    ],
+    [
+     "Brink 2025 engineering report",
+     "https://brink.dev/assets/files/brink-engineering-report-2025.pdf"
+    ],
+    [
+     "Who funds Bitcoin development (Spark)",
+     "https://www.spark.money/research/bitcoin-development-funding-grants-sustainability"
+    ],
+    [
+     "Bitcoin Core requirements",
+     "https://bitcoin.org/en/bitcoin-core/features/requirements"
+    ]
+   ]
+  },
+  "monero": {
+   "total": 74,
+   "scores": {
+    "block": 17,
+    "control": 80,
+    "funding": 85,
+    "dev": 69,
+    "launch": 100,
+    "node": 100
+   },
+   "raw": {
+    "builders": 2,
+    "devs": 31
+   },
+   "notes": {
+    "block": "2 mining pools produce over half the blocks (SupportXMR 32.5%, Nanopool 24.2%). P2Pool, where each miner builds its own blocks, is counted the same way as DATUM.",
+    "control": "Anyone can mine and run a node. A group of maintainers decides what gets merged; no company controls it. One main node software (monerod); a second (Cuprate) is being built.",
+    "funding": "Developers are paid through the public Community Crowdfunding System, one proposal at a time, from many small donors, with every payout listed. No single funder decides who gets paid.",
+    "dev": "About 31 people had changes merged in the last 90 days.",
+    "launch": "No pre-mine. Every coin was earned by mining.",
+    "node": "A cheap home computer or Raspberry Pi is enough (about 8 GB of memory or less)."
+   },
+   "sources": [
+    [
+     "Monero Community Crowdfunding System",
+     "https://ccs.getmonero.org/"
+    ]
+   ]
+  },
+  "ethereum": {
+   "total": 71,
+   "scores": {
+    "block": 43,
+    "control": 90,
+    "funding": 58,
+    "dev": 100,
+    "launch": 83,
+    "node": 60
+   },
+   "raw": {
+    "builders": 6,
+    "devs": 225
+   },
+   "notes": {
+    "block": "6 staking entities control a third of staked ETH, enough to stop the chain (Chainspect, Dec 29, 2026).",
+    "control": "Anyone with 32 ETH can validate. The Ethereum Foundation has strong influence on the roadmap. Five or more independent teams build node software.",
+    "funding": "The Ethereum Foundation, funded by its pre-mine, pays much of the development and runs the Geth team itself. Most other node teams are separate companies (Nethermind, Sigma Prime, Consensys, Offchain Labs) with their own income. The Foundation publishes its grants.",
+    "dev": "About 225 people worked on the main node software in the last 90 days, across all teams.",
+    "launch": "About 17% of the starting supply (12 million of 72 million ETH) went to the Ethereum Foundation and early contributors; the rest was sold publicly in 2014.",
+    "node": "Needs a good desktop computer (16 to 32 GB of memory and a fast drive)."
+   },
+   "sources": [
+    [
+     "Ether sale terms (Ethereum blog, 2014)",
+     "https://blog.ethereum.org/2014/07/22/launching-the-ether-sale"
+    ],
+    [
+     "Ethereum Foundation grant reports",
+     "https://blog.ethereum.org/2026/08/18/allocation-q2-26"
+    ]
+   ]
+  },
+  "zcash": {
+   "total": 69,
+   "scores": {
+    "block": 17,
+    "control": 80,
+    "funding": 65,
+    "dev": 70,
+    "launch": 90,
+    "node": 100
+   },
+   "raw": {
+    "builders": 2,
+    "devs": 33
+   },
+   "notes": {
+    "block": "2 mining pools produce over half the blocks (ViaBTC 46.8%, F2Pool 19.2%).",
+    "control": "Anyone can mine and run a node. A few organizations (the Zcash Foundation, ZODL, Shielded Labs) steer development. Two independent node programs exist (zcashd and Zebra).",
+    "funding": "Since November 2024, 8% of each block reward goes to Zcash Community Grants and 12% to a lockbox that coin holders vote to spend; the founding company and foundation no longer receive block rewards. Spread across several groups and published, but coin-weighted votes favor large holders.",
+    "dev": "About 33 people had changes merged in the last 90 days.",
+    "launch": "No pre-mine, but 20% of block rewards in the first four years went to the founders (the Founders' Reward), about 10% of the eventual supply.",
+    "node": "A cheap home computer or Raspberry Pi is enough (about 8 GB of memory or less)."
+   },
+   "sources": [
+    [
+     "Zcash funding (Blockworks filing)",
+     "https://blockworks.com/token-transparency/filing/zcash"
+    ]
+   ]
+  },
+  "polkadot": {
+   "total": 67,
+   "scores": {
+    "block": 100,
+    "control": 70,
+    "funding": 37,
+    "dev": 89,
+    "launch": 50,
+    "node": 60
+   },
+   "raw": {
+    "builders": 96,
+    "devs": 85
+   },
+   "notes": {
+    "block": "96 validators would be needed to stop the chain (Chainspect, Dec 29, 2026).",
+    "control": "Anyone can nominate stake, but the active validator set is limited. Changes are decided by on-chain voting, weighted by coins held. Parity builds the main node; a second (Gossamer) is in development.",
+    "funding": "Parity Technologies, the company founded by Polkadot's creator Gavin Wood, leads core development, funded largely through the Web3 Foundation's pre-mined allocation, with more from the on-chain treasury.",
+    "dev": "About 85 people had changes merged into the Polkadot SDK in the last 90 days.",
+    "launch": "About half the starting supply went to insiders: 30% to the Web3 Foundation, 11.6% held for future sales and 8.4% to private sales. 50% was sold at auction in 2017.",
+    "node": "Needs a good desktop computer (16 to 32 GB of memory and a fast drive)."
+   },
+   "sources": [
+    [
+     "DOT allocation (CoinGecko)",
+     "https://www.coingecko.com/en/coins/polkadot/tokenomics"
+    ],
+    [
+     "Polkadot validator requirements",
+     "https://docs.polkadot.com/node-infrastructure/run-a-validator/requirements/"
+    ]
+   ]
+  },
+  "litecoin": {
+   "total": 66,
+   "scores": {
+    "block": 17,
+    "control": 70,
+    "funding": 55,
+    "dev": 55,
+    "launch": 100,
+    "node": 100
+   },
+   "raw": {
+    "builders": 2,
+    "devs": 15
+   },
+   "notes": {
+    "block": "2 mining pools produce over half the blocks (F2Pool 36.8%, AntPool 21.6%; litecoinspace.org, last month).",
+    "control": "Anyone can mine and run a node. A small team, closely linked to the Litecoin Foundation, maintains Litecoin Core, the only main node software.",
+    "funding": "Mostly volunteers, plus a small foundation that has depended on its founder: Charlie Lee's donations made up about 80% of the Foundation's funding since 2017. Little money means little leverage, but few people.",
+    "dev": "About 15 people had changes merged in the last 90 days.",
+    "launch": "No pre-mine. Every coin was earned by mining.",
+    "node": "A cheap home computer or Raspberry Pi is enough (about 8 GB of memory or less)."
+   },
+   "sources": [
+    [
+     "litecoinspace.org mining",
+     "https://litecoinspace.org/mining"
+    ],
+    [
+     "Charlie Lee funding the Foundation (FXStreet)",
+     "https://fxstreet.com/cryptocurrencies/news/charlie-lee-to-continue-funding-litecoin-foundation-despite-the-financial-setback-201908300055"
+    ]
+   ]
+  },
+  "dogecoin": {
+   "total": 66,
+   "scores": {
+    "block": 17,
+    "control": 70,
+    "funding": 60,
+    "dev": 44,
+    "launch": 100,
+    "node": 100
+   },
+   "raw": {
+    "builders": 2,
+    "devs": 8
+   },
+   "notes": {
+    "block": "Merged-mined with Litecoin, so the same 2 pools produce over half the blocks.",
+    "control": "Anyone can mine and run a node. A few volunteer maintainers, several of them on the Dogecoin Foundation board, run Dogecoin Core, the only main node software.",
+    "funding": "Mostly volunteers. The Dogecoin Foundation set up a 5 million DOGE core fund (a 3-of-5 multisig held by developers and board members). Small, published, but in few hands.",
+    "dev": "About 8 people had changes merged in the last 90 days.",
+    "launch": "No pre-mine. Every coin was earned by mining.",
+    "node": "A cheap home computer or Raspberry Pi is enough (about 8 GB of memory or less)."
+   },
+   "sources": [
+    [
+     "Dogecoin CoreFund announcement",
+     "https://foundation.dogecoin.com/announcements/2022-12-31-corefund/"
+    ]
+   ]
+  },
+  "cardano": {
+   "total": 66,
+   "scores": {
+    "block": 63,
+    "control": 80,
+    "funding": 40,
+    "dev": 60,
+    "launch": 83,
+    "node": 60
+   },
+   "raw": {
+    "builders": 14,
+    "devs": 19
+   },
+   "notes": {
+    "block": "14 stake pool entities would be needed to stop the chain (Chainspect, Dec 29, 2026).",
+    "control": "Anyone can run a stake pool. Input Output (IOG) writes most of the node, but rules are now decided by on-chain voting and an elected committee. Other node programs are in development.",
+    "funding": "One founder-linked company dominates: IOG is paid from the on-chain treasury (96.8 million ADA approved for its 2025 core work). Holders vote on it and IOG publishes timesheets, so it is transparent but concentrated.",
+    "dev": "About 19 people had changes merged into the main node in the last 90 days.",
+    "launch": "About 17% of the starting supply (5.19 billion of 31.1 billion ADA) went to IOHK, EMURGO and the Cardano Foundation; the rest was sold in a public voucher sale.",
+    "node": "Needs a good desktop computer (16 to 32 GB of memory and a fast drive)."
+   },
+   "sources": [
+    [
+     "Cardano genesis distribution",
+     "https://cardano.org/genesis/"
+    ],
+    [
+     "Cardano node hardware requirements",
+     "https://developers.cardano.org/docs/operators/basics/hardware-requirements/"
+    ],
+    [
+     "IOG 2025 treasury withdrawal",
+     "https://bitcoinist.com/cardano-closes-264-million-ada-budget-cycle/amp"
+    ]
+   ]
+  },
+  "ecash": {
+   "total": 64,
+   "scores": {
+    "block": 26,
+    "control": 70,
+    "funding": 28,
+    "dev": 55,
+    "launch": 100,
+    "node": 100
+   },
+   "raw": {
+    "builders": 3,
+    "devs": 15
+   },
+   "notes": {
+    "block": "3 mining pools produce over half the blocks (Chainspect).",
+    "control": "Anyone can mine, and stakers run its Avalanche finality layer. Bitcoin ABC, the founding team, writes the only node software.",
+    "funding": "32% of every block reward goes to a miner fund for development run by the founding team (Bitcoin ABC). Steady money, but a large, protocol-enforced share flowing to one organization.",
+    "dev": "About 15 people had changes merged in the last 90 days.",
+    "launch": "No pre-mine. eCash copied Bitcoin Cash balances when it split off.",
+    "node": "A cheap home computer or Raspberry Pi is enough (about 8 GB of memory or less)."
+   },
+   "sources": [
+    [
+     "Bitcoin ABC 0.28.0 release notes (miner fund 32%)",
+     "https://www.bitcoinabc.org/doc/release-notes/release-notes-0.28.0.html"
+    ]
+   ]
+  }
+ }
+}

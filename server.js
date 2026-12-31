@@ -157,6 +157,12 @@ const cmc = CMC.enabled === false || process.argv.includes('--check') ? null : r
 const cmcOf = (c) => (cmc ? cmc.get(c.id) : null);
 // Each coin's contract addresses (token-addresses.json), re-read when the file changes.
 let addrCache = { at: 0, coins: {} };
+// Decentralization scores, researched by hand and kept in decentralization.json (re-read when the file changes).
+let decCache = { at: 0, data: { coins: {} } };
+function decentralization() {
+  try { const f = path.join(ROOT, 'decentralization.json'), st = fs.statSync(f); if (st.mtimeMs !== decCache.at) decCache = { at: st.mtimeMs, data: JSON.parse(fs.readFileSync(f, 'utf8')) }; } catch { /* keep */ }
+  return decCache.data;
+}
 function tokenAddresses() {
   try { const f = path.join(ROOT, 'token-addresses.json'), st = fs.statSync(f); if (st.mtimeMs !== addrCache.at) addrCache = { at: st.mtimeMs, coins: JSON.parse(fs.readFileSync(f, 'utf8')).coins || {} }; } catch { /* keep */ }
   return addrCache.coins;
@@ -939,7 +945,8 @@ const RULES_FILE = path.join(DATA_DIR, MOCK ? 'listing-state-mock.json' : 'listi
 let rulesState = null; // { started, failingSince: { id: time } }
 try { rulesState = JSON.parse(fs.readFileSync(RULES_FILE, 'utf8')); } catch { rulesState = null; }
 let daysCache = { at: 0, days: [] };
-const recordedDays = () => { if (Date.now() - daysCache.at > 10 * 60e3 && volumeDays) daysCache = { at: Date.now(), days: volumeDays.last(7) }; return daysCache.days; };
+// Only days with at least one hourly sample count (a fresh start has an empty "today" that must not trigger the rules).
+const recordedDays = () => { if (Date.now() - daysCache.at > 10 * 60e3 && volumeDays) daysCache = { at: Date.now(), days: volumeDays.last(7).filter((d) => d && d.samples > 0) }; return daysCache.days; };
 function ruleCheck(key, refVolume) {
   const days = recordedDays();
   const minV = RULES.minVolumeUsd ?? 1e5, minN = RULES.minVenues ?? 2, venueMin = RULES.venueMinUsd ?? 1e4, maxShare = RULES.maxShare ?? 0.9;
@@ -968,7 +975,12 @@ const refVolumeOf = (c) => (c.tier === 'listed' ? c.total_volume : median([c.cgV
 const ruleKey = (c) => (c.tier === 'listed' ? 'paprika:' + c.pid : c.id);
 // Marks c.unlisted (and the reasons) on every coin; returns how many are unlisted.
 function applyListingRules(all) {
-  if (!volumeDays || RULES.enforce === false || !recordedDays().length) { for (const c of all) c.unlisted = false; return 0; }
+  if (!volumeDays || RULES.enforce === false || !recordedDays().length) {
+    for (const c of all) c.unlisted = false;
+    // nothing recorded yet: the rules start fresh once the first hourly sample is in
+    if (volumeDays && rulesState && Object.keys(rulesState.failingSince || {}).length) { rulesState = null; try { fs.unlinkSync(RULES_FILE); } catch { /* fine */ } }
+    return 0;
+  }
   const now = Date.now(), grace = (RULES.graceDays ?? 7) * 864e5;
   if (!rulesState) rulesState = { started: new Date(now).toISOString(), failingSince: {} };
   const seen = new Set();
@@ -1576,6 +1588,9 @@ function serve() {
     if (url.pathname === '/api/eligibility') { // private: what each coin would need for the listing rules
       if (!statsAllowed(req)) return statsDenied(res);
       return send(res, 200, eligibilityData());
+    }
+    if (url.pathname === '/api/decentralization') { // public: TrueCap's decentralization scores (decentralization.json)
+      return send(res, 200, decentralization());
     }
     if (url.pathname === '/api/health') { // private: the state of every data source (stats page)
       if (!statsAllowed(req)) return statsDenied(res);
