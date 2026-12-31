@@ -32,7 +32,7 @@ It's plain Node.js 18 or newer, with no packages to install and no outside chart
   - **Kiloswap** isn't a price source: it moves XBT between on-chain and Lightning at 1:1. It's listed under "Buy, sell & swap".
   - A market with no trades in the last 24 hours is shown with its last price, marked "Not counted", until it trades again.
   - Pairs quoted in BTC or SPM (the SHA-256 chain), XMR or NEOX are converted to USD with CoinGecko prices.
-  - A market more than 25% away from the median price is left out and marked "Excluded".
+  - A market more than 25% away from the volume-weighted middle price is left out and marked "Excluded". The middle is weighted by volume so markets that barely trade can't outvote the ones where most XBT trades.
 - **Supply** is exact: the current XBT block height comes from a block explorer, trying **mempool.kilombino.com**, then **mempool.maveth.ca**, then **mempool.guide**. A height too low to be XBT's is rejected. The supply the supply follows the original 21-million issuance schedule up to that block. XBT kept BTC's full ledger at the split, so the coins inherited from BTC are counted. If every explorer is down, the site estimates the height from the last good reading and labels the figure "Estimate".
 - **Market cap** = price × total mined supply. The fully diluted value at 21M is shown alongside it.
 - **1h / 24h / 7d changes and price history** come from the site's own price log. It records the blended price every minute, keeps every reading for 8 days, and keeps hourly summaries for about 400 days. Gaps (for example, while a copy wasn't running) are filled at startup and every 3 hours: the copy on your computer copies the live site's log from truecap.net, and both copies use xbt.live's price series for times before Nov 29, 2026 (after that, xbt.live's series still follows NeoxEX's distorted price). NeoxEX data is no longer used.
@@ -322,7 +322,7 @@ Set on Render as the environment variable `COINGECKO_API_KEY`. The site works ou
 | `xbt.name`, `xbt.symbol` | XBT's display name and ticker |
 | `xbt.marketCapSupply` | `"total"` (all coins mined so far) or `"max"` (21M) for XBT's market cap |
 | `xbt.markets` | The XBT exchanges and pairs used for the price. `"paused": true` keeps an exchange listed but out of the price. |
-| `xbt.outlierPct` | How far from the median price a market can be before it's excluded (default 25%) |
+| `xbt.outlierPct` | How far from the volume-weighted middle price a market can be before it's excluded (default 25%) |
 | `xbt.supply` | Where the block height comes from: your own node (`rpc`), the `explorers` list (tried in order), or the time-based estimate |
 | `xbt.history.sources` | Where gaps in the price log are filled from. `until` limits a source to data before a time; `localOnly` skips it on the live site. |
 | `xbt.candles.dailyUrl` | Where daily XBT candles come from (xbt.live) |
