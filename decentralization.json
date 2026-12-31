@@ -1137,5 +1137,38 @@
    ]
   }
  },
- "tokenLabel": "Token on another blockchain: not scored on its own"
+ "tokenLabel": "Token on another blockchain: not scored on its own",
+ "ownChains": [
+  "hyperliquid",
+  "canton-network",
+  "bittensor",
+  "crypto-com-chain",
+  "memecore",
+  "midnight-3",
+  "pi-network",
+  "injective-protocol",
+  "beldex",
+  "polygon-ecosystem-token",
+  "kucoin-shares",
+  "blockstack",
+  "vechain",
+  "flare-networks",
+  "xdce-crowd-sale",
+  "celestia",
+  "monad",
+  "sei-network",
+  "terra-luna",
+  "kaia",
+  "thorchain",
+  "conflux-token",
+  "decred",
+  "arweave",
+  "plasma",
+  "sonic-3",
+  "iota",
+  "akash-network",
+  "theta-token",
+  "neo",
+  "vaulta"
+ ]
 }

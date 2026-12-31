@@ -179,6 +179,12 @@
     "everyMinutes": 120,
     "limit": 2000
   },
+  "tokenCheck": {
+    "_note": "Automatic token contract check (lib/token-check.js): for every listed token, reads its contract from its main blockchain (Ethereum, Solana, BNB Chain, Base, Arbitrum, Polygon, Avalanche, OP Mainnet) once every everyHours and shows on its page whether an admin can create new tokens, freeze wallets, pause transfers or replace the code. Contract addresses: CoinGecko's coin list and CoinPaprika's contract lists. Coins with their own blockchain (decentralization.json: coins and ownChains) and hand-written token labels (tokens) are skipped.",
+    "enabled": true,
+    "everyHours": 24,
+    "pauseMs": 250
+  },
   "chainSupply": {
     "_note": "Total supply read straight from the blockchains (each chain's own public connection; Solana through Helius with HELIUS_API_KEY), for tokens on a single chain, every everyHours. A circulating figure above the blockchain's total is lowered to it.",
     "enabled": true,

@@ -335,7 +335,13 @@ Set on Render as the environment variable `COINGECKO_API_KEY`. The site works ou
 ### Decentralization scores (coin pages, information only)
 - **What it is:** a score out of 100 on each scored coin's page, with six parts and the reasons and sources for each, plus a sortable "Decentralization" column in the coin list (hidden on phones). It does not affect listing. Explained for visitors at /how-it-works#decentralization.
 - **The six parts and weights:** block production 20% (independent block builders needed to control the chain; DATUM and P2Pool miners count separately; 64+ = 100), control 20%, development funding 15% (concentration 50 points, conflicts 30, published 20), developers 10% (active in 90 days, sliding scale to 150), fair launch 20% (share of the starting supply not given to insiders), cost to run a node 15% (100 home PC, 60 desktop, 30 server, 10 data center).
-- **Where it lives:** `decentralization.json` (researched by hand, first scored Dec 31, 2026; 31 coins so far, plus control labels for 12 tokens in `tokens`). The server re-reads it when it changes, so editing and uploading it updates the site with no restart. Each coin entry has `total`, `scores`, `raw`, `notes` (one per part) and `sources`. If you change a part's score, change `total` to match: the weighted sum of the six parts, rounded.
+- **Where it lives:** `decentralization.json` (researched by hand, first scored Dec 31, 2026; 31 coins so far, plus control labels for 12 tokens in `tokens`, and `ownChains`: coins with their own blockchain still being researched, shown as "Soon"). The server re-reads it when it changes, so editing and uploading it updates the site with no restart. Each coin entry has `total`, `scores`, `raw`, `notes` (one per part) and `sources`. If you change a part's score, change `total` to match: the weighted sum of the six parts, rounded.
+
+### Automatic token contract check (`lib/token-check.js`)
+- **What it does:** once a day (`tokenCheck.everyHours`), for every listed token that isn't scored, hand-labelled or marked as having its own blockchain (`decentralization.json`: `coins`, `tokens`, `ownChains`), reads the token's contract from its main chain and records whether an admin can mint, freeze, seize, pause or upgrade it, and whether `owner()` is the zero address (ownership given up).
+- **How:** EVM chains (Ethereum, BNB Chain, Base, Arbitrum, Polygon, Avalanche, OP Mainnet): the contract code is searched for the standard function selectors, and the standard proxy storage slots (EIP-1967, its beacon, and the older ZeppelinOS slot USDC uses) show whether the code can be replaced; for a proxy, the implementation's code is searched too. Solana: the mint account's mint and freeze authorities, plus Token-2022 extensions (permanent delegate, pausable). Tested against real contracts on Dec 31, 2026: USDT (mint, freeze, seize, pause), USDC and USD1 (mint, freeze, pause, upgradeable), PYUSD and PAXG (also seize), PEPE (ownership given up).
+- **Where the addresses come from:** CoinGecko's coin list with platforms (one request a day) and CoinPaprika's contract lists per chain. Tokens on other chains (Tron, Sui, TON and so on) show "not checked yet".
+- **Results:** `DATA_DIR/token-check.json`, served with `/api/decentralization` as `auto`. Each token page turns them into one plain sentence (e.g. "An admin can freeze wallets, create new tokens and replace the contract's code") with a link to the contract on the chain's explorer.
 
 ## Data feeds (JSON)
 
@@ -377,6 +383,7 @@ lib/own-supply.js      TrueCap's own supply figures
 coin-info.json         TrueCap's own About text and links for coin pages
 decentralization.json  decentralization scores, reasons and sources for coin pages
 token-addresses.json   each coin's contract addresses on each blockchain (for DEX volume)
+lib/token-check.js     automatic token contract check (mint, freeze, pause, upgrade, owner)
 lib/dex.js             decentralized-exchange volume from DexPaprika's pool lists
 lib/depth.js           the exchange check (order-book depth vs reported volume)
 lib/volume-days.js     the daily record of each coin's volume on each exchange

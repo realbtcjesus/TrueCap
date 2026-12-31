@@ -157,6 +157,19 @@ const cmc = CMC.enabled === false || process.argv.includes('--check') ? null : r
 const cmcOf = (c) => (cmc ? cmc.get(c.id) : null);
 // Each coin's contract addresses (token-addresses.json), re-read when the file changes.
 let addrCache = { at: 0, coins: {} };
+// Automatic token contract check (lib/token-check.js): what each token's contract lets its admin do. Daily.
+const TC = config.tokenCheck || {};
+const tokenCheck = TC.enabled === false || process.argv.includes('--check') ? null : require('./lib/token-check')({
+  fetchImpl, getJson: (u) => getJson(u), cgBase: config.coingecko.base, heliusKey: process.env.HELIUS_API_KEY || '',
+  file: path.join(DATA_DIR, MOCK ? 'token-check-mock.json' : 'token-check.json'), cfg: TC,
+});
+function runTokenCheck() {
+  if (!tokenCheck) return;
+  const d = decentralization(), skip = new Set([...Object.keys(d.coins || {}), ...Object.keys(d.tokens || {}), ...(d.ownChains || [])]);
+  const coins = [...(snapshot.coins || []), ...(snapshot.listed || [])].filter((c) => !c.isXbt && !skip.has(c.id)).map((c) => ({ id: c.id, pid: c.pid }));
+  if (listed && !(snapshot.listed || []).length) { setTimeout(runTokenCheck, 120e3); return; } // wait for CoinPaprika's list (coins beyond the top)
+  if (coins.length) tokenCheck.run(coins).catch((e) => console.error('Token check failed:', e.message));
+}
 // Decentralization scores, researched by hand and kept in decentralization.json (re-read when the file changes).
 let decCache = { at: 0, data: { coins: {} } };
 function decentralization() {
@@ -875,6 +888,7 @@ async function loop() {
         setTimeout(runDex, MOCK ? 8e3 : 90e3); setInterval(() => runDex().catch(() => {}), 5 * 60e3).unref();
         setInterval(() => fillContracts().catch(() => {}), (MOCK ? 1 : 30) * 60e3).unref(); setTimeout(() => fillContracts().catch(() => {}), MOCK ? 20e3 : 5 * 60e3);
       }
+      if (tokenCheck) { setTimeout(runTokenCheck, MOCK ? 35e3 : 6 * 60e3); setInterval(runTokenCheck, 6 * 36e5).unref(); }
       if (ownSupply) { const runSup = () => ownSupply.run((snapshot.coins || []).map((c) => c.id)).catch((e) => console.error('Own supply failed:', e.message)); setTimeout(runSup, MOCK ? 2e3 : 20e3); setInterval(runSup, (SUP.everyMinutes || 60) * 60e3).unref(); }
     }
   } catch (e) {
@@ -1600,8 +1614,11 @@ function serve() {
       if (!statsAllowed(req)) return statsDenied(res);
       return send(res, 200, eligibilityData());
     }
-    if (url.pathname === '/api/decentralization') { // public: TrueCap's decentralization scores (decentralization.json)
-      return send(res, 200, decentralization());
+    if (url.pathname === '/api/decentralization') { // public: TrueCap's decentralization scores (decentralization.json) and the automatic token check
+      const auto = {};
+      if (tokenCheck) for (const [id, r] of Object.entries(tokenCheck.all())) auto[id] = r.unsupported ? { chain: r.chainName, unsupported: true } : r.error ? { chain: r.chainName, error: true }
+        : { chain: r.chainName, address: r.address, mint: r.mint, freeze: r.freeze, seize: r.seize, pause: r.pause, upgradeable: r.upgradeable, roles: r.roles, owner: r.owner, otherChains: r.otherChains, at: r.at };
+      return send(res, 200, { ...decentralization(), auto, autoAt: tokenCheck ? tokenCheck.at() : null });
     }
     if (url.pathname === '/api/health') { // private: the state of every data source (stats page)
       if (!statsAllowed(req)) return statsDenied(res);
