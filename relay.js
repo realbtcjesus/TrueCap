@@ -12,7 +12,7 @@
 //   GET /live?syms=BTC,ETH,...     live prices as Server-Sent Events: event "q" {ex: {SYM: [price, 24h volume]}}
 //                                  (USDT pairs; only prices that changed, at most every 2 s)
 //   GET /binance/klines?symbol=BTCUSDT&interval=1h&startTime=&endTime=&limit=1000   Binance candles (for charts)
-//   GET /book?u=<order-book address>  an order book from Binance, Bybit or Ourbit (for the exchange check, lib/depth.js)
+//   GET /book?u=<order-book address>  an order book from Binance, Bybit, Ourbit, KuCoin or Bithumb (for the exchange check, lib/depth.js)
 //   GET /status                    what the helper is connected to
 
 const http = require('http');
@@ -20,8 +20,9 @@ const zlib = require('zlib');
 const crypto = require('crypto');
 const { EXCHANGES, fetchPairs, split } = require('./lib/tickers');
 const { BOOKS } = require('./lib/depth');
-// Only the order books of exchanges that refuse US servers, and only their order-book addresses.
-const BOOK_HOSTS = new Set(Object.values(BOOKS).filter((x) => x.relay).map((x) => new URL(x.url('BTC', 'USDT')).origin + new URL(x.url('BTC', 'USDT')).pathname));
+// Only the order books of exchanges that refuse US servers (their address and order-book path).
+const BOOK_HOSTS = new Set(Object.values(BOOKS).filter((x) => x.relay).map((x) => new URL(x.url('BTC', 'USDT')).origin));
+const bookAllowed = (u) => BOOK_HOSTS.has(u.origin) && /(depth|orderbook|order_book)/i.test(u.pathname);
 
 const KEY = process.env.RELAY_KEY || '';
 const PORT = Number(process.env.PORT || 8090);
@@ -128,7 +129,7 @@ http.createServer(async (req, res) => {
   if (url.pathname === '/book') {
     let u;
     try { u = new URL(String(url.searchParams.get('u') || '')); } catch { return send(req, res, 400, { error: 'bad address' }); }
-    if (!BOOK_HOSTS.has(u.origin + u.pathname)) return send(req, res, 400, { error: 'not an allowed order book' });
+    if (!bookAllowed(u)) return send(req, res, 400, { error: 'not an allowed order book' });
     try {
       const r = await fetch(u.href, { headers: { accept: 'application/json' }, signal: AbortSignal.timeout(20000) });
       const body = await r.text();
