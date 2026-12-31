@@ -500,11 +500,12 @@ function liveSnapshot() {
   const { listed: L = [], ...snap } = snapshot;
   if (snapshot.status !== 'ok') return snap;
   // Listed-tier coins come separately (/api/listed); the few ranked among the top 250 come with the snapshot.
-  const extra = { listedCount: L.length, listedTop: L.filter((c) => c.rank <= (config.topCoins || 250)).map(listedFull) };
+  const extra = { listedCount: L.filter((c) => !c.tokenized && !c.unlisted).length, listedTop: L.filter((c) => !c.tokenized && !c.unlisted && c.rank != null && c.rank <= (config.topCoins || 250)).map(listedFull),
+    tokenized: L.filter((c) => c.tokenized).map(listedFull) };
   if (!live) return { ...snap, ...extra };
   const coins = snap.coins.map(withLive);
   const xbtCoin = coins.find((c) => c.isXbt) || snap.xbt.coin;
-  return { ...snap, ...extra, coins, global: globalTotals([...coins, ...L], xbtCoin), xbt: { ...snap.xbt, coin: xbtCoin } };
+  return { ...snap, ...extra, coins, global: globalTotals([...coins, ...L].filter((c) => !c.tokenized && !c.unlisted), xbtCoin), xbt: { ...snap.xbt, coin: xbtCoin } };
 }
 // A listed coin as the pages use it (without the server-side extras).
 const sig = (v, n = 7) => (v == null || !isFinite(v) ? null : Number(Number(v).toPrecision(n)));
@@ -513,7 +514,7 @@ function listedRow(c) {
     current_price: sig(c.current_price), market_cap: Math.round(c.market_cap), total_volume: c.total_volume != null ? Math.round(c.total_volume) : null,
     circulating_supply: sig(c.circulating_supply), total_supply: sig(c.total_supply), max_supply: sig(c.max_supply), fully_diluted_valuation: c.fully_diluted_valuation != null ? Math.round(c.fully_diluted_valuation) : null,
     price_change_percentage_1h_in_currency: sig(c.price_change_percentage_1h_in_currency, 4), price_change_percentage_24h_in_currency: sig(c.price_change_percentage_24h_in_currency, 4),
-    price_change_percentage_7d_in_currency: sig(c.price_change_percentage_7d_in_currency, 4), priceSource: c.priceSource };
+    price_change_percentage_7d_in_currency: sig(c.price_change_percentage_7d_in_currency, 4), priceSource: c.priceSource, tokenized: c.tokenized || undefined, tRank: c.tRank, unlisted: c.unlisted || undefined, unlistedReasons: c.unlistedReasons };
 }
 function listedFull(c) { const s = listed && listed.spark(c.id); return { ...listedRow(c), sparkline_in_7d: s ? { price: s.map((v) => sig(v, 6)) } : null }; }
 
@@ -814,7 +815,12 @@ async function refresh() {
   coins.forEach((c, i) => { c.rank = i + 1; });
   // The listed tier (CoinPaprika's top 2,000 beyond these): one list, ranked by market cap.
   const listedCoins = listed ? listed.build(coins, ((volume && volume.get()) || {}).extra) : [];
-  if (listedCoins.length) [...coins, ...listedCoins].sort((a, b) => (b.market_cap || 0) - (a.market_cap || 0)).forEach((c, i) => { c.rank = i + 1; });
+  // Tokenized funds, stocks and loans go to their own tab: not ranked with cryptocurrencies or counted in totals.
+  for (const c of [...coins, ...listedCoins]) c.tokenized = !c.isXbt && isTokenized(c);
+  applyListingRules([...coins, ...listedCoins]);
+  [...coins, ...listedCoins].filter((c) => !c.tokenized && !c.unlisted).sort((a, b) => (b.market_cap || 0) - (a.market_cap || 0)).forEach((c, i) => { c.rank = i + 1; });
+  [...coins, ...listedCoins].filter((c) => c.unlisted).forEach((c) => { c.rank = null; });
+  [...coins, ...listedCoins].filter((c) => c.tokenized).sort((a, b) => (b.market_cap || 0) - (a.market_cap || 0)).forEach((c, i) => { c.rank = null; c.tRank = i + 1; });
 
   if (cmc) cmc.match(coins, (id) => tokenAddresses()[id] || []);
   // CoinGecko's total volume counts each trade once; XBT's markets are added on top.
@@ -822,7 +828,7 @@ async function refresh() {
   cgVolume = g ? { total: g.total_volume[vs], at: Date.now() } : cgVolume;
   snapshot = {
     status: 'ok', mock: MOCK, siteName: SITE, updatedAt: new Date().toISOString(), vs,
-    global: globalTotals([...coins, ...listedCoins], xbt.coin),
+    global: globalTotals([...coins, ...listedCoins].filter((c) => !c.tokenized && !c.unlisted), xbt.coin),
     coins, listed: listedCoins,
     xbt: { ...xbt.detail, rank: xbt.coin.rank, coin: xbt.coin, resources: config.xbtResources || null },
   };
@@ -878,6 +884,18 @@ async function loop() {
 // the daily record, how long it has traded (CoinPaprika's first-data date), and whether it looks like a
 // tokenized fund, stock or loan (from coin-info.json's categories, or its name).
 const TOKENIZED_CAT = /^(Tokenized fund|Tokenized stock|Private credit|Tokenized assets)$/i;
+const TOK = (config.listing && config.listing.tokenized) || {};
+// A tokenized fund, stock or loan: coin-info.json's categories for the top 250 (checked by hand), the
+// name for the coins beyond them (tokenized stocks and ETFs are named that way), plus listing.tokenized.include,
+// minus listing.tokenized.exclude.
+function isTokenized(c) {
+  const id = c.id;
+  if ((TOK.exclude || []).includes(id)) return false;
+  if ((TOK.include || []).includes(id)) return true;
+  const cats = ((coinInfoFile() || {})[id] || {}).categories;
+  if (cats) return cats.some((k) => TOKENIZED_CAT.test(k));
+  return TOKENIZED_NAME.test(c.name);
+}
 const TOKENIZED_NAME = /\b(xStock|bStocks?|Tokenized|SSTN|SSTL|SSL|Fund|T-?Bills?|Treasur(y|ies)|Money Market|CLO|Warrants?|HELOC)\b/i;
 function eligibilityData() {
   const info = coinInfoFile() || {};
@@ -901,11 +919,84 @@ function eligibilityData() {
   const full = (snapshot.coins || []).filter((c) => !c.isXbt).map((c) => {
     const t = paprikaOf(c), cats = (info[c.id] && info[c.id].categories) || [], k = cmcOf(c);
     return row(c.id, { id: c.id, tier: 'top', rank: c.rank, name: c.name, symbol: c.symbol, marketCap: Math.round(c.market_cap || 0), volumeShown: Math.round(c.total_volume || 0), volumeSource: c.volumeSource,
-      firstData: (k && k.added) || (t && t.firstData) || null, onCmc: !!k, onPaprika: !!t, tokenized: cats.some((x) => TOKENIZED_CAT.test(x)) || TOKENIZED_NAME.test(c.name), categories: cats });
+      firstData: (k && k.added) || (t && t.firstData) || null, onCmc: !!k, onPaprika: !!t, tokenized: !!c.tokenized, categories: cats });
   });
   const lst = (snapshot.listed || []).map((c) => row('paprika:' + c.pid, { id: c.id, tier: 'listed', rank: c.rank, name: c.name, symbol: c.symbol, marketCap: Math.round(c.market_cap || 0), volumeShown: Math.round(c.total_volume || 0), volumeSource: c.volumeSource,
-    firstData: (cmFor(c.symbol, c.market_cap) || {}).added || c.firstData || null, onCmc: !!cmFor(c.symbol, c.market_cap), onPaprika: true, tokenized: TOKENIZED_NAME.test(c.name) }));
+    firstData: (cmFor(c.symbol, c.market_cap) || {}).added || c.firstData || null, onCmc: !!cmFor(c.symbol, c.market_cap), onPaprika: true, tokenized: !!c.tokenized }));
   return { at: new Date().toISOString(), daysRecorded: volumeDays ? volumeDays.daysRecorded() : 0, exchangeNames: exchangeList.names, coins: [...full, ...lst] };
+}
+
+// ---------- listing rules ----------
+// A coin needs at least minVolumeUsd a day of trading (the average over the recorded days, up to 7, of
+// TrueCap's own count: exchanges plus real DEX pools) on at least minVenues venues (an exchange with at least
+// venueMinUsd a day, or a real DEX pool). The "mostly on one venue" rule (maxShare) counts only when
+// maxShareEnforce is true. Safeguard: TrueCap's count can miss trading (an exchange or DEX read that failed),
+// so a coin only fails on volume when the referees' volume is below the minimum too.
+// A coin failing the rules is removed after graceDays in a row (coins already failing when the rules were
+// switched on were removed straight away). Removed coins keep their page, which says why they aren't listed.
+const RULES = (config.listing && config.listing.rules) || {};
+const RULES_FILE = path.join(DATA_DIR, MOCK ? 'listing-state-mock.json' : 'listing-state.json');
+let rulesState = null; // { started, failingSince: { id: time } }
+try { rulesState = JSON.parse(fs.readFileSync(RULES_FILE, 'utf8')); } catch { rulesState = null; }
+let daysCache = { at: 0, days: [] };
+const recordedDays = () => { if (Date.now() - daysCache.at > 10 * 60e3 && volumeDays) daysCache = { at: Date.now(), days: volumeDays.last(7) }; return daysCache.days; };
+function ruleCheck(key, refVolume) {
+  const days = recordedDays();
+  const minV = RULES.minVolumeUsd ?? 1e5, minN = RULES.minVenues ?? 2, venueMin = RULES.venueMinUsd ?? 1e4, maxShare = RULES.maxShare ?? 0.9;
+  const per = days.map((d) => d.coins[key]).filter(Boolean);
+  let vol = 0, ven = 0; const shares = [];
+  for (const d of per) {
+    const ex = Object.values(d.ex || {}), tot = ex.reduce((a, b) => a + b, 0) + (d.dex || 0);
+    vol += tot; ven += ex.filter((u) => u >= venueMin).length + (d.pools || 0);
+    if (tot > 0) shares.push(Math.max(0, ...ex, d.dex && !(d.pools > 1) ? d.dex : 0) / tot);
+  }
+  const volume = days.length ? vol / days.length : 0, venues = per.length ? ven / per.length : 0;
+  const share = shares.length ? shares.reduce((a, b) => a + b, 0) / shares.length : null;
+  const reasons = [];
+  if (volume < minV && !(refVolume >= minV)) reasons.push(`trades about $${Math.round(volume).toLocaleString('en-US')} a day (the minimum is $${minV.toLocaleString('en-US')})`);
+  if (venues < minN) {
+    const v = Math.floor(venues);
+    reasons.push(v < 1 ? `isn't traded with at least $${venueMin.toLocaleString('en-US')} a day on any exchange or DEX pool TrueCap reads (the minimum is ${minN} venues)`
+      : `trades on only ${v} independent venue${v === 1 ? '' : 's'} with at least $${venueMin.toLocaleString('en-US')} a day (the minimum is ${minN})`);
+  }
+  const shareFail = share != null && share > maxShare;
+  if (shareFail && RULES.maxShareEnforce) reasons.push(`${Math.round(share * 100)}% of its trading is on one venue (the maximum is ${Math.round(maxShare * 100)}%)`);
+  return { volume: Math.round(volume), venues: +venues.toFixed(1), share: share != null ? +share.toFixed(3) : null, reasons, shareFail, refVolume: refVolume ? Math.round(refVolume) : null };
+}
+const median = (a) => { const b = a.filter((x) => x > 0).sort((x, y) => x - y); return b.length ? b[Math.floor((b.length - 1) / 2)] : null; };
+const refVolumeOf = (c) => (c.tier === 'listed' ? c.total_volume : median([c.cgVolume, c.cpVolume, c.cmcVolume]));
+const ruleKey = (c) => (c.tier === 'listed' ? 'paprika:' + c.pid : c.id);
+// Marks c.unlisted (and the reasons) on every coin; returns how many are unlisted.
+function applyListingRules(all) {
+  if (!volumeDays || RULES.enforce === false || !recordedDays().length) { for (const c of all) c.unlisted = false; return 0; }
+  const now = Date.now(), grace = (RULES.graceDays ?? 7) * 864e5;
+  if (!rulesState) rulesState = { started: new Date(now).toISOString(), failingSince: {} };
+  const seen = new Set();
+  let n = 0;
+  for (const c of all) {
+    if (c.isXbt || c.tokenized) { c.unlisted = false; continue; }
+    const r = ruleCheck(ruleKey(c), refVolumeOf(c));
+    c.ruleCheck = r; seen.add(c.id);
+    if (r.reasons.length) {
+      // coins failing in the first 2 hours after the rules were switched on (while every list finishes loading) are removed straight away
+      if (!rulesState.failingSince[c.id]) rulesState.failingSince[c.id] = now - Date.parse(rulesState.started) < 2 * 36e5 ? now - grace : now;
+    } else delete rulesState.failingSince[c.id];
+    c.unlisted = !!rulesState.failingSince[c.id] && now - rulesState.failingSince[c.id] >= grace;
+    c.unlistedReasons = c.unlisted ? r.reasons : undefined;
+    if (c.unlisted) n++;
+  }
+  for (const id of Object.keys(rulesState.failingSince)) if (!seen.has(id)) delete rulesState.failingSince[id];
+  try { fs.writeFileSync(RULES_FILE + '.tmp', JSON.stringify(rulesState)); fs.renameSync(RULES_FILE + '.tmp', RULES_FILE); } catch { /* next time */ }
+  return n;
+}
+function listingPreview() {
+  const all = [...(snapshot.coins || []), ...(snapshot.listed || [])].filter((c) => !c.isXbt && !c.tokenized);
+  const rows = all.map((c) => ({ id: c.id, name: c.name, rank: c.rank, marketCap: Math.round(c.market_cap || 0), unlisted: !!c.unlisted,
+    failingSince: rulesState && rulesState.failingSince[c.id] ? new Date(rulesState.failingSince[c.id]).toISOString() : null, ...(c.ruleCheck || ruleCheck(ruleKey(c), refVolumeOf(c))) }));
+  const byCap = (a, b) => b.marketCap - a.marketCap;
+  return { daysRecorded: recordedDays().length, enforced: RULES.enforce !== false, rules: { minVolumeUsd: RULES.minVolumeUsd ?? 1e5, minVenues: RULES.minVenues ?? 2, venueMinUsd: RULES.venueMinUsd ?? 1e4, maxShare: RULES.maxShare ?? 0.9, maxShareCounted: !!RULES.maxShareEnforce, graceDays: RULES.graceDays ?? 7 },
+    coins: rows.length, removed: rows.filter((r) => r.unlisted).sort(byCap), inGrace: rows.filter((r) => !r.unlisted && r.reasons.length).sort(byCap),
+    mostlyOneVenue: rows.filter((r) => !r.unlisted && r.shareFail).sort(byCap) };
 }
 
 // ---------- data-source health (shown on the private stats page) ----------
@@ -1426,7 +1517,7 @@ function servePage(res, pathname) {
         body: '<h1>Coin not found</h1><p><a href="/">See all cryptocurrencies</a></p>' }), 'text/html; charset=utf-8');
     }
     const price = livePrice(c.id) || c.current_price, sym = String(c.symbol).toUpperCase();
-    const d = `${c.name} (${sym}) price today: ${fmtUsd(price)}, market cap ${fmtUsd(c.market_cap)}, 24h volume ${fmtUsd(c.total_volume)}, rank #${c.rank}. Live chart, markets and supply on ${site}.`;
+    const d = `${c.name} (${sym}) price today: ${fmtUsd(price)}, market cap ${fmtUsd(c.market_cap)}, 24h volume ${fmtUsd(c.total_volume)}, ${c.rank ? 'rank #' + c.rank : c.unlisted ? 'not listed' : 'tokenized asset'}. Live chart, markets and supply on ${site}.`;
     return send(res, 200, pageMeta({ title: `${c.name} (${sym}) price, market cap & chart | ${site}`, description: d, path: '/coin/' + c.id,
       body: `<div class="crumb"><a href="/">Cryptocurrencies</a> › ${attr(c.name)}</div><h1>${attr(c.name)} (${attr(sym)})</h1><p>${attr(d)}</p>${c.circulating_supply ? `<p>Circulating supply: ${Math.round(c.circulating_supply).toLocaleString('en-US')} ${attr(sym)}.</p>` : ''}` }), 'text/html; charset=utf-8');
   }
@@ -1477,6 +1568,10 @@ function serve() {
     if (url.pathname === '/api/exchange-check') { // private: order-book depth vs reported volume on each exchange
       if (!statsAllowed(req)) return statsDenied(res);
       return send(res, 200, depth ? depth.report() : { error: 'turned off' });
+    }
+    if (url.pathname === '/api/listing-preview') { // private: which coins the listing rules would remove
+      if (!statsAllowed(req)) return statsDenied(res);
+      return send(res, 200, listingPreview());
     }
     if (url.pathname === '/api/eligibility') { // private: what each coin would need for the listing rules
       if (!statsAllowed(req)) return statsDenied(res);

@@ -193,6 +193,28 @@
     "maxPriceDiffPct": 10,
     "agreePct": 2
   },
+  "listing": {
+    "_note": "Which coins are listed. tokenized: tokenized funds, stocks and loans get their own tab (not ranked with cryptocurrencies or counted in totals); found from coin-info.json's categories or the coin's name, plus include, minus exclude. rules: a coin needs at least minVolumeUsd a day (average over the recorded days, up to 7, of TrueCap's own count: exchanges plus real DEX pools; it only fails on volume if the referees' volume is below the minimum too) on at least minVenues venues (an exchange with at least venueMinUsd a day, or a real DEX pool), and, once maxShareEnforce is true, no more than maxShare of its trading on one venue. A coin failing for graceDays in a row is removed (its page stays and says why). enforce: false = preview only.",
+    "tokenized": {
+      "include": [
+        "re-protocol-reusd",
+        "nest-blackopal-liquidstone-ii-vault",
+        "ylds"
+      ],
+      "exclude": [
+        "giggle-giggle-fund-1"
+      ]
+    },
+    "rules": {
+      "enforce": true,
+      "minVolumeUsd": 100000,
+      "minVenues": 2,
+      "venueMinUsd": 10000,
+      "maxShare": 0.9,
+      "maxShareEnforce": false,
+      "graceDays": 7
+    }
+  },
   "coinPages": {
     "_note": "Coin pages for the full-tier coins. source: \"truecap\" = TrueCap's own: the About section from coin-info.json (short descriptions and checked links written for TrueCap), otherwise CoinPaprika's (otherwise CoinGecko's, while coinGeckoFallback is on); markets from the exchanges TrueCap reads; all-time high/low and 30-day/1-year change from TrueCap's price history, with CoinPaprika's where it doesn't reach. \"coingecko\" = the old CoinGecko pages. chartFallback: for coins no exchange trades, \"coinpaprika\" (daily prices) or \"coingecko\".",
     "source": "truecap",
