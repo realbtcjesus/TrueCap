@@ -65,10 +65,10 @@
    ]
   },
   "bitcoin": {
-   "total": 74,
+   "total": 73,
    "scores": {
     "block": 26,
-    "control": 90,
+    "control": 85,
     "funding": 51,
     "dev": 79,
     "launch": 100,
@@ -80,7 +80,7 @@
    },
    "notes": {
     "block": "3 mining pools produce over half the blocks (Foundry 24.2%, AntPool 21.2%, F2Pool 15.5%; mempool.space, last month). DATUM miners on OCEAN count separately but are only about 2-3% of blocks.",
-    "control": "Anyone can mine and run a node. Several maintainers, paid by different organizations, can merge changes to Bitcoin Core. Other node software exists (such as Bitcoin Knots), but most nodes run Bitcoin Core.",
+    "control": "Anyone can mine and run a node. Several maintainers, paid by different organizations, can merge changes to Bitcoin Core. Bitcoin Knots now makes node software only for XBT, so nearly every SPM node runs Bitcoin Core (other programs such as btcd and Floresta are rare).",
     "funding": "Funding is published and comes from several groups (Brink, Chaincode Labs, OpenSats, Spiral, MIT DCI and others), but it is concentrated: Brink's own 2025 report says a Brink-funded engineer merged 56% of the year's changes, and Chaincode accounted for 46% of employment spending on Core in 2023. Some funders have businesses that rule changes affect (see the CAPTURE series).",
     "dev": "About 51 people had changes merged into Bitcoin Core in the last 90 days.",
     "launch": "No pre-mine. Every coin was earned by mining.",
@@ -1013,6 +1013,3035 @@
      "https://docs.filecoin.io/"
     ]
    ]
+  },
+  "hyperliquid": {
+   "total": 25,
+   "scores": {
+    "block": 0,
+    "control": 40,
+    "funding": 15,
+    "dev": 0,
+    "launch": 51,
+    "node": 30
+   },
+   "raw": {
+    "builders": 1,
+    "devs": 0
+   },
+   "notes": {
+    "block": "Validators run by the Hyperliquid Foundation hold about 49% of staked HYPE, more than the third needed to stop the chain, so one organization could halt it.",
+    "control": "Anyone can apply to validate, but the foundation's stake dominates. The node software is closed source and published only as ready-made programs.",
+    "funding": "Development is done by Hyperliquid Labs, paid for by its founders and the exchange's revenue. There are no outside investors, but one team writes and controls everything and publishes no funding figures.",
+    "dev": "No public changes to the main node repository in the last 90 days.",
+    "launch": "31% was airdropped to users at launch. 23.8% went to core contributors, 6% to the foundation and 0.3% to grants. No private investors. (The 38.9% set aside for future rewards isn't counted.)",
+    "node": "Validators need a server (32 GB of memory or more and a fast connection)."
+   },
+   "sources": [
+    [
+     "Hyperliquid docs (staking, HYPE)",
+     "https://hyperliquid.gitbook.io/hyperliquid-docs"
+    ]
+   ]
+  },
+  "canton-network": {
+   "total": 49,
+   "scores": {
+    "block": 39,
+    "control": 30,
+    "funding": 15,
+    "dev": 36,
+    "launch": 100,
+    "node": 60
+   },
+   "raw": {
+    "builders": 5,
+    "devs": 5
+   },
+   "notes": {
+    "block": "Estimate: about 13 core Super Validators order Canton Coin transactions and two thirds must agree, so about 5 could stall it.",
+    "control": "Super Validators are invitation-only organizations approved by a vote of existing Super Validators. The network is governed by the Canton Foundation (part of the Linux Foundation). One main node program.",
+    "funding": "Development is led by Digital Asset, a venture-funded company, with Super Validators paid in Canton Coin.",
+    "dev": "About 5 people made changes to decentralized-canton-sync in the last 90 days.",
+    "launch": "No pre-mine and no pre-sale. Every Canton Coin is minted as a reward for running the network or using it.",
+    "node": "Needs a good desktop computer (16 to 32 GB of memory and a fast drive)."
+   },
+   "sources": [
+    [
+     "Canton Network",
+     "https://www.canton.network/"
+    ],
+    [
+     "Global Synchronizer Foundation",
+     "https://sync.global/"
+    ]
+   ]
+  },
+  "bittensor": {
+   "total": 35,
+   "scores": {
+    "block": 0,
+    "control": 0,
+    "funding": 15,
+    "dev": 36,
+    "launch": 100,
+    "node": 60
+   },
+   "raw": {
+    "builders": 1,
+    "devs": 5
+   },
+   "notes": {
+    "block": "Blocks are produced by a permissioned set of authority nodes run under the Opentensor Foundation (Proof of Authority), so one organization controls block production.",
+    "control": "Only the Opentensor Foundation's authorities produce blocks, and the foundation has halted the chain before. One node program.",
+    "funding": "Development is paid by the Opentensor Foundation, whose team mined and holds TAO.",
+    "dev": "At least 5 people made changes to subtensor in the last 90 days.",
+    "launch": "No pre-mine and no sale: every TAO has been issued as a reward, like Bitcoin.",
+    "node": "Needs a good desktop computer (16 to 32 GB of memory and a fast drive)."
+   },
+   "sources": [
+    [
+     "Subtensor consensus (Bittensor docs)",
+     "https://docs.learnbittensor.org/"
+    ],
+    [
+     "subtensor on GitHub",
+     "https://github.com/opentensor/subtensor"
+    ]
+   ]
+  },
+  "crypto-com-chain": {
+   "total": 16,
+   "scores": {
+    "block": 0,
+    "control": 20,
+    "funding": 5,
+    "dev": 22,
+    "launch": 0,
+    "node": 60
+   },
+   "raw": {
+    "builders": 1,
+    "devs": 2
+   },
+   "notes": {
+    "block": "Crypto.com is reported to control about 70 to 80% of the voting power, enough to run the chain on its own (Chainspect shows 4 validators to stop it).",
+    "control": "Validators are elected by stake, but Crypto.com's stake decides votes: in 2025 validators approved re-issuing 70 billion CRO that had been burned. One node program.",
+    "funding": "Development is paid by Crypto.com, a company that holds most of the CRO.",
+    "dev": "About 2 people made changes to cronos in the last 90 days.",
+    "launch": "All CRO were created at launch and controlled by Crypto.com and its foundation.",
+    "node": "Needs a good desktop computer (16 to 32 GB of memory and a fast drive)."
+   },
+   "sources": [
+    [
+     "Chainspect decentralization dashboard",
+     "https://chainspect.app/dashboard/decentralization"
+    ]
+   ]
+  },
+  "polygon-ecosystem-token": {
+   "total": 31,
+   "scores": {
+    "block": 26,
+    "control": 50,
+    "funding": 15,
+    "dev": 46,
+    "launch": 22,
+    "node": 30
+   },
+   "raw": {
+    "builders": 3,
+    "devs": 9
+   },
+   "notes": {
+    "block": "3 validators together hold a third of the stake (Chainspect).",
+    "control": "Anyone with stake can try to join, but the validator set is capped at about 100 and slots rarely open. Polygon Labs steers upgrades. Two node programs exist (Bor and Erigon).",
+    "funding": "Development is paid mainly by Polygon Labs, a venture-funded company, and the Polygon foundation's treasury.",
+    "dev": "At least 9 people made changes to bor in the last 90 days.",
+    "launch": "About 19% of MATIC was sold in a 2019 Binance Launchpad sale. The rest went to the team, advisers, investors and the foundation. (Staking rewards set aside for the future aren't counted.)",
+    "node": "Needs a server (64 to 128 GB of memory and fast NVMe drives)."
+   },
+   "sources": [
+    [
+     "Chainspect decentralization dashboard",
+     "https://chainspect.app/dashboard/decentralization"
+    ],
+    [
+     "Polygon",
+     "https://polygon.technology/"
+    ]
+   ]
+  },
+  "celestia": {
+   "total": 37,
+   "scores": {
+    "block": 50,
+    "control": 50,
+    "funding": 20,
+    "dev": 36,
+    "launch": 8,
+    "node": 60
+   },
+   "raw": {
+    "builders": 8,
+    "devs": 5
+   },
+   "notes": {
+    "block": "8 validators together hold a third of the stake (Stakescope).",
+    "control": "Anyone with enough stake can win one of the 100 validator seats; Celestia Labs and the foundation steer development. One main node program.",
+    "funding": "Development is paid mainly by Celestia Labs and the Celestia Foundation, funded by private investors who hold large amounts of TIA.",
+    "dev": "At least 5 people made changes to celestia-app in the last 90 days.",
+    "launch": "About 7.4% of the starting supply was airdropped to users. Most went to investors (35.6%), core contributors (17.6%) and research and ecosystem funds (26.8%). (Future public funds aren't counted.)",
+    "node": "Needs a good desktop computer (16 to 32 GB of memory and a fast drive)."
+   },
+   "sources": [
+    [
+     "Celestia stake (Stakescope)",
+     "https://stakescope.nodestake.org/"
+    ],
+    [
+     "TIA allocation (Celestia docs)",
+     "https://docs.celestia.org/"
+    ]
+   ]
+  },
+  "monad": {
+   "total": 20,
+   "scores": {
+    "block": 0,
+    "control": 30,
+    "funding": 15,
+    "dev": 54,
+    "launch": 11,
+    "node": 30
+   },
+   "raw": {
+    "builders": 1,
+    "devs": 14
+   },
+   "notes": {
+    "block": "The Monad Foundation planned to delegate 15 to 25 billion MON from its own allocation in the first year, more than the stake held by anyone else, so the foundation alone controls block production.",
+    "control": "Up to 200 validators can be active, but foundation delegations decide most seats. Category Labs writes the only node program.",
+    "funding": "Development is paid by Category Labs (formerly Monad Labs) and the Monad Foundation, funded by private investors.",
+    "dev": "About 14 people made changes to monad-bft in the last 90 days.",
+    "launch": "7.5% was sold publicly and about 3.3% airdropped. The rest went to the foundation's ecosystem fund (38.5%), the team (27%), investors (19.7%) and Category Labs (4%).",
+    "node": "Validators need a server (64 GB of memory or more and fast NVMe drives)."
+   },
+   "sources": [
+    [
+     "MON allocation (Monad Foundation)",
+     "https://www.monad.xyz/"
+    ],
+    [
+     "Monad validator requirements",
+     "https://docs.monad.xyz/"
+    ]
+   ]
+  },
+  "sei-network": {
+   "total": 32,
+   "scores": {
+    "block": 53,
+    "control": 40,
+    "funding": 15,
+    "dev": 55,
+    "launch": 6,
+    "node": 30
+   },
+   "raw": {
+    "builders": 9,
+    "devs": 15
+   },
+   "notes": {
+    "block": "9 validators together hold a third of the stake (Chainspect).",
+    "control": "Up to about 40 validators by stake; Sei Labs and the Sei Foundation steer development. One node program.",
+    "funding": "Development is paid by Sei Labs and the Sei Foundation, funded by private investors.",
+    "dev": "At least 15 people made changes to sei-chain in the last 90 days.",
+    "launch": "Only about 6% reached the public at launch (3% Binance Launchpool and about 3% airdrop). The rest went to the ecosystem reserve (48%), investors (20%), the team (20%) and the foundation (9%).",
+    "node": "Needs a server (64 to 128 GB of memory and fast NVMe drives)."
+   },
+   "sources": [
+    [
+     "Chainspect decentralization dashboard",
+     "https://chainspect.app/dashboard/decentralization"
+    ],
+    [
+     "SEI tokenomics (Sei docs)",
+     "https://docs.sei.io/"
+    ]
+   ]
+  },
+  "kaia": {
+   "total": 17,
+   "scores": {
+    "block": 0,
+    "control": 30,
+    "funding": 10,
+    "dev": 41,
+    "launch": 5,
+    "node": 30
+   },
+   "raw": {
+    "builders": 1,
+    "devs": 7
+   },
+   "notes": {
+    "block": "Blocks are produced by a permissioned Governance Council of companies (including Kakao and LINE), and Chainspect shows a single entity could stop it.",
+    "control": "Only approved council members produce blocks for now; an open validator set is being phased in through 2026. One node program.",
+    "funding": "Development is paid by the Kaia Foundation, created by Kakao (Klaytn) and LINE (Finschia).",
+    "dev": "At least 7 people made changes to kaia in the last 90 days.",
+    "launch": "Nearly all of the starting supply went to Kakao, LINE, their foundations and private buyers.",
+    "node": "Needs a server (64 to 128 GB of memory and fast NVMe drives)."
+   },
+   "sources": [
+    [
+     "Chainspect decentralization dashboard",
+     "https://chainspect.app/dashboard/decentralization"
+    ],
+    [
+     "Kaia validators (Kaia docs)",
+     "https://docs.kaia.io/"
+    ]
+   ]
+  },
+  "pi-network": {
+   "total": 6,
+   "scores": {
+    "block": 0,
+    "control": 0,
+    "funding": 5,
+    "dev": 0,
+    "launch": 20,
+    "node": 10
+   },
+   "raw": {
+    "builders": 1,
+    "devs": 0
+   },
+   "notes": {
+    "block": "Reports have counted only about 3 validators, all run by the Pi Core Team, so one organization produces the blocks.",
+    "control": "The Pi Core Team decides who validates and sets the rules; there's no way for users to overrule it. The node software isn't developed in public.",
+    "funding": "Development is done by the Pi Core Team, which holds most of the supply and publishes no funding figures.",
+    "dev": "No public changes to the main node repository in the last 90 days.",
+    "launch": "Users 'mined' Pi through a phone app, but reports say the Core Team controls about 83 billion of the 100 billion Pi in its own wallets.",
+    "node": "Anyone can run a Pi node on a computer, but those nodes don't produce blocks."
+   },
+   "sources": [
+    [
+     "Core Team holdings and validators (BeInCrypto)",
+     "https://beincrypto.com/pi-coin-centralized-control-raises-concerns"
+    ],
+    [
+     "Pi governance (Bybit Learn)",
+     "https://www.bybit.com/en/wiki/article/pi-network-governance-2025-who-controls-pi/"
+    ]
+   ]
+  },
+  "xdce-crowd-sale": {
+   "total": 33,
+   "scores": {
+    "block": 55,
+    "control": 20,
+    "funding": 10,
+    "dev": 36,
+    "launch": 20,
+    "node": 60
+   },
+   "raw": {
+    "builders": 10,
+    "devs": 5
+   },
+   "notes": {
+    "block": "Estimate: 108 masternodes take turns producing blocks and a third can stall it, but many are run by XDC-related or partner organizations, so we count about 10 independent ones.",
+    "control": "Running a masternode needs 10 million XDC and identity checks (KYC). The XDC Foundation and XinFin steer development. One node program.",
+    "funding": "Development is paid by XinFin and the XDC Foundation, which were given large parts of the supply.",
+    "dev": "At least 5 people made changes to XDPoSChain in the last 90 days.",
+    "launch": "Estimate: most of the starting supply went to the founding team (40%) and the foundation's ecosystem fund (27%); the rest was sold or given to partners.",
+    "node": "Needs a good desktop computer (16 to 32 GB of memory and a fast drive)."
+   },
+   "sources": [
+    [
+     "XDC masternodes (XinFin)",
+     "https://www.xinfin.org/setup-masternode"
+    ],
+    [
+     "XDC network assessment (arXiv)",
+     "https://arxiv.org/html/2408.02115v1"
+    ]
+   ]
+  },
+  "blockstack": {
+   "total": 38,
+   "scores": {
+    "block": 26,
+    "control": 60,
+    "funding": 20,
+    "dev": 53,
+    "launch": 15,
+    "node": 60
+   },
+   "raw": {
+    "builders": 3,
+    "devs": 13
+   },
+   "notes": {
+    "block": "Estimate: a few large signers (stacking pools) hold enough of the stacked STX to block new blocks, and a few miners win most blocks.",
+    "control": "Anyone can mine (by spending bitcoin) or stack. The Stacks Foundation, Hiro and Trust Machines steer development. One node program.",
+    "funding": "Development is paid by the Stacks Foundation, Hiro and other venture-funded companies that hold STX.",
+    "dev": "At least 13 people made changes to stacks-core in the last 90 days.",
+    "launch": "Estimate: STX was sold in private sales and a small 2019 public offering; most of the starting supply went to the company, its investors and the team.",
+    "node": "Needs a good desktop computer (16 to 32 GB of memory and a fast drive)."
+   },
+   "sources": [
+    [
+     "Stacks signers (Stacks docs)",
+     "https://docs.stacks.co/"
+    ],
+    [
+     "stacks-core on GitHub",
+     "https://github.com/stacks-network/stacks-core"
+    ]
+   ]
+  },
+  "vechain": {
+   "total": 38,
+   "scores": {
+    "block": 39,
+    "control": 40,
+    "funding": 15,
+    "dev": 28,
+    "launch": 41,
+    "node": 60
+   },
+   "raw": {
+    "builders": 5,
+    "devs": 3
+   },
+   "notes": {
+    "block": "Estimate: VeChain moved from 101 identity-checked Authority Masternodes to staked validators in December 2025; large holders and the foundation still have most of the stake.",
+    "control": "Validators now need a stake of up to 600 million VET; the VeChain Foundation steers development. One node program.",
+    "funding": "Development is paid by the VeChain Foundation, which holds a large share of VET.",
+    "dev": "About 3 people made changes to thor in the last 90 days.",
+    "launch": "About 41% of the starting supply was sold in the 2017 coin sale (largely to private buyers); the rest went to the foundation, the team and its partners.",
+    "node": "Needs a good desktop computer (16 to 32 GB of memory and a fast drive)."
+   },
+   "sources": [
+    [
+     "VeChain Hayabusa upgrade (VeChain)",
+     "https://www.vechain.org/"
+    ],
+    [
+     "thor on GitHub",
+     "https://github.com/vechain/thor"
+    ]
+   ]
+  },
+  "flare-networks": {
+   "total": 30,
+   "scores": {
+    "block": 39,
+    "control": 30,
+    "funding": 15,
+    "dev": 32,
+    "launch": 10,
+    "node": 60
+   },
+   "raw": {
+    "builders": 5,
+    "devs": 4
+   },
+   "notes": {
+    "block": "Estimate: about 100 validators, but the Flare Foundation and a few large data providers hold most of the stake.",
+    "control": "Anyone can stake, but validators also have to run Flare's price data system; Flare Labs and the foundation steer development. One node program.",
+    "funding": "Development is paid by Flare Labs and the Flare Foundation, funded by private investors and large FLR holdings.",
+    "dev": "About 4 people made changes to go-flare in the last 90 days.",
+    "launch": "Estimate: about 4.3 billion FLR were airdropped to XRP holders at launch; most of the rest went to the foundation, Flare Labs, the team and investors (later airdrops aren't counted).",
+    "node": "Needs a good desktop computer (16 to 32 GB of memory and a fast drive)."
+   },
+   "sources": [
+    [
+     "Flare tokenomics (Flare docs)",
+     "https://dev.flare.network/"
+    ],
+    [
+     "go-flare on GitHub",
+     "https://github.com/flare-foundation/go-flare"
+    ]
+   ]
+  },
+  "terra-luna": {
+   "total": 45,
+   "scores": {
+    "block": 55,
+    "control": 70,
+    "funding": 40,
+    "dev": 32,
+    "launch": 10,
+    "node": 60
+   },
+   "raw": {
+    "builders": 10,
+    "devs": 4
+   },
+   "notes": {
+    "block": "Estimate: about 130 validators; around 10 would be needed to hold a third of the stake.",
+    "control": "After Terraform Labs abandoned it in 2022, the chain is run by its community and validators. Anyone with stake can validate. One node program.",
+    "funding": "Developers are paid from the community pool by public governance votes.",
+    "dev": "About 4 people made changes to core in the last 90 days.",
+    "launch": "Terra's 2019 starting supply went mostly to Terraform Labs, its investors and its foundation. (Most of today's supply was printed during the 2022 collapse.)",
+    "node": "Needs a good desktop computer (16 to 32 GB of memory and a fast drive)."
+   },
+   "sources": [
+    [
+     "Terra Classic core on GitHub",
+     "https://github.com/classic-terra/core"
+    ]
+   ]
+  },
+  "thorchain": {
+   "total": 42,
+   "scores": {
+    "block": 65,
+    "control": 60,
+    "funding": 30,
+    "dev": 56,
+    "launch": 10,
+    "node": 30
+   },
+   "raw": {
+    "builders": 15,
+    "devs": 16
+   },
+   "notes": {
+    "block": "Estimate: about 110 nodes with one vote each; a third (about 37) could stall it, but some operators run several nodes, so we count about 15 independent ones.",
+    "control": "Anyone who wins a bond auction (at least 300,000 RUNE) can run a node; operators vote on upgrades. One node program.",
+    "funding": "Core developers are paid partly from the protocol's own treasury and partly by companies such as Nine Realms.",
+    "dev": "About 16 people made changes to THORNode in the last 90 days.",
+    "launch": "Estimate: only a small part of RUNE was sold publicly in 2019; most of the starting supply went to the team, early investors and a reserve the team controlled.",
+    "node": "Nodes need a strong server because each one also runs full nodes of the other blockchains THORChain connects to."
+   },
+   "sources": [
+    [
+     "THORChain node governance (Coinranking)",
+     "https://coinranking.com/news/thorchain-details-node-governance-rules-upgrades-fee-changes"
+    ],
+    [
+     "thornode on GitLab",
+     "https://gitlab.com/thorchain/thornode"
+    ]
+   ]
+  },
+  "conflux-token": {
+   "total": 28,
+   "scores": {
+    "block": 17,
+    "control": 50,
+    "funding": 10,
+    "dev": 28,
+    "launch": 5,
+    "node": 60
+   },
+   "raw": {
+    "builders": 2,
+    "devs": 3
+   },
+   "notes": {
+    "block": "Estimate: a few mining pools produce most of the blocks, and finality depends on stakers led by the Conflux Foundation.",
+    "control": "Anyone can mine; the Conflux Foundation steers development and holds much of the stake that finalizes blocks. One node program.",
+    "funding": "Development is paid by the Conflux Foundation, funded by private investors and large CFX holdings.",
+    "dev": "At least 3 people made changes to conflux-rust in the last 90 days.",
+    "launch": "Estimate: nearly all of the starting supply went to private investors, the team and the foundation's ecosystem funds.",
+    "node": "Needs a good desktop computer (16 to 32 GB of memory and a fast drive)."
+   },
+   "sources": [
+    [
+     "conflux-rust on GitHub",
+     "https://github.com/Conflux-Chain/conflux-rust"
+    ]
+   ]
+  },
+  "decred": {
+   "total": 60,
+   "scores": {
+    "block": 26,
+    "control": 70,
+    "funding": 60,
+    "dev": 44,
+    "launch": 60,
+    "node": 100
+   },
+   "raw": {
+    "builders": 3,
+    "devs": 8
+   },
+   "notes": {
+    "block": "Estimate: a few mining pools produce most of the blocks, but every block also needs approval from randomly chosen stakeholders.",
+    "control": "Anyone can mine or stake. Stakeholders vote on every rule change and on treasury spending. One main node program.",
+    "funding": "Development is paid from a treasury (10% of new coins) spent only after public stakeholder votes, with published proposals.",
+    "dev": "At least 8 people made changes to dcrd in the last 90 days.",
+    "launch": "Decred started with an 8% premine: half was airdropped to the public and half went to the founders. The rest is mined and staked.",
+    "node": "A cheap home computer is enough (about 8 GB of memory or less)."
+   },
+   "sources": [
+    [
+     "Decred treasury and voting (docs)",
+     "https://docs.decred.org/"
+    ],
+    [
+     "dcrd on GitHub",
+     "https://github.com/decred/dcrd"
+    ]
+   ]
+  },
+  "arweave": {
+   "total": 30,
+   "scores": {
+    "block": 26,
+    "control": 60,
+    "funding": 15,
+    "dev": 22,
+    "launch": 20,
+    "node": 30
+   },
+   "raw": {
+    "builders": 3,
+    "devs": 2
+   },
+   "notes": {
+    "block": "Estimate: a few large mining operations produce most of the blocks.",
+    "control": "Anyone can mine, but it needs very large storage; Forward Research (the core team) steers development. One node program.",
+    "funding": "Development is paid by the core team's company and its investors, who hold AR.",
+    "dev": "At least 2 people made changes to arweave in the last 90 days.",
+    "launch": "Estimate: most of the 55 million AR created at launch went to the team, investors and early sale buyers.",
+    "node": "Mining needs many terabytes of fast storage."
+   },
+   "sources": [
+    [
+     "arweave on GitHub",
+     "https://github.com/ArweaveTeam/arweave"
+    ]
+   ]
+  },
+  "plasma": {
+   "total": 5,
+   "scores": {
+    "block": 0,
+    "control": 0,
+    "funding": 10,
+    "dev": 0,
+    "launch": 10,
+    "node": 10
+   },
+   "raw": {
+    "builders": 1,
+    "devs": 0
+   },
+   "notes": {
+    "block": "Blocks are produced by validators run by the Plasma team; outside staking is planned for later.",
+    "control": "Permissioned for now: only the team's validators produce blocks. No public node code was found.",
+    "funding": "Development is paid by the Plasma company, backed by private investors including Founders Fund and Bitfinex.",
+    "dev": "No public changes to the main node repository in the last 90 days.",
+    "launch": "10% was sold publicly. The rest went to the foundation's ecosystem fund (40%), the team (25%) and investors (25%).",
+    "node": "Ordinary people can't run a validator yet."
+   },
+   "sources": [
+    [
+     "XPL tokenomics (Plasma docs)",
+     "https://docs.plasma.org/docs/get-started/xpl/tokenomics"
+    ],
+    [
+     "Plasma (Binance Research)",
+     "https://www.binance.com/research/projects/plasma"
+    ]
+   ]
+  },
+  "sonic-3": {
+   "total": 35,
+   "scores": {
+    "block": 33,
+    "control": 40,
+    "funding": 15,
+    "dev": 36,
+    "launch": 30,
+    "node": 60
+   },
+   "raw": {
+    "builders": 4,
+    "devs": 5
+   },
+   "notes": {
+    "block": "4 validators together hold a third of the stake (Chainspect).",
+    "control": "Anyone with enough stake can validate; Sonic Labs steers development. One node program.",
+    "funding": "Development is paid by Sonic Labs and its foundation (formerly Fantom), which hold large amounts of S.",
+    "dev": "At least 5 people made changes to sonic in the last 90 days.",
+    "launch": "Estimate: S was swapped 1:1 from FTM; Fantom's 2018 coin sale went mostly to private buyers, and new S was created for airdrops and the foundation.",
+    "node": "Needs a good desktop computer (16 to 32 GB of memory and a fast drive)."
+   },
+   "sources": [
+    [
+     "Chainspect decentralization dashboard",
+     "https://chainspect.app/dashboard/decentralization"
+    ],
+    [
+     "sonic on GitHub",
+     "https://github.com/0xsoniclabs/sonic"
+    ]
+   ]
+  },
+  "theta-token": {
+   "total": 19,
+   "scores": {
+    "block": 39,
+    "control": 20,
+    "funding": 10,
+    "dev": 0,
+    "launch": 20,
+    "node": 10
+   },
+   "raw": {
+    "builders": 5,
+    "devs": 0
+   },
+   "notes": {
+    "block": "Estimate: blocks are proposed by about 30 Enterprise Validator nodes run by invited companies; open Guardian nodes only finalize them.",
+    "control": "Validator nodes are invitation-only (companies such as Google and Samsung); Theta Labs controls development. One node program.",
+    "funding": "Development is paid by Theta Labs, which holds large amounts of THETA and TFUEL.",
+    "dev": "No public changes to the main node repository in the last 90 days.",
+    "launch": "Estimate: most THETA went to Theta Labs, its investors and private sale buyers. TFUEL was handed to THETA holders and is earned by running nodes.",
+    "node": "Only invited companies can run the nodes that produce blocks."
+   },
+   "sources": [
+    [
+     "Theta validators (Theta docs)",
+     "https://docs.thetatoken.org/"
+    ],
+    [
+     "theta-protocol-ledger on GitHub",
+     "https://github.com/thetatoken/theta-protocol-ledger"
+    ]
+   ]
+  },
+  "theta-fuel": {
+   "total": 19,
+   "scores": {
+    "block": 39,
+    "control": 20,
+    "funding": 10,
+    "dev": 0,
+    "launch": 20,
+    "node": 10
+   },
+   "raw": {
+    "builders": 5,
+    "devs": 0
+   },
+   "notes": {
+    "block": "Estimate: blocks are proposed by about 30 Enterprise Validator nodes run by invited companies; open Guardian nodes only finalize them.",
+    "control": "Validator nodes are invitation-only (companies such as Google and Samsung); Theta Labs controls development. One node program.",
+    "funding": "Development is paid by Theta Labs, which holds large amounts of THETA and TFUEL.",
+    "dev": "No public changes to the main node repository in the last 90 days.",
+    "launch": "Estimate: most THETA went to Theta Labs, its investors and private sale buyers. TFUEL was handed to THETA holders and is earned by running nodes.",
+    "node": "Only invited companies can run the nodes that produce blocks."
+   },
+   "sources": [
+    [
+     "Theta validators (Theta docs)",
+     "https://docs.thetatoken.org/"
+    ],
+    [
+     "theta-protocol-ledger on GitHub",
+     "https://github.com/thetatoken/theta-protocol-ledger"
+    ]
+   ]
+  },
+  "tfuel-theta-fuel": {
+   "total": 19,
+   "scores": {
+    "block": 39,
+    "control": 20,
+    "funding": 10,
+    "dev": 0,
+    "launch": 20,
+    "node": 10
+   },
+   "raw": {
+    "builders": 5,
+    "devs": 0
+   },
+   "notes": {
+    "block": "Estimate: blocks are proposed by about 30 Enterprise Validator nodes run by invited companies; open Guardian nodes only finalize them.",
+    "control": "Validator nodes are invitation-only (companies such as Google and Samsung); Theta Labs controls development. One node program.",
+    "funding": "Development is paid by Theta Labs, which holds large amounts of THETA and TFUEL.",
+    "dev": "No public changes to the main node repository in the last 90 days.",
+    "launch": "Estimate: most THETA went to Theta Labs, its investors and private sale buyers. TFUEL was handed to THETA holders and is earned by running nodes.",
+    "node": "Only invited companies can run the nodes that produce blocks."
+   },
+   "sources": [
+    [
+     "Theta validators (Theta docs)",
+     "https://docs.thetatoken.org/"
+    ],
+    [
+     "theta-protocol-ledger on GitHub",
+     "https://github.com/thetatoken/theta-protocol-ledger"
+    ]
+   ]
+  },
+  "vaulta": {
+   "total": 45,
+   "scores": {
+    "block": 39,
+    "control": 50,
+    "funding": 20,
+    "dev": 28,
+    "launch": 85,
+    "node": 30
+   },
+   "raw": {
+    "builders": 5,
+    "devs": 3
+   },
+   "notes": {
+    "block": "Estimate: 21 elected block producers make the blocks; a few large holders and exchanges decide most votes.",
+    "control": "Anyone can run for block producer, but only the top 21 by votes produce blocks. The Vaulta Foundation steers development. One node program.",
+    "funding": "Development is paid by the Vaulta Foundation (formerly the EOS Network Foundation) from new coins.",
+    "dev": "About 3 people made changes to spring in the last 90 days.",
+    "launch": "90% of EOS was sold in a year-long public sale in 2017-2018 (Block.one kept 10%, and its own buying during the sale is disputed).",
+    "node": "Needs a server (64 to 128 GB of memory and fast NVMe drives)."
+   },
+   "sources": [
+    [
+     "spring on GitHub",
+     "https://github.com/AntelopeIO/spring"
+    ]
+   ]
+  },
+  "neo": {
+   "total": 32,
+   "scores": {
+    "block": 17,
+    "control": 20,
+    "funding": 10,
+    "dev": 39,
+    "launch": 50,
+    "node": 60
+   },
+   "raw": {
+    "builders": 2,
+    "devs": 6
+   },
+   "notes": {
+    "block": "Only 7 consensus nodes produce blocks and 3 could stall it; the Neo Foundation and its partners run several of them.",
+    "control": "Consensus nodes are elected by NEO holders, and the Neo Foundation holds a large vote. One main node program.",
+    "funding": "Development is paid by the Neo Foundation from the NEO it was given at launch.",
+    "dev": "At least 6 people made changes to neo in the last 90 days.",
+    "launch": "Half of NEO was sold in 2015-2016 coin sales; the other half was kept by the Neo Council (the foundation).",
+    "node": "Needs a good desktop computer (16 to 32 GB of memory and a fast drive)."
+   },
+   "sources": [
+    [
+     "neo on GitHub",
+     "https://github.com/neo-project/neo"
+    ]
+   ]
+  },
+  "midnight-3": {
+   "total": 38,
+   "scores": {
+    "block": 0,
+    "control": 20,
+    "funding": 15,
+    "dev": 48,
+    "launch": 90,
+    "node": 60
+   },
+   "raw": {
+    "builders": 1,
+    "devs": 10
+   },
+   "notes": {
+    "block": "Estimate: blocks are produced by a federated set of operators approved for the launch phase, alongside Cardano stake pools.",
+    "control": "Block production is permissioned while the network starts up; Shielded (backed by Input Output) and the Midnight Foundation steer development. One node program.",
+    "funding": "Development is paid by Shielded Technologies and the Midnight Foundation, linked to Input Output (Cardano's builder).",
+    "dev": "At least 10 people made changes to midnight-node in the last 90 days.",
+    "launch": "NIGHT was given away through the Glacier Drop to holders of several other coins; unclaimed tokens went to later public drops and a treasury.",
+    "node": "Needs a good desktop computer (16 to 32 GB of memory and a fast drive)."
+   },
+   "sources": [
+    [
+     "midnight-node on GitHub",
+     "https://github.com/midnightntwrk/midnight-node"
+    ],
+    [
+     "NIGHT distribution (Midnight)",
+     "https://midnight.network/"
+    ]
+   ]
+  },
+  "injective-protocol": {
+   "total": 28,
+   "scores": {
+    "block": 47,
+    "control": 50,
+    "funding": 15,
+    "dev": 0,
+    "launch": 9,
+    "node": 30
+   },
+   "raw": {
+    "builders": 7,
+    "devs": 0
+   },
+   "notes": {
+    "block": "7 validators together hold a third of the stake (Stakescope); two Injective Foundation validators are among the top 10.",
+    "control": "Up to 50 validators by stake; Injective Labs steers development. One node program.",
+    "funding": "Development is paid by Injective Labs, a venture-funded company, and the Injective Foundation.",
+    "dev": "Injective's core code isn't developed in public, so we couldn't count its developers.",
+    "launch": "About 9% was sold in a 2020 Binance Launchpad sale. The rest went to investors, the team and ecosystem funds run by the foundation.",
+    "node": "Needs a server (64 to 128 GB of memory and fast NVMe drives)."
+   },
+   "sources": [
+    [
+     "Injective stake (Stakescope)",
+     "https://stakescope.nodestake.org/chains/injective-1"
+    ],
+    [
+     "Injective filing (Blockworks)",
+     "https://blockworks.com/token-transparency/filing/injective/injective-2026-h2-b1-initial"
+    ]
+   ]
+  },
+  "beldex": {
+   "total": 36,
+   "scores": {
+    "block": 26,
+    "control": 40,
+    "funding": 10,
+    "dev": 39,
+    "launch": 10,
+    "node": 100
+   },
+   "raw": {
+    "builders": 3,
+    "devs": 6
+   },
+   "notes": {
+    "block": "Estimate: blocks are produced by staked masternodes, and a few operators run many of them.",
+    "control": "Anyone with 10,000 BDX can run a masternode; the Beldex team steers development. One node program.",
+    "funding": "Development is paid by the Beldex team from its premined coins.",
+    "dev": "About 6 people made changes to beldex in the last 90 days.",
+    "launch": "Estimate: Beldex started with a large premine kept by the team and its partners.",
+    "node": "A cheap home computer is enough (about 8 GB of memory or less)."
+   },
+   "sources": [
+    [
+     "beldex on GitHub",
+     "https://github.com/Beldex-Coin/beldex"
+    ]
+   ]
+  },
+  "iota": {
+   "total": 49,
+   "scores": {
+    "block": 43,
+    "control": 40,
+    "funding": 15,
+    "dev": 62,
+    "launch": 95,
+    "node": 30
+   },
+   "raw": {
+    "builders": 6,
+    "devs": 22
+   },
+   "notes": {
+    "block": "Estimate: since the 2025 'Rebased' upgrade, IOTA uses staked validators, and the IOTA Foundation's delegations decide many seats.",
+    "control": "Anyone with enough stake can validate; the IOTA Foundation steers development. One node program.",
+    "funding": "Development is paid by the IOTA Foundation, which was given IOTA by the community and holds a large treasury.",
+    "dev": "At least 22 people made changes to iota in the last 90 days.",
+    "launch": "All IOTA were sold in a 2015 public sale (the founders bought in too); the community later donated about 5% to the foundation.",
+    "node": "Needs a server (64 to 128 GB of memory and fast NVMe drives)."
+   },
+   "sources": [
+    [
+     "iota on GitHub",
+     "https://github.com/iotaledger/iota"
+    ]
+   ]
+  },
+  "akash-network": {
+   "total": 38,
+   "scores": {
+    "block": 50,
+    "control": 60,
+    "funding": 25,
+    "dev": 22,
+    "launch": 5,
+    "node": 60
+   },
+   "raw": {
+    "builders": 8,
+    "devs": 2
+   },
+   "notes": {
+    "block": "Estimate: about 100 validators; around 8 would be needed to hold a third of the stake.",
+    "control": "Anyone with enough stake can win a validator seat; Overclock Labs steers development. One node program.",
+    "funding": "Development is paid by Overclock Labs (a venture-funded company) and community pool grants voted on in public.",
+    "dev": "At least 2 people made changes to the node repository in the last 90 days (much of Akash's work happens in other repositories).",
+    "launch": "Very little was sold publicly; most of the starting supply went to investors, the team and foundation funds.",
+    "node": "Needs a good desktop computer (16 to 32 GB of memory and a fast drive)."
+   },
+   "sources": [
+    [
+     "node on GitHub",
+     "https://github.com/akash-network/node"
+    ]
+   ]
+  },
+  "egld-elrond": {
+   "total": 46,
+   "scores": {
+    "block": 62,
+    "control": 60,
+    "funding": 20,
+    "dev": 44,
+    "launch": 25,
+    "node": 60
+   },
+   "raw": {
+    "builders": 13,
+    "devs": 8
+   },
+   "notes": {
+    "block": "13 entities together hold a third of the stake (Chainspect).",
+    "control": "Anyone with 2,500 EGLD can run a validator; the MultiversX Foundation steers development. One node program.",
+    "funding": "Development is paid by the MultiversX Foundation and its company, which hold large amounts of EGLD.",
+    "dev": "At least 8 people made changes to mx-chain-go in the last 90 days.",
+    "launch": "About 25% was sold in a 2019 Binance Launchpad sale. The rest went to private buyers, the team, the foundation and ecosystem funds.",
+    "node": "Needs a good desktop computer (16 to 32 GB of memory and a fast drive)."
+   },
+   "sources": [
+    [
+     "Chainspect decentralization dashboard",
+     "https://chainspect.app/dashboard/decentralization"
+    ],
+    [
+     "mx-chain-go on GitHub",
+     "https://github.com/multiversx/mx-chain-go"
+    ]
+   ]
+  },
+  "elrond-erd-2": {
+   "total": 46,
+   "scores": {
+    "block": 62,
+    "control": 60,
+    "funding": 20,
+    "dev": 44,
+    "launch": 25,
+    "node": 60
+   },
+   "raw": {
+    "builders": 13,
+    "devs": 8
+   },
+   "notes": {
+    "block": "13 entities together hold a third of the stake (Chainspect).",
+    "control": "Anyone with 2,500 EGLD can run a validator; the MultiversX Foundation steers development. One node program.",
+    "funding": "Development is paid by the MultiversX Foundation and its company, which hold large amounts of EGLD.",
+    "dev": "At least 8 people made changes to mx-chain-go in the last 90 days.",
+    "launch": "About 25% was sold in a 2019 Binance Launchpad sale. The rest went to private buyers, the team, the foundation and ecosystem funds.",
+    "node": "Needs a good desktop computer (16 to 32 GB of memory and a fast drive)."
+   },
+   "sources": [
+    [
+     "Chainspect decentralization dashboard",
+     "https://chainspect.app/dashboard/decentralization"
+    ],
+    [
+     "mx-chain-go on GitHub",
+     "https://github.com/multiversx/mx-chain-go"
+    ]
+   ]
+  },
+  "wemix-wemix-token": {
+   "total": 5,
+   "scores": {
+    "block": 0,
+    "control": 0,
+    "funding": 5,
+    "dev": 32,
+    "launch": 0,
+    "node": 10
+   },
+   "raw": {
+    "builders": 1,
+    "devs": 4
+   },
+   "notes": {
+    "block": "Blocks are produced by about 40 'Node Council Partners' chosen by Wemade, the game company that issued WEMIX.",
+    "control": "Permissioned: Wemade picks the block producers. One node program.",
+    "funding": "Development is paid by Wemade. Korean exchanges delisted WEMIX in 2022 over undisclosed supply.",
+    "dev": "About 4 people made changes to go-wemix in the last 90 days.",
+    "launch": "All WEMIX was created and sold by Wemade.",
+    "node": "Only approved partners can run block-producing nodes."
+   },
+   "sources": [
+    [
+     "go-wemix on GitHub",
+     "https://github.com/wemixarchive/go-wemix"
+    ]
+   ]
+  },
+  "wemix-token": {
+   "total": 5,
+   "scores": {
+    "block": 0,
+    "control": 0,
+    "funding": 5,
+    "dev": 32,
+    "launch": 0,
+    "node": 10
+   },
+   "raw": {
+    "builders": 1,
+    "devs": 4
+   },
+   "notes": {
+    "block": "Blocks are produced by about 40 'Node Council Partners' chosen by Wemade, the game company that issued WEMIX.",
+    "control": "Permissioned: Wemade picks the block producers. One node program.",
+    "funding": "Development is paid by Wemade. Korean exchanges delisted WEMIX in 2022 over undisclosed supply.",
+    "dev": "About 4 people made changes to go-wemix in the last 90 days.",
+    "launch": "All WEMIX was created and sold by Wemade.",
+    "node": "Only approved partners can run block-producing nodes."
+   },
+   "sources": [
+    [
+     "go-wemix on GitHub",
+     "https://github.com/wemixarchive/go-wemix"
+    ]
+   ]
+  },
+  "mina-mina-protocol": {
+   "total": 40,
+   "scores": {
+    "block": 55,
+    "control": 60,
+    "funding": 25,
+    "dev": 22,
+    "launch": 10,
+    "node": 60
+   },
+   "raw": {
+    "builders": 10,
+    "devs": 2
+   },
+   "notes": {
+    "block": "Estimate: stake is spread across a few hundred block producers, but delegations from the Mina Foundation and o1Labs decide much of it.",
+    "control": "Anyone with stake can produce blocks; the Mina Foundation and o1Labs steer development. One main node program.",
+    "funding": "Development is paid by the Mina Foundation and o1Labs, funded by private investors and large MINA holdings.",
+    "dev": "At least 2 people made changes to mina in the last 90 days.",
+    "launch": "Only a small part was sold publicly (CoinList 2021); most of the starting supply went to investors, the team and the foundation.",
+    "node": "Needs a good desktop computer (16 to 32 GB of memory and a fast drive)."
+   },
+   "sources": [
+    [
+     "mina on GitHub",
+     "https://github.com/MinaProtocol/mina"
+    ]
+   ]
+  },
+  "mina-protocol": {
+   "total": 40,
+   "scores": {
+    "block": 55,
+    "control": 60,
+    "funding": 25,
+    "dev": 22,
+    "launch": 10,
+    "node": 60
+   },
+   "raw": {
+    "builders": 10,
+    "devs": 2
+   },
+   "notes": {
+    "block": "Estimate: stake is spread across a few hundred block producers, but delegations from the Mina Foundation and o1Labs decide much of it.",
+    "control": "Anyone with stake can produce blocks; the Mina Foundation and o1Labs steer development. One main node program.",
+    "funding": "Development is paid by the Mina Foundation and o1Labs, funded by private investors and large MINA holdings.",
+    "dev": "At least 2 people made changes to mina in the last 90 days.",
+    "launch": "Only a small part was sold publicly (CoinList 2021); most of the starting supply went to investors, the team and the foundation.",
+    "node": "Needs a good desktop computer (16 to 32 GB of memory and a fast drive)."
+   },
+   "sources": [
+    [
+     "mina on GitHub",
+     "https://github.com/MinaProtocol/mina"
+    ]
+   ]
+  },
+  "ckb-nervos-network": {
+   "total": 41,
+   "scores": {
+    "block": 17,
+    "control": 70,
+    "funding": 25,
+    "dev": 41,
+    "launch": 5,
+    "node": 100
+   },
+   "raw": {
+    "builders": 2,
+    "devs": 7
+   },
+   "notes": {
+    "block": "Estimate: 2 mining pools produce over half the blocks.",
+    "control": "Anyone can mine and run a node; the Nervos Foundation steers development. One node program.",
+    "funding": "Development is paid by the Nervos Foundation and Cryptape, funded by private investors and the foundation's CKB.",
+    "dev": "About 7 people made changes to ckb in the last 90 days.",
+    "launch": "Estimate: most of the starting supply went to private investors, the team and the foundation; only a small part was sold publicly.",
+    "node": "A cheap home computer is enough (about 8 GB of memory or less)."
+   },
+   "sources": [
+    [
+     "ckb on GitHub",
+     "https://github.com/nervosnetwork/ckb"
+    ]
+   ]
+  },
+  "nervos-network": {
+   "total": 41,
+   "scores": {
+    "block": 17,
+    "control": 70,
+    "funding": 25,
+    "dev": 41,
+    "launch": 5,
+    "node": 100
+   },
+   "raw": {
+    "builders": 2,
+    "devs": 7
+   },
+   "notes": {
+    "block": "Estimate: 2 mining pools produce over half the blocks.",
+    "control": "Anyone can mine and run a node; the Nervos Foundation steers development. One node program.",
+    "funding": "Development is paid by the Nervos Foundation and Cryptape, funded by private investors and the foundation's CKB.",
+    "dev": "About 7 people made changes to ckb in the last 90 days.",
+    "launch": "Estimate: most of the starting supply went to private investors, the team and the foundation; only a small part was sold publicly.",
+    "node": "A cheap home computer is enough (about 8 GB of memory or less)."
+   },
+   "sources": [
+    [
+     "ckb on GitHub",
+     "https://github.com/nervosnetwork/ckb"
+    ]
+   ]
+  },
+  "qtum-qtum": {
+   "total": 50,
+   "scores": {
+    "block": 39,
+    "control": 60,
+    "funding": 15,
+    "dev": 28,
+    "launch": 51,
+    "node": 100
+   },
+   "raw": {
+    "builders": 5,
+    "devs": 3
+   },
+   "notes": {
+    "block": "Estimate: staking is spread across many small wallets, but a few large holders and the foundation could stall it together.",
+    "control": "Anyone can stake from a normal wallet; the Qtum Foundation steers development. One node program.",
+    "funding": "Development is paid by the Qtum Foundation from its share of the 2017 coin sale.",
+    "dev": "About 3 people made changes to qtum in the last 90 days.",
+    "launch": "51% was sold in the 2017 coin sale. The rest went to the founders, early backers and the foundation.",
+    "node": "A cheap home computer is enough (about 8 GB of memory or less)."
+   },
+   "sources": [
+    [
+     "qtum on GitHub",
+     "https://github.com/qtumproject/qtum"
+    ]
+   ]
+  },
+  "qtum": {
+   "total": 50,
+   "scores": {
+    "block": 39,
+    "control": 60,
+    "funding": 15,
+    "dev": 28,
+    "launch": 51,
+    "node": 100
+   },
+   "raw": {
+    "builders": 5,
+    "devs": 3
+   },
+   "notes": {
+    "block": "Estimate: staking is spread across many small wallets, but a few large holders and the foundation could stall it together.",
+    "control": "Anyone can stake from a normal wallet; the Qtum Foundation steers development. One node program.",
+    "funding": "Development is paid by the Qtum Foundation from its share of the 2017 coin sale.",
+    "dev": "About 3 people made changes to qtum in the last 90 days.",
+    "launch": "51% was sold in the 2017 coin sale. The rest went to the founders, early backers and the foundation.",
+    "node": "A cheap home computer is enough (about 8 GB of memory or less)."
+   },
+   "sources": [
+    [
+     "qtum on GitHub",
+     "https://github.com/qtumproject/qtum"
+    ]
+   ]
+  },
+  "dydx-dydx-chain": {
+   "total": 33,
+   "scores": {
+    "block": 50,
+    "control": 50,
+    "funding": 20,
+    "dev": 39,
+    "launch": 10,
+    "node": 30
+   },
+   "raw": {
+    "builders": 8,
+    "devs": 6
+   },
+   "notes": {
+    "block": "Estimate: 60 validators; around 8 would be needed to hold a third of the stake.",
+    "control": "The top 60 validators by stake produce blocks; dYdX Trading and the dYdX Foundation steer development. One node program.",
+    "funding": "Development is paid by dYdX Trading (a venture-funded company) and the dYdX Foundation, with published grants.",
+    "dev": "About 6 people made changes to v4-chain in the last 90 days.",
+    "launch": "About 7.5% was airdropped to past users. Most of the starting supply went to investors (27.7%), founders and staff (22.3%) and funds the foundation and treasury control. (Trading rewards set aside for later aren't counted.)",
+    "node": "Validators need a server (64 GB of memory or more)."
+   },
+   "sources": [
+    [
+     "v4-chain on GitHub",
+     "https://github.com/dydxprotocol/v4-chain"
+    ]
+   ]
+  },
+  "dydx-chain": {
+   "total": 33,
+   "scores": {
+    "block": 50,
+    "control": 50,
+    "funding": 20,
+    "dev": 39,
+    "launch": 10,
+    "node": 30
+   },
+   "raw": {
+    "builders": 8,
+    "devs": 6
+   },
+   "notes": {
+    "block": "Estimate: 60 validators; around 8 would be needed to hold a third of the stake.",
+    "control": "The top 60 validators by stake produce blocks; dYdX Trading and the dYdX Foundation steer development. One node program.",
+    "funding": "Development is paid by dYdX Trading (a venture-funded company) and the dYdX Foundation, with published grants.",
+    "dev": "About 6 people made changes to v4-chain in the last 90 days.",
+    "launch": "About 7.5% was airdropped to past users. Most of the starting supply went to investors (27.7%), founders and staff (22.3%) and funds the foundation and treasury control. (Trading rewards set aside for later aren't counted.)",
+    "node": "Validators need a server (64 GB of memory or more)."
+   },
+   "sources": [
+    [
+     "v4-chain on GitHub",
+     "https://github.com/dydxprotocol/v4-chain"
+    ]
+   ]
+  },
+  "ksm-kusama": {
+   "total": 65,
+   "scores": {
+    "block": 82,
+    "control": 80,
+    "funding": 30,
+    "dev": 92,
+    "launch": 50,
+    "node": 60
+   },
+   "raw": {
+    "builders": 30,
+    "devs": 100
+   },
+   "notes": {
+    "block": "Estimate: Kusama elects about 1,000 validators with roughly equal stake, so many would be needed to stall it (Chainspect lists 1, which looks like a data error).",
+    "control": "Anyone can nominate or validate; Parity and the Web3 Foundation have strong influence but upgrades are decided by public votes. More than one node program exists.",
+    "funding": "Development is paid by Parity, the Web3 Foundation and the Kusama treasury (spent by public votes).",
+    "dev": "Kusama uses the same node software as Polkadot (Polkadot SDK), which well over 100 people worked on in the last 90 days.",
+    "launch": "KSM was handed to holders of Polkadot's 2017 sale (DOT holders could claim it); the Web3 Foundation and Parity kept large shares.",
+    "node": "Needs a good desktop computer (16 to 32 GB of memory and a fast drive)."
+   },
+   "sources": [
+    [
+     "polkadot-sdk on GitHub",
+     "https://github.com/paritytech/polkadot-sdk"
+    ]
+   ]
+  },
+  "kusama": {
+   "total": 65,
+   "scores": {
+    "block": 82,
+    "control": 80,
+    "funding": 30,
+    "dev": 92,
+    "launch": 50,
+    "node": 60
+   },
+   "raw": {
+    "builders": 30,
+    "devs": 100
+   },
+   "notes": {
+    "block": "Estimate: Kusama elects about 1,000 validators with roughly equal stake, so many would be needed to stall it (Chainspect lists 1, which looks like a data error).",
+    "control": "Anyone can nominate or validate; Parity and the Web3 Foundation have strong influence but upgrades are decided by public votes. More than one node program exists.",
+    "funding": "Development is paid by Parity, the Web3 Foundation and the Kusama treasury (spent by public votes).",
+    "dev": "Kusama uses the same node software as Polkadot (Polkadot SDK), which well over 100 people worked on in the last 90 days.",
+    "launch": "KSM was handed to holders of Polkadot's 2017 sale (DOT holders could claim it); the Web3 Foundation and Parity kept large shares.",
+    "node": "Needs a good desktop computer (16 to 32 GB of memory and a fast drive)."
+   },
+   "sources": [
+    [
+     "polkadot-sdk on GitHub",
+     "https://github.com/paritytech/polkadot-sdk"
+    ]
+   ]
+  },
+  "dgb-digibyte": {
+   "total": 62,
+   "scores": {
+    "block": 26,
+    "control": 70,
+    "funding": 40,
+    "dev": 22,
+    "launch": 98,
+    "node": 100
+   },
+   "raw": {
+    "builders": 3,
+    "devs": 2
+   },
+   "notes": {
+    "block": "Estimate: DigiByte uses five mining methods; a few pools produce most blocks on each.",
+    "control": "Anyone can mine and run a node, and no company controls it. One main node program.",
+    "funding": "Development is done by volunteers and paid by donations, mostly through the DigiByte Foundation.",
+    "dev": "About 2 people made changes to digibyte in the last 90 days.",
+    "launch": "No coin sale. A 0.5% premine went to development and marketing; the rest is mined.",
+    "node": "A cheap home computer is enough (about 8 GB of memory or less)."
+   },
+   "sources": [
+    [
+     "digibyte on GitHub",
+     "https://github.com/DigiByte-Core/digibyte"
+    ]
+   ]
+  },
+  "digibyte": {
+   "total": 62,
+   "scores": {
+    "block": 26,
+    "control": 70,
+    "funding": 40,
+    "dev": 22,
+    "launch": 98,
+    "node": 100
+   },
+   "raw": {
+    "builders": 3,
+    "devs": 2
+   },
+   "notes": {
+    "block": "Estimate: DigiByte uses five mining methods; a few pools produce most blocks on each.",
+    "control": "Anyone can mine and run a node, and no company controls it. One main node program.",
+    "funding": "Development is done by volunteers and paid by donations, mostly through the DigiByte Foundation.",
+    "dev": "About 2 people made changes to digibyte in the last 90 days.",
+    "launch": "No coin sale. A 0.5% premine went to development and marketing; the rest is mined.",
+    "node": "A cheap home computer is enough (about 8 GB of memory or less)."
+   },
+   "sources": [
+    [
+     "digibyte on GitHub",
+     "https://github.com/DigiByte-Core/digibyte"
+    ]
+   ]
+  },
+  "zano-zano": {
+   "total": 49,
+   "scores": {
+    "block": 17,
+    "control": 60,
+    "funding": 35,
+    "dev": 28,
+    "launch": 55,
+    "node": 100
+   },
+   "raw": {
+    "builders": 2,
+    "devs": 3
+   },
+   "notes": {
+    "block": "Estimate: blocks alternate between mining (where a few pools dominate) and staking.",
+    "control": "Anyone can mine or stake; the Zano team steers development. One node program.",
+    "funding": "Development is paid by the Zano team from its coin sale and premine.",
+    "dev": "At least 3 people made changes to zano in the last 90 days.",
+    "launch": "Estimate: Zano started with a premine of about 17.5 million coins, most sold in a 2019 coin sale and the rest kept by the team.",
+    "node": "A cheap home computer is enough (about 8 GB of memory or less)."
+   },
+   "sources": [
+    [
+     "zano on GitHub",
+     "https://github.com/hyle-team/zano"
+    ]
+   ]
+  },
+  "zano": {
+   "total": 49,
+   "scores": {
+    "block": 17,
+    "control": 60,
+    "funding": 35,
+    "dev": 28,
+    "launch": 55,
+    "node": 100
+   },
+   "raw": {
+    "builders": 2,
+    "devs": 3
+   },
+   "notes": {
+    "block": "Estimate: blocks alternate between mining (where a few pools dominate) and staking.",
+    "control": "Anyone can mine or stake; the Zano team steers development. One node program.",
+    "funding": "Development is paid by the Zano team from its coin sale and premine.",
+    "dev": "At least 3 people made changes to zano in the last 90 days.",
+    "launch": "Estimate: Zano started with a premine of about 17.5 million coins, most sold in a 2019 coin sale and the rest kept by the team.",
+    "node": "A cheap home computer is enough (about 8 GB of memory or less)."
+   },
+   "sources": [
+    [
+     "zano on GitHub",
+     "https://github.com/hyle-team/zano"
+    ]
+   ]
+  },
+  "polyx-polymesh": {
+   "total": 16,
+   "scores": {
+    "block": 33,
+    "control": 0,
+    "funding": 10,
+    "dev": 28,
+    "launch": 20,
+    "node": 10
+   },
+   "raw": {
+    "builders": 4,
+    "devs": 3
+   },
+   "notes": {
+    "block": "Estimate: about 40 approved node operators; a handful hold a third of the stake.",
+    "control": "Permissioned: only licensed financial firms approved by the Polymesh Association can run validators. One node program.",
+    "funding": "Development is paid by Polymath and the Polymesh Association.",
+    "dev": "About 3 people made changes to Polymesh in the last 90 days.",
+    "launch": "Estimate: POLYX was swapped 1:1 from POLY, most of which went to Polymath, its team and private buyers in 2018.",
+    "node": "Only approved firms can run block-producing nodes."
+   },
+   "sources": [
+    [
+     "Polymesh on GitHub",
+     "https://github.com/PolymeshAssociation/Polymesh"
+    ]
+   ]
+  },
+  "polymesh": {
+   "total": 16,
+   "scores": {
+    "block": 33,
+    "control": 0,
+    "funding": 10,
+    "dev": 28,
+    "launch": 20,
+    "node": 10
+   },
+   "raw": {
+    "builders": 4,
+    "devs": 3
+   },
+   "notes": {
+    "block": "Estimate: about 40 approved node operators; a handful hold a third of the stake.",
+    "control": "Permissioned: only licensed financial firms approved by the Polymesh Association can run validators. One node program.",
+    "funding": "Development is paid by Polymath and the Polymesh Association.",
+    "dev": "About 3 people made changes to Polymesh in the last 90 days.",
+    "launch": "Estimate: POLYX was swapped 1:1 from POLY, most of which went to Polymath, its team and private buyers in 2018.",
+    "node": "Only approved firms can run block-producing nodes."
+   },
+   "sources": [
+    [
+     "Polymesh on GitHub",
+     "https://github.com/PolymeshAssociation/Polymesh"
+    ]
+   ]
+  },
+  "ont-ontology": {
+   "total": 21,
+   "scores": {
+    "block": 17,
+    "control": 20,
+    "funding": 10,
+    "dev": 14,
+    "launch": 10,
+    "node": 60
+   },
+   "raw": {
+    "builders": 2,
+    "devs": 1
+   },
+   "notes": {
+    "block": "Estimate: only 7 consensus nodes produce blocks at a time, and the Ontology foundation and partners run several.",
+    "control": "Consensus nodes are picked from candidates by stake, with the foundation holding a large vote. One node program.",
+    "funding": "Development is paid by the Ontology Foundation (linked to Onchain, which also built Neo).",
+    "dev": "At least 1 person made changes to ontology in the last 90 days.",
+    "launch": "Estimate: most ONT went to the team, foundation and private buyers; a small part was airdropped to NEO holders.",
+    "node": "Needs a good desktop computer (16 to 32 GB of memory and a fast drive)."
+   },
+   "sources": [
+    [
+     "ontology on GitHub",
+     "https://github.com/ontio/ontology"
+    ]
+   ]
+  },
+  "ontology": {
+   "total": 21,
+   "scores": {
+    "block": 17,
+    "control": 20,
+    "funding": 10,
+    "dev": 14,
+    "launch": 10,
+    "node": 60
+   },
+   "raw": {
+    "builders": 2,
+    "devs": 1
+   },
+   "notes": {
+    "block": "Estimate: only 7 consensus nodes produce blocks at a time, and the Ontology foundation and partners run several.",
+    "control": "Consensus nodes are picked from candidates by stake, with the foundation holding a large vote. One node program.",
+    "funding": "Development is paid by the Ontology Foundation (linked to Onchain, which also built Neo).",
+    "dev": "At least 1 person made changes to ontology in the last 90 days.",
+    "launch": "Estimate: most ONT went to the team, foundation and private buyers; a small part was airdropped to NEO holders.",
+    "node": "Needs a good desktop computer (16 to 32 GB of memory and a fast drive)."
+   },
+   "sources": [
+    [
+     "ontology on GitHub",
+     "https://github.com/ontio/ontology"
+    ]
+   ]
+  },
+  "sc-siacoin": {
+   "total": 62,
+   "scores": {
+    "block": 17,
+    "control": 70,
+    "funding": 50,
+    "dev": 36,
+    "launch": 95,
+    "node": 100
+   },
+   "raw": {
+    "builders": 2,
+    "devs": 5
+   },
+   "notes": {
+    "block": "Estimate: 2 mining pools produce over half the blocks.",
+    "control": "Anyone can mine and run a node. The Sia Foundation writes the main node software.",
+    "funding": "Development is paid by the Sia Foundation, mostly from Siafund fees on storage contracts, and its spending is published.",
+    "dev": "About 5 people made changes to core in the last 90 days.",
+    "launch": "No coin sale; Siacoin is mined. (Separate 'Siafunds' earn a share of storage fees.)",
+    "node": "A cheap home computer is enough (about 8 GB of memory or less)."
+   },
+   "sources": [
+    [
+     "Sia Foundation core on GitHub",
+     "https://github.com/SiaFoundation/core"
+    ]
+   ]
+  },
+  "siacoin": {
+   "total": 62,
+   "scores": {
+    "block": 17,
+    "control": 70,
+    "funding": 50,
+    "dev": 36,
+    "launch": 95,
+    "node": 100
+   },
+   "raw": {
+    "builders": 2,
+    "devs": 5
+   },
+   "notes": {
+    "block": "Estimate: 2 mining pools produce over half the blocks.",
+    "control": "Anyone can mine and run a node. The Sia Foundation writes the main node software.",
+    "funding": "Development is paid by the Sia Foundation, mostly from Siafund fees on storage contracts, and its spending is published.",
+    "dev": "About 5 people made changes to core in the last 90 days.",
+    "launch": "No coin sale; Siacoin is mined. (Separate 'Siafunds' earn a share of storage fees.)",
+    "node": "A cheap home computer is enough (about 8 GB of memory or less)."
+   },
+   "sources": [
+    [
+     "Sia Foundation core on GitHub",
+     "https://github.com/SiaFoundation/core"
+    ]
+   ]
+  },
+  "bera-berachain": {
+   "total": 29,
+   "scores": {
+    "block": 39,
+    "control": 40,
+    "funding": 15,
+    "dev": 28,
+    "launch": 16,
+    "node": 30
+   },
+   "raw": {
+    "builders": 5,
+    "devs": 3
+   },
+   "notes": {
+    "block": "Estimate: up to 69 validators; a few large ones and those backed by the foundation hold a third of the stake.",
+    "control": "Validator seats go to the largest stakes; Big Bera Labs and the Berachain Foundation steer development. One main node program.",
+    "funding": "Development is paid by Big Bera Labs and the foundation, funded by private investors.",
+    "dev": "About 3 people made changes to beacon-kit in the last 90 days.",
+    "launch": "About 15.8% was airdropped. The rest went to investors (34.3%), core contributors (16.8%) and ecosystem funds (20%) and similar.",
+    "node": "Needs a server (64 to 128 GB of memory and fast NVMe drives)."
+   },
+   "sources": [
+    [
+     "beacon-kit on GitHub",
+     "https://github.com/berachain/beacon-kit"
+    ]
+   ]
+  },
+  "berachain-bera": {
+   "total": 29,
+   "scores": {
+    "block": 39,
+    "control": 40,
+    "funding": 15,
+    "dev": 28,
+    "launch": 16,
+    "node": 30
+   },
+   "raw": {
+    "builders": 5,
+    "devs": 3
+   },
+   "notes": {
+    "block": "Estimate: up to 69 validators; a few large ones and those backed by the foundation hold a third of the stake.",
+    "control": "Validator seats go to the largest stakes; Big Bera Labs and the Berachain Foundation steer development. One main node program.",
+    "funding": "Development is paid by Big Bera Labs and the foundation, funded by private investors.",
+    "dev": "About 3 people made changes to beacon-kit in the last 90 days.",
+    "launch": "About 15.8% was airdropped. The rest went to investors (34.3%), core contributors (16.8%) and ecosystem funds (20%) and similar.",
+    "node": "Needs a server (64 to 128 GB of memory and fast NVMe drives)."
+   },
+   "sources": [
+    [
+     "beacon-kit on GitHub",
+     "https://github.com/berachain/beacon-kit"
+    ]
+   ]
+  },
+  "rose-oasis-network": {
+   "total": 38,
+   "scores": {
+    "block": 55,
+    "control": 60,
+    "funding": 15,
+    "dev": 28,
+    "launch": 5,
+    "node": 60
+   },
+   "raw": {
+    "builders": 10,
+    "devs": 3
+   },
+   "notes": {
+    "block": "Estimate: about 120 validators; around 10 would be needed to hold a third of the stake.",
+    "control": "The top validators by stake produce blocks; the Oasis Foundation steers development. One node program.",
+    "funding": "Development is paid by the Oasis Foundation and Oasis Labs, funded by private investors.",
+    "dev": "At least 3 people made changes to oasis-core in the last 90 days.",
+    "launch": "Estimate: most of the starting supply went to backers, the team and the foundation; only a small part was sold publicly.",
+    "node": "Needs a good desktop computer (16 to 32 GB of memory and a fast drive)."
+   },
+   "sources": [
+    [
+     "oasis-core on GitHub",
+     "https://github.com/oasisprotocol/oasis-core"
+    ]
+   ]
+  },
+  "oasis-network": {
+   "total": 38,
+   "scores": {
+    "block": 55,
+    "control": 60,
+    "funding": 15,
+    "dev": 28,
+    "launch": 5,
+    "node": 60
+   },
+   "raw": {
+    "builders": 10,
+    "devs": 3
+   },
+   "notes": {
+    "block": "Estimate: about 120 validators; around 10 would be needed to hold a third of the stake.",
+    "control": "The top validators by stake produce blocks; the Oasis Foundation steers development. One node program.",
+    "funding": "Development is paid by the Oasis Foundation and Oasis Labs, funded by private investors.",
+    "dev": "At least 3 people made changes to oasis-core in the last 90 days.",
+    "launch": "Estimate: most of the starting supply went to backers, the team and the foundation; only a small part was sold publicly.",
+    "node": "Needs a good desktop computer (16 to 32 GB of memory and a fast drive)."
+   },
+   "sources": [
+    [
+     "oasis-core on GitHub",
+     "https://github.com/oasisprotocol/oasis-core"
+    ]
+   ]
+  },
+  "steem-steem": {
+   "total": 22,
+   "scores": {
+    "block": 0,
+    "control": 40,
+    "funding": 5,
+    "dev": 0,
+    "launch": 20,
+    "node": 60
+   },
+   "raw": {
+    "builders": 1,
+    "devs": 0
+   },
+   "notes": {
+    "block": "Since Justin Sun bought Steemit in 2020, its stake and exchange votes have decided who the 21 block producers are.",
+    "control": "Anyone can run for witness, but Steemit's stake decides elections. One node program.",
+    "funding": "Development is paid by Steemit Inc., owned by Justin Sun's companies.",
+    "dev": "No public changes to the main node repository in the last 90 days.",
+    "launch": "Most early STEEM was mined by Steemit's founders before the public knew about it.",
+    "node": "Needs a good desktop computer (16 to 32 GB of memory and a fast drive)."
+   },
+   "sources": [
+    [
+     "steem on GitHub",
+     "https://github.com/steemit/steem"
+    ]
+   ]
+  },
+  "steem": {
+   "total": 22,
+   "scores": {
+    "block": 0,
+    "control": 40,
+    "funding": 5,
+    "dev": 0,
+    "launch": 20,
+    "node": 60
+   },
+   "raw": {
+    "builders": 1,
+    "devs": 0
+   },
+   "notes": {
+    "block": "Since Justin Sun bought Steemit in 2020, its stake and exchange votes have decided who the 21 block producers are.",
+    "control": "Anyone can run for witness, but Steemit's stake decides elections. One node program.",
+    "funding": "Development is paid by Steemit Inc., owned by Justin Sun's companies.",
+    "dev": "No public changes to the main node repository in the last 90 days.",
+    "launch": "Most early STEEM was mined by Steemit's founders before the public knew about it.",
+    "node": "Needs a good desktop computer (16 to 32 GB of memory and a fast drive)."
+   },
+   "sources": [
+    [
+     "steem on GitHub",
+     "https://github.com/steemit/steem"
+    ]
+   ]
+  },
+  "hive-hive": {
+   "total": 59,
+   "scores": {
+    "block": 39,
+    "control": 70,
+    "funding": 45,
+    "dev": 48,
+    "launch": 85,
+    "node": 60
+   },
+   "raw": {
+    "builders": 5,
+    "devs": 10
+   },
+   "notes": {
+    "block": "Estimate: 20 elected witnesses produce blocks; votes are spread more widely than on Steem.",
+    "control": "Anyone can run for witness, and votes come from many holders. No company controls it. One node program.",
+    "funding": "Development is paid by the Decentralized Hive Fund: anyone can see the proposals, and holders vote on each one.",
+    "dev": "Estimate: about 10 people work on Hive's node software (it is developed on GitLab, which we could not count automatically).",
+    "launch": "Hive copied Steem's balances in 2020 but left out Steemit's founder stake, so most coins went to the public.",
+    "node": "Needs a good desktop computer (16 to 32 GB of memory and a fast drive)."
+   },
+   "sources": [
+    [
+     "Hive core on GitLab",
+     "https://gitlab.syncad.com/hive/hive"
+    ],
+    [
+     "Decentralized Hive Fund (PeakD)",
+     "https://peakd.com/proposals"
+    ]
+   ]
+  },
+  "hive": {
+   "total": 59,
+   "scores": {
+    "block": 39,
+    "control": 70,
+    "funding": 45,
+    "dev": 48,
+    "launch": 85,
+    "node": 60
+   },
+   "raw": {
+    "builders": 5,
+    "devs": 10
+   },
+   "notes": {
+    "block": "Estimate: 20 elected witnesses produce blocks; votes are spread more widely than on Steem.",
+    "control": "Anyone can run for witness, and votes come from many holders. No company controls it. One node program.",
+    "funding": "Development is paid by the Decentralized Hive Fund: anyone can see the proposals, and holders vote on each one.",
+    "dev": "Estimate: about 10 people work on Hive's node software (it is developed on GitLab, which we could not count automatically).",
+    "launch": "Hive copied Steem's balances in 2020 but left out Steemit's founder stake, so most coins went to the public.",
+    "node": "Needs a good desktop computer (16 to 32 GB of memory and a fast drive)."
+   },
+   "sources": [
+    [
+     "Hive core on GitLab",
+     "https://gitlab.syncad.com/hive/hive"
+    ],
+    [
+     "Decentralized Hive Fund (PeakD)",
+     "https://peakd.com/proposals"
+    ]
+   ]
+  },
+  "cspr-casper-network": {
+   "total": 37,
+   "scores": {
+    "block": 43,
+    "control": 60,
+    "funding": 15,
+    "dev": 36,
+    "launch": 7,
+    "node": 60
+   },
+   "raw": {
+    "builders": 6,
+    "devs": 5
+   },
+   "notes": {
+    "block": "Estimate: 100 validator seats; around 6 hold a third of the stake.",
+    "control": "The top 100 stakes become validators; the Casper Association steers development. One node program.",
+    "funding": "Development is paid by the Casper Association and CasperLabs, funded by private investors.",
+    "dev": "At least 5 people made changes to casper-node in the last 90 days.",
+    "launch": "Estimate: only a small part (about 7%) was sold publicly; the rest went to investors, the team and the association.",
+    "node": "Needs a good desktop computer (16 to 32 GB of memory and a fast drive)."
+   },
+   "sources": [
+    [
+     "casper-node on GitHub",
+     "https://github.com/casper-network/casper-node"
+    ]
+   ]
+  },
+  "casper-network": {
+   "total": 37,
+   "scores": {
+    "block": 43,
+    "control": 60,
+    "funding": 15,
+    "dev": 36,
+    "launch": 7,
+    "node": 60
+   },
+   "raw": {
+    "builders": 6,
+    "devs": 5
+   },
+   "notes": {
+    "block": "Estimate: 100 validator seats; around 6 hold a third of the stake.",
+    "control": "The top 100 stakes become validators; the Casper Association steers development. One node program.",
+    "funding": "Development is paid by the Casper Association and CasperLabs, funded by private investors.",
+    "dev": "At least 5 people made changes to casper-node in the last 90 days.",
+    "launch": "Estimate: only a small part (about 7%) was sold publicly; the rest went to investors, the team and the association.",
+    "node": "Needs a good desktop computer (16 to 32 GB of memory and a fast drive)."
+   },
+   "sources": [
+    [
+     "casper-node on GitHub",
+     "https://github.com/casper-network/casper-node"
+    ]
+   ]
+  },
+  "xvg-verge": {
+   "total": 49,
+   "scores": {
+    "block": 0,
+    "control": 60,
+    "funding": 15,
+    "dev": 22,
+    "launch": 90,
+    "node": 100
+   },
+   "raw": {
+    "builders": 1,
+    "devs": 2
+   },
+   "notes": {
+    "block": "Estimate: Verge has been taken over by single miners several times (2018 and 2021), so one entity can control it.",
+    "control": "Anyone can mine and run a node; a small team steers development. One node program.",
+    "funding": "Development is done by a small team paid by donations.",
+    "dev": "About 2 people made changes to verge in the last 90 days.",
+    "launch": "Estimate: no coin sale; it was mined from its 2014 launch (as DogeCoinDark).",
+    "node": "A cheap home computer is enough (about 8 GB of memory or less)."
+   },
+   "sources": [
+    [
+     "verge on GitHub",
+     "https://github.com/vergecurrency/verge"
+    ]
+   ]
+  },
+  "verge": {
+   "total": 49,
+   "scores": {
+    "block": 0,
+    "control": 60,
+    "funding": 15,
+    "dev": 22,
+    "launch": 90,
+    "node": 100
+   },
+   "raw": {
+    "builders": 1,
+    "devs": 2
+   },
+   "notes": {
+    "block": "Estimate: Verge has been taken over by single miners several times (2018 and 2021), so one entity can control it.",
+    "control": "Anyone can mine and run a node; a small team steers development. One node program.",
+    "funding": "Development is done by a small team paid by donations.",
+    "dev": "About 2 people made changes to verge in the last 90 days.",
+    "launch": "Estimate: no coin sale; it was mined from its 2014 launch (as DogeCoinDark).",
+    "node": "A cheap home computer is enough (about 8 GB of memory or less)."
+   },
+   "sources": [
+    [
+     "verge on GitHub",
+     "https://github.com/vergecurrency/verge"
+    ]
+   ]
+  },
+  "zil-zilliqa": {
+   "total": 30,
+   "scores": {
+    "block": 33,
+    "control": 40,
+    "funding": 15,
+    "dev": 28,
+    "launch": 30,
+    "node": 30
+   },
+   "raw": {
+    "builders": 4,
+    "devs": 3
+   },
+   "notes": {
+    "block": "Estimate: since Zilliqa 2.0 (2025), staked validators produce blocks and a few large ones hold a third of the stake.",
+    "control": "Validators need a large stake; the Zilliqa team steers development. One node program.",
+    "funding": "Development is paid by the Zilliqa team and foundation, which hold ZIL.",
+    "dev": "About 3 people made changes to zq2 in the last 90 days.",
+    "launch": "Estimate: about 30% to 40% was sold in the 2017-2018 coin sale (much of it privately); the rest went to the team, foundation and partners.",
+    "node": "Needs a server (64 to 128 GB of memory and fast NVMe drives)."
+   },
+   "sources": [
+    [
+     "zq2 on GitHub",
+     "https://github.com/Zilliqa/zq2"
+    ]
+   ]
+  },
+  "zilliqa": {
+   "total": 30,
+   "scores": {
+    "block": 33,
+    "control": 40,
+    "funding": 15,
+    "dev": 28,
+    "launch": 30,
+    "node": 30
+   },
+   "raw": {
+    "builders": 4,
+    "devs": 3
+   },
+   "notes": {
+    "block": "Estimate: since Zilliqa 2.0 (2025), staked validators produce blocks and a few large ones hold a third of the stake.",
+    "control": "Validators need a large stake; the Zilliqa team steers development. One node program.",
+    "funding": "Development is paid by the Zilliqa team and foundation, which hold ZIL.",
+    "dev": "About 3 people made changes to zq2 in the last 90 days.",
+    "launch": "Estimate: about 30% to 40% was sold in the 2017-2018 coin sale (much of it privately); the rest went to the team, foundation and partners.",
+    "node": "Needs a server (64 to 128 GB of memory and fast NVMe drives)."
+   },
+   "sources": [
+    [
+     "zq2 on GitHub",
+     "https://github.com/Zilliqa/zq2"
+    ]
+   ]
+  },
+  "flow-flow": {
+   "total": 18,
+   "scores": {
+    "block": 33,
+    "control": 20,
+    "funding": 10,
+    "dev": 32,
+    "launch": 5,
+    "node": 10
+   },
+   "raw": {
+    "builders": 4,
+    "devs": 4
+   },
+   "notes": {
+    "block": "Estimate: node roles are held by approved operators, and Dapper Labs and the Flow Foundation run or back many of them.",
+    "control": "Running consensus and execution nodes needs approval; Dapper Labs and the Flow Foundation steer development. One node program.",
+    "funding": "Development is paid by Dapper Labs and the Flow Foundation, which hold large amounts of FLOW.",
+    "dev": "About 4 people made changes to flow-go in the last 90 days.",
+    "launch": "Only about 1.5% was sold publicly (CoinList 2020); the rest went to Dapper Labs, investors and ecosystem funds.",
+    "node": "Execution nodes need data-center hardware, and node roles need approval."
+   },
+   "sources": [
+    [
+     "flow-go on GitHub",
+     "https://github.com/onflow/flow-go"
+    ]
+   ]
+  },
+  "flow": {
+   "total": 18,
+   "scores": {
+    "block": 33,
+    "control": 20,
+    "funding": 10,
+    "dev": 32,
+    "launch": 5,
+    "node": 10
+   },
+   "raw": {
+    "builders": 4,
+    "devs": 4
+   },
+   "notes": {
+    "block": "Estimate: node roles are held by approved operators, and Dapper Labs and the Flow Foundation run or back many of them.",
+    "control": "Running consensus and execution nodes needs approval; Dapper Labs and the Flow Foundation steer development. One node program.",
+    "funding": "Development is paid by Dapper Labs and the Flow Foundation, which hold large amounts of FLOW.",
+    "dev": "About 4 people made changes to flow-go in the last 90 days.",
+    "launch": "Only about 1.5% was sold publicly (CoinList 2020); the rest went to Dapper Labs, investors and ecosystem funds.",
+    "node": "Execution nodes need data-center hardware, and node roles need approval."
+   },
+   "sources": [
+    [
+     "flow-go on GitHub",
+     "https://github.com/onflow/flow-go"
+    ]
+   ]
+  },
+  "iost-iost": {
+   "total": 31,
+   "scores": {
+    "block": 26,
+    "control": 40,
+    "funding": 5,
+    "dev": 22,
+    "launch": 30,
+    "node": 60
+   },
+   "raw": {
+    "builders": 3,
+    "devs": 2
+   },
+   "notes": {
+    "block": "Estimate: block producers are elected by stake, and a few large holders decide most votes.",
+    "control": "Anyone can run for block producer; the IOST foundation steers development. One node program.",
+    "funding": "Development is paid by the IOST foundation.",
+    "dev": "About 2 people made changes to go-iost in the last 90 days.",
+    "launch": "Estimate: most IOST went to private buyers, the team and the foundation in 2018.",
+    "node": "Needs a good desktop computer (16 to 32 GB of memory and a fast drive)."
+   },
+   "sources": [
+    [
+     "go-iost on GitHub",
+     "https://github.com/iost-official/go-iost"
+    ]
+   ]
+  },
+  "iostoken": {
+   "total": 31,
+   "scores": {
+    "block": 26,
+    "control": 40,
+    "funding": 5,
+    "dev": 22,
+    "launch": 30,
+    "node": 60
+   },
+   "raw": {
+    "builders": 3,
+    "devs": 2
+   },
+   "notes": {
+    "block": "Estimate: block producers are elected by stake, and a few large holders decide most votes.",
+    "control": "Anyone can run for block producer; the IOST foundation steers development. One node program.",
+    "funding": "Development is paid by the IOST foundation.",
+    "dev": "About 2 people made changes to go-iost in the last 90 days.",
+    "launch": "Estimate: most IOST went to private buyers, the team and the foundation in 2018.",
+    "node": "Needs a good desktop computer (16 to 32 GB of memory and a fast drive)."
+   },
+   "sources": [
+    [
+     "go-iost on GitHub",
+     "https://github.com/iost-official/go-iost"
+    ]
+   ]
+  },
+  "luna-terra-v2": {
+   "total": 44,
+   "scores": {
+    "block": 50,
+    "control": 50,
+    "funding": 10,
+    "dev": 0,
+    "launch": 65,
+    "node": 60
+   },
+   "raw": {
+    "builders": 8,
+    "devs": 0
+   },
+   "notes": {
+    "block": "Estimate: about 100 validators; around 8 hold a third of the stake.",
+    "control": "Anyone with stake can validate. Terraform Labs, which started the chain, wound down after bankruptcy. One node program.",
+    "funding": "Little development funding remains since Terraform Labs' bankruptcy.",
+    "dev": "No public changes to the main node repository in the last 90 days.",
+    "launch": "The 2022 relaunch airdropped most LUNA to people who held Terra coins before and after the collapse; 30% went to a community pool.",
+    "node": "Needs a good desktop computer (16 to 32 GB of memory and a fast drive)."
+   },
+   "sources": [
+    [
+     "core on GitHub",
+     "https://github.com/terra-money/core"
+    ]
+   ]
+  },
+  "terra-luna-2": {
+   "total": 44,
+   "scores": {
+    "block": 50,
+    "control": 50,
+    "funding": 10,
+    "dev": 0,
+    "launch": 65,
+    "node": 60
+   },
+   "raw": {
+    "builders": 8,
+    "devs": 0
+   },
+   "notes": {
+    "block": "Estimate: about 100 validators; around 8 hold a third of the stake.",
+    "control": "Anyone with stake can validate. Terraform Labs, which started the chain, wound down after bankruptcy. One node program.",
+    "funding": "Little development funding remains since Terraform Labs' bankruptcy.",
+    "dev": "No public changes to the main node repository in the last 90 days.",
+    "launch": "The 2022 relaunch airdropped most LUNA to people who held Terra coins before and after the collapse; 30% went to a community pool.",
+    "node": "Needs a good desktop computer (16 to 32 GB of memory and a fast drive)."
+   },
+   "sources": [
+    [
+     "core on GitHub",
+     "https://github.com/terra-money/core"
+    ]
+   ]
+  },
+  "zel-zelcash": {
+   "total": 55,
+   "scores": {
+    "block": 17,
+    "control": 60,
+    "funding": 30,
+    "dev": 22,
+    "launch": 90,
+    "node": 100
+   },
+   "raw": {
+    "builders": 2,
+    "devs": 2
+   },
+   "notes": {
+    "block": "Estimate: 2 mining pools produce over half the blocks.",
+    "control": "Anyone can mine or run a FluxNode; the Flux team steers development. One node program.",
+    "funding": "Development is paid by the Flux team and a foundation share of block rewards.",
+    "dev": "About 2 people made changes to fluxd in the last 90 days.",
+    "launch": "Estimate: no coin sale; it launched as ZelCash in 2018 with mining from the start.",
+    "node": "A cheap home computer is enough (about 8 GB of memory or less)."
+   },
+   "sources": [
+    [
+     "fluxd on GitHub",
+     "https://github.com/RunOnFlux/fluxd"
+    ]
+   ]
+  },
+  "zelcash": {
+   "total": 55,
+   "scores": {
+    "block": 17,
+    "control": 60,
+    "funding": 30,
+    "dev": 22,
+    "launch": 90,
+    "node": 100
+   },
+   "raw": {
+    "builders": 2,
+    "devs": 2
+   },
+   "notes": {
+    "block": "Estimate: 2 mining pools produce over half the blocks.",
+    "control": "Anyone can mine or run a FluxNode; the Flux team steers development. One node program.",
+    "funding": "Development is paid by the Flux team and a foundation share of block rewards.",
+    "dev": "About 2 people made changes to fluxd in the last 90 days.",
+    "launch": "Estimate: no coin sale; it launched as ZelCash in 2018 with mining from the start.",
+    "node": "A cheap home computer is enough (about 8 GB of memory or less)."
+   },
+   "sources": [
+    [
+     "fluxd on GitHub",
+     "https://github.com/RunOnFlux/fluxd"
+    ]
+   ]
+  },
+  "ethw-ethereum-pow": {
+   "total": 42,
+   "scores": {
+    "block": 17,
+    "control": 60,
+    "funding": 10,
+    "dev": 0,
+    "launch": 83,
+    "node": 60
+   },
+   "raw": {
+    "builders": 2,
+    "devs": 0
+   },
+   "notes": {
+    "block": "Estimate: 2 mining pools produce over half the blocks.",
+    "control": "Anyone can mine and run a node; a small team started by Chandler Guo steers it. One node program.",
+    "funding": "Development is paid by the small founding team.",
+    "dev": "No public changes to the main node repository in the last 90 days.",
+    "launch": "EthereumPoW copied Ethereum's balances when it split off in 2022, so it carries Ethereum's original distribution.",
+    "node": "Needs a good desktop computer (16 to 32 GB of memory and a fast drive)."
+   },
+   "sources": [
+    [
+     "go-ethereum (ETHW) on GitHub",
+     "https://github.com/ethereumpow/go-ethereum"
+    ]
+   ]
+  },
+  "ethereum-pow-iou": {
+   "total": 42,
+   "scores": {
+    "block": 17,
+    "control": 60,
+    "funding": 10,
+    "dev": 0,
+    "launch": 83,
+    "node": 60
+   },
+   "raw": {
+    "builders": 2,
+    "devs": 0
+   },
+   "notes": {
+    "block": "Estimate: 2 mining pools produce over half the blocks.",
+    "control": "Anyone can mine and run a node; a small team started by Chandler Guo steers it. One node program.",
+    "funding": "Development is paid by the small founding team.",
+    "dev": "No public changes to the main node repository in the last 90 days.",
+    "launch": "EthereumPoW copied Ethereum's balances when it split off in 2022, so it carries Ethereum's original distribution.",
+    "node": "Needs a good desktop computer (16 to 32 GB of memory and a fast drive)."
+   },
+   "sources": [
+    [
+     "go-ethereum (ETHW) on GitHub",
+     "https://github.com/ethereumpow/go-ethereum"
+    ]
+   ]
+  },
+  "etn-electroneum": {
+   "total": 10,
+   "scores": {
+    "block": 0,
+    "control": 0,
+    "funding": 5,
+    "dev": 22,
+    "launch": 30,
+    "node": 10
+   },
+   "raw": {
+    "builders": 1,
+    "devs": 2
+   },
+   "notes": {
+    "block": "Since 2023, blocks are produced by a small set of validators approved by Electroneum.",
+    "control": "Permissioned: Electroneum chooses the validators. One node program.",
+    "funding": "Development is paid by Electroneum Ltd.",
+    "dev": "About 2 people made changes to electroneum-sc in the last 90 days.",
+    "launch": "Estimate: part of the supply was sold in a 2017 coin sale and the rest was kept by the company or mined.",
+    "node": "Only approved validators can produce blocks."
+   },
+   "sources": [
+    [
+     "electroneum-sc on GitHub",
+     "https://github.com/electroneum/electroneum-sc"
+    ]
+   ]
+  },
+  "electroneum": {
+   "total": 10,
+   "scores": {
+    "block": 0,
+    "control": 0,
+    "funding": 5,
+    "dev": 22,
+    "launch": 30,
+    "node": 10
+   },
+   "raw": {
+    "builders": 1,
+    "devs": 2
+   },
+   "notes": {
+    "block": "Since 2023, blocks are produced by a small set of validators approved by Electroneum.",
+    "control": "Permissioned: Electroneum chooses the validators. One node program.",
+    "funding": "Development is paid by Electroneum Ltd.",
+    "dev": "About 2 people made changes to electroneum-sc in the last 90 days.",
+    "launch": "Estimate: part of the supply was sold in a 2017 coin sale and the rest was kept by the company or mined.",
+    "node": "Only approved validators can produce blocks."
+   },
+   "sources": [
+    [
+     "electroneum-sc on GitHub",
+     "https://github.com/electroneum/electroneum-sc"
+    ]
+   ]
+  },
+  "one-harmony": {
+   "total": 34,
+   "scores": {
+    "block": 55,
+    "control": 60,
+    "funding": 10,
+    "dev": 0,
+    "launch": 5,
+    "node": 60
+   },
+   "raw": {
+    "builders": 10,
+    "devs": 0
+   },
+   "notes": {
+    "block": "Estimate: about 200 validators; around 10 would be needed to hold a third of the stake.",
+    "control": "Anyone with stake can validate; the Harmony team steers development. One node program.",
+    "funding": "Development funding has been thin since the 2022 bridge hack; it comes from the Harmony foundation.",
+    "dev": "No public changes to the main node repository in the last 90 days.",
+    "launch": "Only a small part was sold publicly (2019 Binance Launchpad); most went to investors, the team and the foundation.",
+    "node": "Needs a good desktop computer (16 to 32 GB of memory and a fast drive)."
+   },
+   "sources": [
+    [
+     "harmony on GitHub",
+     "https://github.com/harmony-one/harmony"
+    ]
+   ]
+  },
+  "harmony": {
+   "total": 34,
+   "scores": {
+    "block": 55,
+    "control": 60,
+    "funding": 10,
+    "dev": 0,
+    "launch": 5,
+    "node": 60
+   },
+   "raw": {
+    "builders": 10,
+    "devs": 0
+   },
+   "notes": {
+    "block": "Estimate: about 200 validators; around 10 would be needed to hold a third of the stake.",
+    "control": "Anyone with stake can validate; the Harmony team steers development. One node program.",
+    "funding": "Development funding has been thin since the 2022 bridge hack; it comes from the Harmony foundation.",
+    "dev": "No public changes to the main node repository in the last 90 days.",
+    "launch": "Only a small part was sold publicly (2019 Binance Launchpad); most went to investors, the team and the foundation.",
+    "node": "Needs a good desktop computer (16 to 32 GB of memory and a fast drive)."
+   },
+   "sources": [
+    [
+     "harmony on GitHub",
+     "https://github.com/harmony-one/harmony"
+    ]
+   ]
+  },
+  "ctk-shentu": {
+   "total": 28,
+   "scores": {
+    "block": 33,
+    "control": 40,
+    "funding": 10,
+    "dev": 22,
+    "launch": 5,
+    "node": 60
+   },
+   "raw": {
+    "builders": 4,
+    "devs": 2
+   },
+   "notes": {
+    "block": "Estimate: a few validators, including CertiK-linked ones, hold a third of the stake.",
+    "control": "The top validators by stake produce blocks; CertiK steers development. One node program.",
+    "funding": "Development is paid by CertiK and the Shentu Foundation.",
+    "dev": "About 2 people made changes to shentu in the last 90 days.",
+    "launch": "Estimate: most CTK went to CertiK, its investors and the foundation.",
+    "node": "Needs a good desktop computer (16 to 32 GB of memory and a fast drive)."
+   },
+   "sources": [
+    [
+     "shentu on GitHub",
+     "https://github.com/shentufoundation/shentu"
+    ]
+   ]
+  },
+  "certik": {
+   "total": 28,
+   "scores": {
+    "block": 33,
+    "control": 40,
+    "funding": 10,
+    "dev": 22,
+    "launch": 5,
+    "node": 60
+   },
+   "raw": {
+    "builders": 4,
+    "devs": 2
+   },
+   "notes": {
+    "block": "Estimate: a few validators, including CertiK-linked ones, hold a third of the stake.",
+    "control": "The top validators by stake produce blocks; CertiK steers development. One node program.",
+    "funding": "Development is paid by CertiK and the Shentu Foundation.",
+    "dev": "About 2 people made changes to shentu in the last 90 days.",
+    "launch": "Estimate: most CTK went to CertiK, its investors and the foundation.",
+    "node": "Needs a good desktop computer (16 to 32 GB of memory and a fast drive)."
+   },
+   "sources": [
+    [
+     "shentu on GitHub",
+     "https://github.com/shentufoundation/shentu"
+    ]
+   ]
+  },
+  "xch-chia-": {
+   "total": 38,
+   "scores": {
+    "block": 39,
+    "control": 60,
+    "funding": 10,
+    "dev": 46,
+    "launch": 15,
+    "node": 60
+   },
+   "raw": {
+    "builders": 5,
+    "devs": 9
+   },
+   "notes": {
+    "block": "Estimate: farming is spread over many people, but a few large pools hold a big share.",
+    "control": "Anyone can farm with spare disk space; Chia Network Inc. writes the only main node program.",
+    "funding": "Development is paid by Chia Network Inc., a venture-funded company that holds the 21 million XCH it created for itself at launch.",
+    "dev": "At least 9 people made changes to chia-blockchain in the last 90 days.",
+    "launch": "Chia Network Inc. kept a 21 million XCH 'strategic reserve', larger than all coins farmed in the first few years.",
+    "node": "Needs a good desktop computer (16 to 32 GB of memory and a fast drive)."
+   },
+   "sources": [
+    [
+     "chia-blockchain on GitHub",
+     "https://github.com/Chia-Network/chia-blockchain"
+    ]
+   ]
+  },
+  "chia": {
+   "total": 38,
+   "scores": {
+    "block": 39,
+    "control": 60,
+    "funding": 10,
+    "dev": 46,
+    "launch": 15,
+    "node": 60
+   },
+   "raw": {
+    "builders": 5,
+    "devs": 9
+   },
+   "notes": {
+    "block": "Estimate: farming is spread over many people, but a few large pools hold a big share.",
+    "control": "Anyone can farm with spare disk space; Chia Network Inc. writes the only main node program.",
+    "funding": "Development is paid by Chia Network Inc., a venture-funded company that holds the 21 million XCH it created for itself at launch.",
+    "dev": "At least 9 people made changes to chia-blockchain in the last 90 days.",
+    "launch": "Chia Network Inc. kept a 21 million XCH 'strategic reserve', larger than all coins farmed in the first few years.",
+    "node": "Needs a good desktop computer (16 to 32 GB of memory and a fast drive)."
+   },
+   "sources": [
+    [
+     "chia-blockchain on GitHub",
+     "https://github.com/Chia-Network/chia-blockchain"
+    ]
+   ]
+  },
+  "firo-firo": {
+   "total": 61,
+   "scores": {
+    "block": 17,
+    "control": 60,
+    "funding": 45,
+    "dev": 36,
+    "launch": 100,
+    "node": 100
+   },
+   "raw": {
+    "builders": 2,
+    "devs": 5
+   },
+   "notes": {
+    "block": "Estimate: 2 mining pools produce over half the blocks; masternodes also lock in blocks.",
+    "control": "Anyone can mine or run a masternode; the Firo team steers development. One node program.",
+    "funding": "Development is paid by a share of each block reward, and spending is published.",
+    "dev": "About 5 people made changes to firo in the last 90 days.",
+    "launch": "No premine or coin sale (a founders' share came from later block rewards).",
+    "node": "A cheap home computer is enough (about 8 GB of memory or less)."
+   },
+   "sources": [
+    [
+     "firo on GitHub",
+     "https://github.com/firoorg/firo"
+    ]
+   ]
+  },
+  "zcoin": {
+   "total": 61,
+   "scores": {
+    "block": 17,
+    "control": 60,
+    "funding": 45,
+    "dev": 36,
+    "launch": 100,
+    "node": 100
+   },
+   "raw": {
+    "builders": 2,
+    "devs": 5
+   },
+   "notes": {
+    "block": "Estimate: 2 mining pools produce over half the blocks; masternodes also lock in blocks.",
+    "control": "Anyone can mine or run a masternode; the Firo team steers development. One node program.",
+    "funding": "Development is paid by a share of each block reward, and spending is published.",
+    "dev": "About 5 people made changes to firo in the last 90 days.",
+    "launch": "No premine or coin sale (a founders' share came from later block rewards).",
+    "node": "A cheap home computer is enough (about 8 GB of memory or less)."
+   },
+   "sources": [
+    [
+     "firo on GitHub",
+     "https://github.com/firoorg/firo"
+    ]
+   ]
+  },
+  "pokt-pocket-network": {
+   "total": 29,
+   "scores": {
+    "block": 17,
+    "control": 30,
+    "funding": 25,
+    "dev": 28,
+    "launch": 20,
+    "node": 60
+   },
+   "raw": {
+    "builders": 2,
+    "devs": 3
+   },
+   "notes": {
+    "block": "Estimate: since the 2025 'Shannon' upgrade, a small set of validators, with Grove and the foundation prominent, produces blocks.",
+    "control": "Validators are chosen by stake; Grove and the Pocket Network Foundation steer development. One node program.",
+    "funding": "Development is paid by Grove and from a DAO treasury with public votes.",
+    "dev": "About 3 people made changes to poktroll in the last 90 days.",
+    "launch": "Estimate: most POKT went to private buyers, the team and the foundation.",
+    "node": "Needs a good desktop computer (16 to 32 GB of memory and a fast drive)."
+   },
+   "sources": [
+    [
+     "poktroll on GitHub",
+     "https://github.com/pokt-network/poktroll"
+    ]
+   ]
+  },
+  "pocket-network": {
+   "total": 29,
+   "scores": {
+    "block": 17,
+    "control": 30,
+    "funding": 25,
+    "dev": 28,
+    "launch": 20,
+    "node": 60
+   },
+   "raw": {
+    "builders": 2,
+    "devs": 3
+   },
+   "notes": {
+    "block": "Estimate: since the 2025 'Shannon' upgrade, a small set of validators, with Grove and the foundation prominent, produces blocks.",
+    "control": "Validators are chosen by stake; Grove and the Pocket Network Foundation steer development. One node program.",
+    "funding": "Development is paid by Grove and from a DAO treasury with public votes.",
+    "dev": "About 3 people made changes to poktroll in the last 90 days.",
+    "launch": "Estimate: most POKT went to private buyers, the team and the foundation.",
+    "node": "Needs a good desktop computer (16 to 32 GB of memory and a fast drive)."
+   },
+   "sources": [
+    [
+     "poktroll on GitHub",
+     "https://github.com/pokt-network/poktroll"
+    ]
+   ]
+  },
+  "waves-waves": {
+   "total": 44,
+   "scores": {
+    "block": 26,
+    "control": 50,
+    "funding": 10,
+    "dev": 14,
+    "launch": 85,
+    "node": 60
+   },
+   "raw": {
+    "builders": 3,
+    "devs": 1
+   },
+   "notes": {
+    "block": "Estimate: a few large leasing pools produce most of the blocks.",
+    "control": "Anyone can produce blocks with enough stake; founder Sasha Ivanov's team steers development. One node program.",
+    "funding": "Development is paid by the Waves team.",
+    "dev": "About 1 person made changes to Waves in the last 90 days.",
+    "launch": "About 85% of WAVES was sold in the 2016 public coin sale.",
+    "node": "Needs a good desktop computer (16 to 32 GB of memory and a fast drive)."
+   },
+   "sources": [
+    [
+     "Waves on GitHub",
+     "https://github.com/wavesplatform/Waves"
+    ]
+   ]
+  },
+  "waves": {
+   "total": 44,
+   "scores": {
+    "block": 26,
+    "control": 50,
+    "funding": 10,
+    "dev": 14,
+    "launch": 85,
+    "node": 60
+   },
+   "raw": {
+    "builders": 3,
+    "devs": 1
+   },
+   "notes": {
+    "block": "Estimate: a few large leasing pools produce most of the blocks.",
+    "control": "Anyone can produce blocks with enough stake; founder Sasha Ivanov's team steers development. One node program.",
+    "funding": "Development is paid by the Waves team.",
+    "dev": "About 1 person made changes to Waves in the last 90 days.",
+    "launch": "About 85% of WAVES was sold in the 2016 public coin sale.",
+    "node": "Needs a good desktop computer (16 to 32 GB of memory and a fast drive)."
+   },
+   "sources": [
+    [
+     "Waves on GitHub",
+     "https://github.com/wavesplatform/Waves"
+    ]
+   ]
+  },
+  "rvn-ravencoin": {
+   "total": 59,
+   "scores": {
+    "block": 26,
+    "control": 70,
+    "funding": 35,
+    "dev": 0,
+    "launch": 100,
+    "node": 100
+   },
+   "raw": {
+    "builders": 3,
+    "devs": 0
+   },
+   "notes": {
+    "block": "Estimate: a few mining pools produce over half the blocks.",
+    "control": "Anyone can mine and run a node, and no company controls it. One node program.",
+    "funding": "Development has been done by volunteers, with past support from Medici Ventures (Overstock).",
+    "dev": "No public changes to the main node repository in the last 90 days.",
+    "launch": "No premine and no coin sale: every coin was mined.",
+    "node": "A cheap home computer is enough (about 8 GB of memory or less)."
+   },
+   "sources": [
+    [
+     "Ravencoin on GitHub",
+     "https://github.com/RavenProject/Ravencoin"
+    ]
+   ]
+  },
+  "ravencoin": {
+   "total": 59,
+   "scores": {
+    "block": 26,
+    "control": 70,
+    "funding": 35,
+    "dev": 0,
+    "launch": 100,
+    "node": 100
+   },
+   "raw": {
+    "builders": 3,
+    "devs": 0
+   },
+   "notes": {
+    "block": "Estimate: a few mining pools produce over half the blocks.",
+    "control": "Anyone can mine and run a node, and no company controls it. One node program.",
+    "funding": "Development has been done by volunteers, with past support from Medici Ventures (Overstock).",
+    "dev": "No public changes to the main node repository in the last 90 days.",
+    "launch": "No premine and no coin sale: every coin was mined.",
+    "node": "A cheap home computer is enough (about 8 GB of memory or less)."
+   },
+   "sources": [
+    [
+     "Ravencoin on GitHub",
+     "https://github.com/RavenProject/Ravencoin"
+    ]
+   ]
+  },
+  "core-core-dao": {
+   "total": 32,
+   "scores": {
+    "block": 33,
+    "control": 40,
+    "funding": 15,
+    "dev": 0,
+    "launch": 30,
+    "node": 60
+   },
+   "raw": {
+    "builders": 4,
+    "devs": 0
+   },
+   "notes": {
+    "block": "Estimate: about 30 validators are elected by staked CORE, staked bitcoin and delegated bitcoin mining power; a few hold a third of the votes.",
+    "control": "Anyone can run for validator; the Core foundation steers development. One node program.",
+    "funding": "Development is paid by the Core foundation and its backers.",
+    "dev": "No public changes to the main node repository in the last 90 days.",
+    "launch": "Estimate: part of CORE went to users of a mining app before launch; the rest went to the team, investors and foundation funds.",
+    "node": "Needs a good desktop computer (16 to 32 GB of memory and a fast drive)."
+   },
+   "sources": [
+    [
+     "core-chain on GitHub",
+     "https://github.com/coredao-org/core-chain"
+    ]
+   ]
+  },
+  "core-2": {
+   "total": 32,
+   "scores": {
+    "block": 33,
+    "control": 40,
+    "funding": 15,
+    "dev": 0,
+    "launch": 30,
+    "node": 60
+   },
+   "raw": {
+    "builders": 4,
+    "devs": 0
+   },
+   "notes": {
+    "block": "Estimate: about 30 validators are elected by staked CORE, staked bitcoin and delegated bitcoin mining power; a few hold a third of the votes.",
+    "control": "Anyone can run for validator; the Core foundation steers development. One node program.",
+    "funding": "Development is paid by the Core foundation and its backers.",
+    "dev": "No public changes to the main node repository in the last 90 days.",
+    "launch": "Estimate: part of CORE went to users of a mining app before launch; the rest went to the team, investors and foundation funds.",
+    "node": "Needs a good desktop computer (16 to 32 GB of memory and a fast drive)."
+   },
+   "sources": [
+    [
+     "core-chain on GitHub",
+     "https://github.com/coredao-org/core-chain"
+    ]
+   ]
+  },
+  "ela-elastos": {
+   "total": 30,
+   "scores": {
+    "block": 17,
+    "control": 50,
+    "funding": 15,
+    "dev": 0,
+    "launch": 25,
+    "node": 60
+   },
+   "raw": {
+    "builders": 2,
+    "devs": 0
+   },
+   "notes": {
+    "block": "Estimate: Elastos is merge-mined with Bitcoin, so 2 large Bitcoin pools produce most of its blocks; staked supernodes add finality.",
+    "control": "Anyone can merge-mine or run a supernode; the Elastos Foundation steers development. One node program.",
+    "funding": "Development is paid by the Elastos Foundation, which holds a large share of ELA.",
+    "dev": "We could not find the main node repository to count developers.",
+    "launch": "Estimate: about a quarter was sold in a 2017-2018 coin sale; most of the rest went to the foundation and partners.",
+    "node": "Needs a good desktop computer (16 to 32 GB of memory and a fast drive)."
+   },
+   "sources": [
+    [
+     "Elastos on GitHub",
+     "https://github.com/elastos"
+    ]
+   ]
+  },
+  "elastos": {
+   "total": 30,
+   "scores": {
+    "block": 17,
+    "control": 50,
+    "funding": 15,
+    "dev": 0,
+    "launch": 25,
+    "node": 60
+   },
+   "raw": {
+    "builders": 2,
+    "devs": 0
+   },
+   "notes": {
+    "block": "Estimate: Elastos is merge-mined with Bitcoin, so 2 large Bitcoin pools produce most of its blocks; staked supernodes add finality.",
+    "control": "Anyone can merge-mine or run a supernode; the Elastos Foundation steers development. One node program.",
+    "funding": "Development is paid by the Elastos Foundation, which holds a large share of ELA.",
+    "dev": "We could not find the main node repository to count developers.",
+    "launch": "Estimate: about a quarter was sold in a 2017-2018 coin sale; most of the rest went to the foundation and partners.",
+    "node": "Needs a good desktop computer (16 to 32 GB of memory and a fast drive)."
+   },
+   "sources": [
+    [
+     "Elastos on GitHub",
+     "https://github.com/elastos"
+    ]
+   ]
+  },
+  "glmr-moonbeam": {
+   "total": 32,
+   "scores": {
+    "block": 39,
+    "control": 40,
+    "funding": 15,
+    "dev": 14,
+    "launch": 20,
+    "node": 60
+   },
+   "raw": {
+    "builders": 5,
+    "devs": 1
+   },
+   "notes": {
+    "block": "Estimate: blocks are made by staked collators, and a few large ones (including foundation-backed) hold most of the stake. Polkadot's validators finalize them.",
+    "control": "Anyone with enough stake can run a collator; the Moonbeam Foundation steers development. One node program.",
+    "funding": "Development is paid by the Moonbeam Foundation and Moonsong Labs (formerly PureStake).",
+    "dev": "About 1 person made changes to moonbeam in the last 90 days.",
+    "launch": "Estimate: about 15% went to people who lent DOT in Polkadot's 2021 crowdloan; the rest went to the team, investors and the foundation.",
+    "node": "Needs a good desktop computer (16 to 32 GB of memory and a fast drive)."
+   },
+   "sources": [
+    [
+     "moonbeam on GitHub",
+     "https://github.com/moonbeam-foundation/moonbeam"
+    ]
+   ]
+  },
+  "moonbeam": {
+   "total": 32,
+   "scores": {
+    "block": 39,
+    "control": 40,
+    "funding": 15,
+    "dev": 14,
+    "launch": 20,
+    "node": 60
+   },
+   "raw": {
+    "builders": 5,
+    "devs": 1
+   },
+   "notes": {
+    "block": "Estimate: blocks are made by staked collators, and a few large ones (including foundation-backed) hold most of the stake. Polkadot's validators finalize them.",
+    "control": "Anyone with enough stake can run a collator; the Moonbeam Foundation steers development. One node program.",
+    "funding": "Development is paid by the Moonbeam Foundation and Moonsong Labs (formerly PureStake).",
+    "dev": "About 1 person made changes to moonbeam in the last 90 days.",
+    "launch": "Estimate: about 15% went to people who lent DOT in Polkadot's 2021 crowdloan; the rest went to the team, investors and the foundation.",
+    "node": "Needs a good desktop computer (16 to 32 GB of memory and a fast drive)."
+   },
+   "sources": [
+    [
+     "moonbeam on GitHub",
+     "https://github.com/moonbeam-foundation/moonbeam"
+    ]
+   ]
   }
  },
  "tokens": {
@@ -1139,36 +4168,25 @@
  },
  "tokenLabel": "Token on another blockchain: not scored on its own",
  "ownChains": [
-  "hyperliquid",
-  "canton-network",
-  "bittensor",
-  "crypto-com-chain",
   "memecore",
-  "midnight-3",
-  "pi-network",
-  "injective-protocol",
-  "beldex",
-  "polygon-ecosystem-token",
   "kucoin-shares",
-  "blockstack",
-  "vechain",
-  "flare-networks",
-  "xdce-crowd-sale",
-  "celestia",
-  "monad",
-  "sei-network",
-  "terra-luna",
-  "kaia",
-  "thorchain",
-  "conflux-token",
-  "decred",
-  "arweave",
-  "plasma",
-  "sonic-3",
-  "iota",
-  "akash-network",
-  "theta-token",
-  "neo",
-  "vaulta"
+  "clo-callisto-network",
+  "ab-ab",
+  "enj-enjin-coin",
+  "qu-qubic",
+  "astr-astar",
+  "ark-ark",
+  "nil-nillion",
+  "vana-vana",
+  "ardr-ardor",
+  "strax-stratis",
+  "xion-xion",
+  "saga-saga",
+  "gun-gunz",
+  "ewt-energy-web-token",
+  "supra-supra",
+  "tlos-telos",
+  "konet-konet",
+  "bxn-bxn"
  ]
 }

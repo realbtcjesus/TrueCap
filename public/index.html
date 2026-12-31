@@ -833,7 +833,7 @@ async function loadCoinDetail(c) {
         ${d.genesis ? `<span>Launched</span><span>${/^\d{4}$/.test(d.genesis) ? d.genesis : /^\d{4}-\d{2}$/.test(d.genesis) ? new Date(d.genesis + '-01T00:00:00Z').toLocaleDateString([], { year: 'numeric', month: 'short', timeZone: 'UTC' }) : fmtDate(d.genesis)}</span>` : ''}
         ${(d.links || []).map((l, i) => { try { return `<span>${i ? '' : 'Links'}</span><span><a href="${esc(l.url)}" target="_blank" rel="noopener"><u>${esc(LINK_NAMES[l.type] || new URL(l.url).host)}</u></a></span>`; } catch { return ''; } }).join('')}
       </div>
-      ${d.aboutSource ? `<p style="color:var(--muted);font-size:12px;margin:8px 0 0">${d.aboutSource === 'TrueCap' ? (d.aboutChecked ? `Written by ${esc(S.siteName || 'TrueCap')} from the project's own site, CoinGecko and CoinPaprika (checked ${fmtDate(d.aboutChecked)}).` : `Written by ${esc(S.siteName || 'TrueCap')}.`) : `From ${esc(d.aboutSource)}.`}</p>` : ''}</div>` : ''}`;
+      ${d.aboutSource ? `<p style="color:var(--muted);font-size:12px;margin:8px 0 0">${d.aboutSource === 'TrueCap' ? (d.aboutChecked ? `Written by ${esc(S.siteName || 'TrueCap')} from ${esc(d.aboutFrom || "the project's own site, CoinGecko and CoinPaprika")} (checked ${fmtDate(d.aboutChecked)}).` : `Written by ${esc(S.siteName || 'TrueCap')}.`) : `From ${esc(d.aboutSource)}.`}</p>` : ''}</div>` : ''}`;
   const more = $('#more');
   if (more) more.onclick = (e) => { e.preventDefault(); $('#desc').textContent = desc; more.parentNode.remove(); };
   $('#mkts').innerHTML = `

@@ -1344,7 +1344,7 @@ async function coinPage(id) {
   const mine = coinInfoFile()[id];
   if (mine) {
     Object.assign(out, { description: mine.about || '', homepage: mine.website || null, explorers: mine.explorers || [], categories: mine.categories || [], genesis: mine.launched || null, links: mine.links || [],
-      aboutSource: 'TrueCap', aboutChecked: mine.checked || null });
+      aboutSource: 'TrueCap', aboutChecked: mine.checked || null, aboutFrom: mine.from || null });
   } else {
     const inf = pid ? await listed.infoFor(pid).catch(() => null) : null;
     if (inf && inf.description) Object.assign(out, { description: inf.description, homepage: inf.homepage, explorers: inf.explorers || [], categories: inf.categories || [], genesis: inf.genesis, links: inf.links || [], aboutSource: 'CoinPaprika' });
@@ -1407,6 +1407,11 @@ async function apiCoin(res, id, sub, params) {
     }
     if (listed && listed.get(id)) {
       const d = await listed.detail(id);
+      // TrueCap's own About text (coin-info.json, by the listed coin's id) comes before CoinPaprika's.
+      const mine = d && coinInfoFile()[id];
+      if (mine) Object.assign(d, { description: mine.about || '', homepage: mine.website || d.homepage, explorers: mine.explorers || d.explorers, categories: mine.categories || d.categories,
+        genesis: mine.launched || d.genesis, links: mine.links || d.links, aboutSource: 'TrueCap', aboutChecked: mine.checked || null, aboutFrom: mine.from || null });
+      else if (d && d.description) d.aboutSource = 'CoinPaprika';
       return send(res, 200, d);
     }
     if (CP.source !== 'coingecko') return send(res, 200, await coinPage(id));
