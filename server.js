@@ -982,13 +982,17 @@ function applyListingRules(all) {
     return 0;
   }
   const now = Date.now(), grace = (RULES.graceDays ?? 7) * 864e5;
-  if (!rulesState) rulesState = { started: new Date(now).toISOString(), failingSince: {} };
+  if (!rulesState) rulesState = { started: new Date(now).toISOString(), failingSince: {}, version: 2 };
+  if (!rulesState.seenAt) rulesState.seenAt = {};
+  // Version 2 (Dec 31, 2026): earlier versions forgot the removed listed-tier coins at every restart and gave them
+  // a new 7-day grace. Start the 2-hour window again once, so coins that still fail are removed again, as at switch-on.
+  if (rulesState.version !== 2) { rulesState.version = 2; rulesState.started = new Date(now).toISOString(); }
   const seen = new Set();
   let n = 0;
   for (const c of all) {
     if (c.isXbt || c.tokenized) { c.unlisted = false; continue; }
     const r = ruleCheck(ruleKey(c), refVolumeOf(c));
-    c.ruleCheck = r; seen.add(c.id);
+    c.ruleCheck = r; seen.add(c.id); rulesState.seenAt[c.id] = now;
     if (r.reasons.length) {
       // coins failing in the first 2 hours after the rules were switched on (while every list finishes loading) are removed straight away
       if (!rulesState.failingSince[c.id]) rulesState.failingSince[c.id] = now - Date.parse(rulesState.started) < 2 * 36e5 ? now - grace : now;
@@ -997,7 +1001,10 @@ function applyListingRules(all) {
     c.unlistedReasons = c.unlisted ? r.reasons : undefined;
     if (c.unlisted) n++;
   }
-  for (const id of Object.keys(rulesState.failingSince)) if (!seen.has(id)) delete rulesState.failingSince[id];
+  // A coin missing from this round (e.g. right after a restart, before CoinPaprika's list has loaded) keeps its record.
+  // Records are only forgotten for coins not seen in any list for 14 days.
+  for (const id of Object.keys(rulesState.failingSince)) if (!seen.has(id) && now - (rulesState.seenAt[id] ??= now) > 14 * 864e5) { delete rulesState.failingSince[id]; delete rulesState.seenAt[id]; }
+  for (const id of Object.keys(rulesState.seenAt)) if (!rulesState.failingSince[id] && now - rulesState.seenAt[id] > 14 * 864e5) delete rulesState.seenAt[id];
   try { fs.writeFileSync(RULES_FILE + '.tmp', JSON.stringify(rulesState)); fs.renameSync(RULES_FILE + '.tmp', RULES_FILE); } catch { /* next time */ }
   return n;
 }
