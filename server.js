@@ -677,6 +677,34 @@ async function buildXbt(quoteUsd) {
 const HOUR_MS = 36e5, DAY_MS = 864e5;
 let selfcheck = null;
 const CHANGES = [['1h', 'price_change_percentage_1h_in_currency', HOUR_MS], ['24h', 'price_change_percentage_24h_in_currency', DAY_MS], ['7d', 'price_change_percentage_7d_in_currency', 7 * DAY_MS]];
+// Live prices from every tracked exchange: after each volume count, hand lib/live.js each coin's price on
+// every exchange's full price list (one volume-weighted price per exchange, across its pairs). Exchanges
+// whose reported volume is far out of line with their order books (the exchange check, lib/depth.js:
+// reporting more than live.suspectTurnover times the typical exchange's trading per dollar of orders) are
+// left out of prices, and so is any exchange in live.listExclude.
+function feedListPrices() {
+  if (!live || !live.setLists || LIVE.useLists === false) return;
+  const v = volume && volume.get();
+  if (!v || !v.markets) return;
+  const suspect = new Set();
+  try { const r = depth && depth.report(); for (const e of (r && r.exchanges) || []) if (e.turnoverVsTypical != null && e.turnoverVsTypical > (LIVE.suspectTurnover || 5)) suspect.add(e.name); } catch { /* no report yet */ }
+  const minUsd = LIVE.listMinVolumeUsd ?? 10000;
+  const map = {};
+  for (const [id, rows] of Object.entries(v.markets)) {
+    const by = {};
+    for (const m of rows) {
+      if (suspect.has(m.exchange) || !(m.priceUsd > 0) || !(m.volumeUsd > 0)) continue;
+      const e = by[m.exchange] || (by[m.exchange] = { sum: 0, usd: 0 });
+      e.sum += m.priceUsd * m.volumeUsd; e.usd += m.volumeUsd;
+    }
+    const list = Object.entries(by).filter(([, e]) => e.usd >= minUsd).map(([exchange, e]) => ({ exchange, price: e.sum / e.usd, volume: e.usd }));
+    if (list.length) map[id] = list;
+  }
+  live.setLists(map, v.at ? Date.parse(v.at) : Date.now());
+  liveListInfo = { at: v.at, coins: Object.keys(map).length, leftOut: [...suspect] };
+}
+let liveListInfo = null;
+
 // A price for a coin no live stream covers: TrueCap's volume-weighted average across the exchanges' price
 // lists (lib/volume.js, every 2 minutes), then CoinPaprika's (every 10 minutes). Each must be close to
 // CoinGecko's price (a different token with the same ticker could otherwise slip in); otherwise CoinGecko's stays.
@@ -896,6 +924,7 @@ async function loop() {
       if (charts) setTimeout(() => charts.start(snapshot.coins.filter((c) => !c.isXbt).map((c) => c.id)), 90e3);
       if (config.ownLogos !== false) setTimeout(prefetchLogos, 20e3);
       if (volume) { const runVol = () => volume.run().then(() => {
+        feedListPrices();
         // Binance's USDT markets (with at least $100K a day) for the charts
         if (!live || !live.setMarkets || !binanceCharts) return;
         const m = {};
@@ -1661,7 +1690,7 @@ function serve() {
         listed: listed ? { coins: listed.size(), withTrueCapPrice: listed.all().filter((c) => c.priceSource === 'TrueCap').length, coinPaprikaRequestsToday: listed.callsToday(),
           leftOutWrapped: listed.skipped().length, leftOutExamples: listed.skipped().slice(0, 40) } : null,
         frankfurtHelper: { configured: !!(RELAY.url && RELAY.key), livePrices: relayLive ? relayLive.status : null },
-        historyCoins: coinHistory.coinCount(), historyDisk: coinHistory.diskUsage(), charts: charts ? charts.status() : null, streams: live ? live.status : null, backfilling });
+        historyCoins: coinHistory.coinCount(), historyDisk: coinHistory.diskUsage(), charts: charts ? charts.status() : null, streams: live ? live.status : null, listPrices: liveListInfo, backfilling });
     }
     if (url.pathname === '/api/snapshot') return send(res, 200, liveSnapshot());
     if (url.pathname === '/api/listed') { // every listed-tier coin, without sparklines

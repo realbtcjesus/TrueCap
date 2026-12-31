@@ -13,7 +13,7 @@
   "refreshSeconds": 60,
   "live": {
     "enabled": true,
-    "_note": "Live prices between refreshes. Every coin Kraken or Coinbase lists against USD, or Gate.io, Binance or Bybit against USDT, streams from there (Binance and Bybit through the Frankfurt helper) (matched by ticker, and only used while within maxDiffPct of CoinGecko's price; stablecoins skipped). XBT streams from NonKYC's trades, blended with the other XBT markets. Pages get new prices at most once a second (throttleMs). Prices are blended: every exchange with a price from the last blendSeconds counts, weighted by its 24h volume, leaving out any more than outlierPct from the volume-weighted middle price (set blend to false for the single exchange with the most volume).",
+    "_note": "Live prices between refreshes. Every coin Kraken or Coinbase lists against USD, or Gate.io, Binance or Bybit against USDT, streams from there (Binance and Bybit through the Frankfurt helper) (matched by ticker, and only used while within maxDiffPct of CoinGecko's price; stablecoins skipped). XBT streams from NonKYC's trades, blended with the other XBT markets. Pages get new prices at most once a second (throttleMs). Prices are blended: every exchange with a price from the last blendSeconds counts, weighted by its 24h volume, leaving out any more than outlierPct from the volume-weighted middle price (set blend to false for the single exchange with the most volume). Since Dec 31, 2026 every other tracked exchange counts too, using its price from the full price lists the volume count reads every couple of minutes (useLists; counted while under listFreshSeconds old, allowed listOutlierPct from the middle price, at least listMinVolumeUsd a day). With three or more exchanges, none counts for more than maxSharePct of the weight. Exchanges whose volume looks inflated next to their order books (the exchange check reporting over suspectTurnover times the typical exchange) and any in listExclude are left out of prices.",
     "throttleMs": 1000,
     "pollSeconds": 5,
     "staleSeconds": 900,
@@ -55,7 +55,14 @@
     },
     "bybit": {
       "minVolumeUsd": 25000
-    }
+    },
+    "useLists": true,
+    "listFreshSeconds": 360,
+    "listOutlierPct": 2,
+    "listMinVolumeUsd": 10000,
+    "maxSharePct": 40,
+    "suspectTurnover": 5,
+    "listExclude": []
   },
   "independence": {
     "_note": "TrueCap's own numbers. ownNumbers: prices from the live exchange streams, and 1h/24h/7d changes, 7-day sparklines and 24h high/low from TrueCap's own price history (kept in the data folder under coin-history). CoinGecko's figures fill in where TrueCap doesn't have them yet. checkAgainstCoinGecko: while CoinGecko updates every minute, show CoinGecko's figure if TrueCap's is far off, and list the difference at /api/selfcheck (same password as the stats page). Turn it off once CoinGecko only updates hourly.",
@@ -179,7 +186,14 @@
     "everyMinutes": 120,
     "limit": 2000
   },
-  "decRefresh": {"_note": "Recounts the developers behind each scored coin (decentralization.json devRepos) from GitHub/GitLab once a month and updates that part of the score. Set GITHUB_TOKEN in Render to make it fast; without it, it runs slowly (GitHub allows 60 requests an hour).", "enabled": true, "everyDays": 30, "pauseMs": 65000, "pauseMsWithToken": 1500, "maxPages": 20},
+  "decRefresh": {
+    "_note": "Recounts the developers behind each scored coin (decentralization.json devRepos) from GitHub/GitLab once a month and updates that part of the score. Set GITHUB_TOKEN in Render to make it fast; without it, it runs slowly (GitHub allows 60 requests an hour).",
+    "enabled": true,
+    "everyDays": 30,
+    "pauseMs": 65000,
+    "pauseMsWithToken": 1500,
+    "maxPages": 20
+  },
   "tokenCheck": {
     "_note": "Automatic token contract check (lib/token-check.js): for every listed token, reads its contract from its main blockchain (Ethereum, Solana, BNB Chain, Base, Arbitrum, Polygon, Avalanche, OP Mainnet) once every everyHours and shows on its page whether an admin can create new tokens, freeze wallets, pause transfers or replace the code. Contract addresses: CoinGecko's coin list and CoinPaprika's contract lists. Coins with their own blockchain (decentralization.json: coins and ownChains) and hand-written token labels (tokens) are skipped.",
     "enabled": true,

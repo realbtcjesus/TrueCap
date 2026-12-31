@@ -397,7 +397,7 @@
     "block": "3 mining pools produce over half the blocks (Chainspect).",
     "control": "Anyone can mine, and stakers run its Avalanche finality layer. Bitcoin ABC, the founding team, writes the only node software.",
     "funding": "32% of every block reward goes to a miner fund for development run by the founding team (Bitcoin ABC). Steady money, but a large, protocol-enforced share flowing to one organization.",
-    "dev": "About 15 people had changes merged in the last 90 days.",
+    "dev": "About 15 people had changes merged in the last 90 days. Counted by hand: Bitcoin ABC copies many changes from Bitcoin Core under their original authors, so an automatic count would wrongly include Bitcoin Core's developers.",
     "launch": "No pre-mine. eCash copied Bitcoin Cash balances when it split off.",
     "node": "A cheap home computer or Raspberry Pi is enough (about 8 GB of memory or less)."
    },
@@ -407,10 +407,6 @@
      "https://www.bitcoinabc.org/doc/release-notes/release-notes-0.28.0.html"
     ]
    ],
-   "devRepos": [
-    "github:Bitcoin-ABC/bitcoin-abc"
-   ],
-   "devName": "Bitcoin ABC",
    "checked": "2026-12-30"
   },
   "solana": {
