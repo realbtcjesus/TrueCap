@@ -54,6 +54,7 @@ td.n{text-align:right;font-weight:600;width:90px}
   <h1>Site stats</h1>
   <p class="sub">Private. Visitors are counted once per day without cookies; no personal data is stored. <a href="/">Back to the site</a> · <a href="/stats/logout">Sign out</a></p>
   <div class="health" id="health"><h2><span class="dot wait"></span>Checking data sources…</h2></div>
+  <div class="health" id="rules"><h2>Listing rules</h2><p class="k">Loading…</p></div>
   <div class="bar">
     <div class="tabs" id="range"><button data-d="7">7 days</button><button data-d="30">30 days</button><button data-d="90">90 days</button><button data-d="365">1 year</button></div>
     <label class="me"><input type="checkbox" id="notrack"> Don't count my visits from this browser</label>
@@ -157,6 +158,26 @@ async function loadHealth() {
 }
 loadHealth();
 setInterval(loadHealth, 60000);
+
+// Listing rules: which coins are removed, and which would be removed after the grace period.
+async function loadRules() {
+  const box = $('#rules');
+  let p;
+  try { const r = await fetch('/api/listing-preview'); if (!r.ok) throw new Error(); p = await r.json(); } catch { box.innerHTML = '<h2>Listing rules</h2><p class="k">Couldn\'t load it right now.</p>'; return; }
+  const opened = [...box.querySelectorAll('details')].map((d) => d.open);
+  const money = (n) => '$' + fmt(Math.round(n));
+  const rows = (list, why) => list.map((x) => `<tr><td>${x.rank ? '#' + x.rank : ''}</td><td>${esc(x.name)}<div class="d">${esc(why(x))}</div></td><td class="d">${money(x.marketCap)} cap</td></tr>`).join('');
+  const days = (t) => Math.max(0, Math.ceil((p.rules.graceDays * 864e5 - (Date.now() - Date.parse(t))) / 864e5));
+  box.innerHTML = `<h2>Listing rules</h2>
+    <p style="margin:6px 0 0">At least <b>${money(p.rules.minVolumeUsd)}</b> a day on at least <b>${p.rules.minVenues}</b> venues (an exchange with ${money(p.rules.venueMinUsd)}+ a day, or a real DEX pool), averaged over ${p.daysRecorded} recorded day${p.daysRecorded === 1 ? '' : 's'} (up to 7).
+    ${p.enforced ? `<b>${fmt(p.removed.length)}</b> coins are removed; ${fmt(p.inGrace.length)} more fail the rules and will be removed if they still do after ${p.rules.graceDays} days.` : `Preview only: ${fmt(p.inGrace.length)} would be removed.`}
+    ${p.mostlyOneVenue.length ? ` ${fmt(p.mostlyOneVenue.length)} listed coins trade over ${Math.round(p.rules.maxShare * 100)}% on one venue${p.rules.maxShareCounted ? '' : ' (shown, not counted yet)'}.` : ''}</p>
+    <details${opened[0] ? ' open' : ''}><summary>Removed (${p.removed.length})</summary><table><tbody>${rows(p.removed, (x) => x.reasons.join('; '))}</tbody></table></details>
+    <details${opened[1] ? ' open' : ''}><summary>Failing, in the grace period (${p.inGrace.length})</summary><table><tbody>${rows(p.inGrace, (x) => x.reasons.join('; ') + (x.failingSince ? ' · removed in ' + days(x.failingSince) + ' days unless it recovers' : ''))}</tbody></table></details>
+    ${p.mostlyOneVenue.length ? `<details${opened[2] ? ' open' : ''}><summary>Mostly on one venue (${p.mostlyOneVenue.length})</summary><table><tbody>${rows(p.mostlyOneVenue, (x) => Math.round(x.share * 100) + '% of its trading on one venue')}</tbody></table></details>` : ''}`;
+}
+loadRules();
+setInterval(loadRules, 5 * 60000);
 </script>
 </body>
 </html>
