@@ -54,6 +54,7 @@ td.n{text-align:right;font-weight:600;width:90px}
   <h1>Site stats</h1>
   <p class="sub">Private. Visitors are counted once per day without cookies; no personal data is stored. <a href="/">Back to the site</a> · <a href="/stats/logout">Sign out</a></p>
   <div class="health" id="health"><h2><span class="dot wait"></span>Checking data sources…</h2></div>
+  <div class="health" id="fixes"><h2>Corrections from visitors</h2><p class="k">Loading…</p></div>
   <div class="health" id="rules"><h2>Listing rules</h2><p class="k">Loading…</p></div>
   <div class="bar">
     <div class="tabs" id="range"><button data-d="7">7 days</button><button data-d="30">30 days</button><button data-d="90">90 days</button><button data-d="365">1 year</button></div>
@@ -132,6 +133,30 @@ async function load() {
 document.querySelectorAll('#range button').forEach((b) => (b.onclick = () => { days = +b.dataset.d; load(); }));
 fetch('/api/snapshot').then((r) => r.json()).then((s) => { (s.coins || []).forEach((c) => { names[c.id] = c.name; }); load(); }).catch(load);
 setInterval(load, 60000);
+// Corrections sent by visitors from coin pages. Links are shown as text, never opened automatically.
+let fixShow = 'new';
+async function loadFixes() {
+  const box = document.getElementById('fixes');
+  let d; try { const r = await fetch('/api/corrections'); if (!r.ok) throw new Error(); d = await r.json(); } catch { box.innerHTML = '<h2>Corrections from visitors</h2><p class="k">Couldn\'t load them right now.</p>'; return; }
+  const all = d.items || [], list = all.filter((x) => fixShow === 'all' || x.status === fixShow);
+  const when = (t) => new Date(t).toLocaleString();
+  const n = all.filter((x) => x.status === 'new').length;
+  box.className = 'health' + (n ? ' warn' : '');
+  box.innerHTML = `<h2>${n ? `<span class="dot down"></span>${n} new correction${n > 1 ? 's' : ''} from visitors` : '<span class="dot ok"></span>No new corrections from visitors'}</h2>
+    <p class="k">Sent with "Suggest a correction" on coin pages. Nothing changes on the site by itself: check the source, ask Claude to make the fix, then mark it done.
+    Show: ${['new', 'done', 'dismissed', 'all'].map((k) => `<a href="#" data-fs="${k}"${k === fixShow ? ' style="font-weight:700"' : ''}>${k}</a>`).join(' · ')}</p>
+    ${list.length ? `<ul style="padding-left:18px">${list.slice(0, 100).map((x) => `<li style="margin:0 0 12px">
+      <b>${esc(x.coinName || x.coin || 'Site')}</b> · ${esc(x.topic)} · <span style="color:var(--muted)">${esc(when(x.at))}${x.status !== 'new' ? ' · ' + esc(x.status) : ''}</span><br>
+      <span style="white-space:pre-wrap">${esc(x.text)}</span>
+      ${x.source ? `<br><span style="color:var(--muted)">Source:</span> <span style="word-break:break-all">${esc(x.source)}</span>` : ''}
+      ${x.contact ? `<br><span style="color:var(--muted)">Contact:</span> ${esc(x.contact)}` : ''}
+      <br>${x.status !== 'done' ? `<a href="#" data-fid="${esc(x.id)}" data-fst="done">Mark done</a>` : ''}${x.status === 'new' ? ' · ' : ''}${x.status !== 'dismissed' && x.status !== 'done' ? `<a href="#" data-fid="${esc(x.id)}" data-fst="dismissed">Dismiss</a>` : ''}${x.status !== 'new' ? `<a href="#" data-fid="${esc(x.id)}" data-fst="new">Move back to new</a>` : ''}
+    </li>`).join('')}</ul>` : `<p class="k">None.</p>`}`;
+  box.querySelectorAll('[data-fs]').forEach((a) => (a.onclick = (e) => { e.preventDefault(); fixShow = a.dataset.fs; loadFixes(); }));
+  box.querySelectorAll('[data-fid]').forEach((a) => (a.onclick = async (e) => { e.preventDefault(); await fetch('/api/corrections/status', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id: a.dataset.fid, status: a.dataset.fst }) }); loadFixes(); }));
+}
+loadFixes(); setInterval(loadFixes, 120000);
+
 
 // Data sources: a red box when something has been broken for a while, otherwise a short green line.
 async function loadHealth() {
