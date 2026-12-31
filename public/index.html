@@ -112,6 +112,18 @@ tr.mkmore[hidden]{display:none}
 .note{border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:12px;padding:14px 16px;margin-top:14px;background:var(--bg2);font-size:13px}
 .note h3{margin:0 0 6px;font-size:14px}
 .note p{margin:6px 0}
+.dec-badge{display:inline-block;min-width:30px;text-align:center;font-weight:700;font-size:12px;padding:2px 7px;border-radius:6px;background:var(--bg2);border:1px solid var(--line)}
+.dec{margin-top:14px;border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:var(--bg2);font-size:13px}
+.dec h3{margin:0 0 4px;font-size:14px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.dec .tot{font-size:22px;font-weight:800}
+.dec-row{border-top:1px solid var(--line);padding:9px 0}
+.dec-row:first-of-type{border-top:0}
+.dec-top{display:grid;grid-template-columns:minmax(0,1fr) 34px;gap:10px;align-items:center;font-weight:600}
+.dec-top small{color:var(--muted);font-weight:500}
+.dec-bar{height:6px;border-radius:4px;background:var(--line);margin:5px 0 4px;overflow:hidden}
+.dec-bar i{display:block;height:100%;background:var(--accent);border-radius:4px}
+.dec-row p{margin:0;color:var(--muted);font-size:12px;line-height:1.45}
+.dec ul{margin:6px 0 0;padding-left:18px;font-size:12px}
 .kv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:13px}
 .kv span:nth-child(odd){color:var(--muted)}
 .kv span:nth-child(even){text-align:right;font-weight:600}
@@ -191,7 +203,9 @@ td.c-star,th.c-star{width:28px;padding-right:0}
   .cards{grid-template-columns:1fr 1fr;gap:8px}
   .card{padding:10px 12px}
   .card .v{font-size:16px}
-  .c-1h,.c-7d,.c-vol,.c-sup,.c-spark,.c-24h,.c-last,.c-share,.c-why{display:none}
+  .c-1h,.c-7d,.c-vol,.c-sup,.c-spark,.c-24h,.c-last,.c-share,.c-why,.c-dec{display:none}
+  table.coins.by-dec .c-dec{display:table-cell}
+  table.coins.by-dec .c-cap{display:none}
   .mv-grid{grid-template-columns:1fr}
   .mv-row{grid-template-columns:minmax(0,1fr) auto 78px;gap:6px;padding:7px 6px}
   .mv-name .nm1{max-width:none}
@@ -283,7 +297,9 @@ document.addEventListener('click', (e) => {
   go(href);
 });
 window.addEventListener('popstate', () => { route(); track(); });
+let DEC = null; // decentralization scores (/api/decentralization)
 let S = null, page = 1, sortKey = 'rank', sortDir = 1, query = '', chartDays = 7;
+if (new URLSearchParams(location.search).get('sort') === 'dec') { sortKey = 'dec'; sortDir = -1; history.replaceState({}, '', location.pathname); } // a link to the decentralization ranking
 const PER = 100;
 // ---------- the listed tier (CoinPaprika's top 2,000 beyond the full-tier coins) ----------
 // The snapshot carries the full-tier coins plus the few listed coins ranked among them (listedTop);
@@ -402,10 +418,15 @@ function renderChrome() {
 }
 
 // ---------- list ----------
+const decOf = (c) => (DEC && DEC.coins && DEC.coins[c.id]) || null;
+function loadDec() {
+  if (DEC) return Promise.resolve(DEC);
+  return fetch('/api/decentralization').then((r) => r.json()).then((j) => { DEC = j; return j; }).catch(() => null);
+}
 function sortVal(c, k) {
   return { rank: c.rank ?? c.tRank, name: c.name.toLowerCase(), price: c.current_price, h1: c.price_change_percentage_1h_in_currency,
     h24: c.price_change_percentage_24h_in_currency, d7: c.price_change_percentage_7d_in_currency, cap: c.market_cap,
-    vol: c.total_volume, supply: c.circulating_supply }[k];
+    vol: c.total_volume, supply: c.circulating_supply, dec: decOf(c) ? decOf(c).total : null }[k];
 }
 // ---------- top movers ----------
 function bindMovers() {
@@ -495,9 +516,9 @@ function renderList() {
       ${tokenizedCoins().length ? `<button data-view="tokenized" class="${view === 'tokenized' ? 'on' : ''}">Tokenized assets <span class="cnt">${tokenizedCoins().length}</span></button>` : ''}
     </div>
     ${view === 'tokenized' ? `<p class="mv-note" style="margin:0 0 10px">Funds, stocks and loans recorded on a blockchain, such as tokenized Treasury funds, private-credit notes and tokenized shares. Most can only be bought or redeemed by approved investors through the issuer rather than traded openly, so they aren't ranked with cryptocurrencies or counted in the total market cap. <a href="/how-it-works#listing"><u>How TrueCap lists coins</u></a></p>` : ''}
-    <div class="tablewrap"><table class="coins">
-      <thead><tr><th class="l c-star"></th>${th('rank', '#', 'l c-rank')}${th('name', 'Name', 'l')}${th('price', 'Price')}${th('h1', '1h %', 'c-1h')}${th('h24', '24h %', 'c-24h')}${th('d7', '7d %', 'c-7d')}${th('cap', 'Market Cap')}${th('vol', `<span title="${esc(volColTitle())}">Volume (24h)</span>`, 'c-vol')}${th('supply', 'Circulating Supply', 'c-sup')}<th class="c-spark">Last 7 Days</th></tr></thead>
-      <tbody>${rows.map(rowHtml).join('') || `<tr><td colspan="11" class="l empty">${needAll ? 'Loading coins…' : view === 'watch' && !watch.size ? 'Your watchlist is empty. Tap the ☆ next to any coin to add it.' : query ? `No coins match “${esc(query)}”.` : 'None of your watchlist coins are in the current list.'}</td></tr>`}</tbody>
+    <div class="tablewrap"><table class="coins${sortKey === 'dec' ? ' by-dec' : ''}">
+      <thead><tr><th class="l c-star"></th>${th('rank', '#', 'l c-rank')}${th('name', 'Name', 'l')}${th('price', 'Price')}${th('h1', '1h %', 'c-1h')}${th('h24', '24h %', 'c-24h')}${th('d7', '7d %', 'c-7d')}${th('cap', 'Market Cap', 'c-cap')}${th('vol', `<span title="${esc(volColTitle())}">Volume (24h)</span>`, 'c-vol')}${th('supply', 'Circulating Supply', 'c-sup')}${th('dec', `<span title="TrueCap's decentralization score out of 100 (block production, control, development funding, developers, fair launch, cost to run a node). Coins not yet scored show a dash.">Decentral&shy;ization</span>`, 'c-dec')}<th class="c-spark">Last 7 Days</th></tr></thead>
+      <tbody>${rows.map(rowHtml).join('') || `<tr><td colspan="12" class="l empty">${needAll ? 'Loading coins…' : view === 'watch' && !watch.size ? 'Your watchlist is empty. Tap the ☆ next to any coin to add it.' : query ? `No coins match “${esc(query)}”.` : 'None of your watchlist coins are in the current list.'}</td></tr>`}</tbody>
     </table></div>
     <div class="pager">${pages < 2 ? '' : `${page > 1 ? `<button data-p="${page - 1}" aria-label="Previous page">‹</button>` : ''}${pageNums.map((n) => n === '…' ? '<span class="gap">…</span>' : `<button data-p="${n}" class="${n === page ? 'on' : ''}">${n}</button>`).join('')}${page < pages ? `<button data-p="${page + 1}" aria-label="Next page">›</button>` : ''}`}</div>
     ${S.listedCount && view === 'all' && !query ? `<p class="mv-note" style="text-align:center;margin-top:-26px">The top ${num(S.coins.length)} coins have live prices and full chart history. The others come from CoinPaprika's list of the top 2,000, with ${esc(S.siteName || 'TrueCap')}'s own price where the exchanges it reads trade them.</p>` : ''}`;
@@ -528,6 +549,7 @@ function rowHtml(c) {
     <td class="c-cap">${capCell(c)}</td>
     <td class="c-vol">${big(c.total_volume)}</td>
     <td class="c-sup"><div class="supply"><span>${num(sup)} ${esc(c.symbol.toUpperCase())}</span>${bar}</div></td>
+    <td class="c-dec">${decOf(c) ? `<span class="dec-badge" title="Decentralization score">${decOf(c).total}</span>` : '<span style="color:var(--muted)">—</span>'}</td>
     <td class="c-spark">${sparkSvg(c.sparkline_in_7d && c.sparkline_in_7d.price)}</td></tr>`;
 }
 
@@ -552,6 +574,29 @@ function resourcesHtml(X) {
     ${R.credit ? `<p class="mv-note">${esc(R.credit.text)}: <a href="${esc(R.credit.url)}" target="_blank" rel="noopener"><u>${esc(host(R.credit.url))}</u></a>. Not endorsements; do your own checks.</p>` : ''}
   </section>`;
 }
+
+// ---------- decentralization (coin pages) ----------
+function decHtml(c) {
+  if (!DEC) return '<div id="dec"></div>';
+  const d = decOf(c), site = esc(S.siteName || 'TrueCap');
+  if (!d) return `<div id="dec" class="dec"><h3>Decentralization</h3><p style="margin:0;color:var(--muted)">${site} hasn't scored ${esc(c.name)} yet. Scores are researched coin by coin. <a href="/how-it-works#decentralization"><u>How the score works</u></a></p></div>`;
+  const all = Object.values(DEC.coins).map((x) => x.total).sort((a, b) => b - a);
+  const place = all.indexOf(d.total) + 1, n = all.length;
+  const order = ['block', 'control', 'funding', 'dev', 'launch', 'node'];
+  const host = (u) => { try { return new URL(u).host.replace(/^www\./, ''); } catch { return u; } };
+  const srcs = [...(d.sources || []), ...(DEC.sources || [])];
+  return `<div id="dec" class="dec">
+    <h3>Decentralization <span><span class="tot">${d.total}</span><span style="color:var(--muted);font-weight:500"> / 100</span></span></h3>
+    <p style="margin:0 0 2px;font-weight:600">${place === 1 ? 'Highest' : '#' + place} of ${n} coins scored so far</p>
+    <p style="margin:0 0 6px;color:var(--muted);font-size:12px">How hard it is for any one group to control this coin. Information only: it doesn't affect whether a coin is listed. Scored ${fmtDate(DEC.asOf)}.</p>
+    ${order.map((k) => `<div class="dec-row"><div class="dec-top"><span>${esc(DEC.labels[k])} <small>(${DEC.weights[k]}%)</small></span><span style="text-align:right">${d.scores[k]}</span></div>
+      <div class="dec-bar"><i style="width:${d.scores[k]}%"></i></div><p>${esc(d.notes[k])}</p></div>`).join('')}
+    <details style="margin-top:8px"><summary style="cursor:pointer;font-size:12px"><u>Sources</u></summary><ul>${srcs.map(([t, u]) => `<li><a href="${esc(u)}" target="_blank" rel="noopener"><u>${esc(t)}</u></a> <span style="color:var(--muted)">${esc(host(u))}</span></li>`).join('')}</ul></details>
+    <p style="margin:8px 0 0;font-size:12px"><a href="/how-it-works#decentralization"><u>How the score works</u></a> · <a href="/?sort=dec" onclick="sortKey='dec';sortDir=-1;page=1;view='all';go('/');return false"><u>Compare all scored coins</u></a></p>
+  </div>`;
+}
+function fillDec(c) { loadDec().then(() => { const el = $('#dec'); if (el && pageKeyMatches(c)) el.outerHTML = decHtml(c); }); }
+const pageKeyMatches = (c) => { const h = pageKey(); return c.isXbt ? h === 'xbt' : h === 'coin-' + c.id; };
 
 // ---------- XBT detail ----------
 const METHOD = {
@@ -591,6 +636,7 @@ async function renderXbt() {
           </div>
           <p>XBT kept Bitcoin's full ledger at the split. Every coin that existed on ${esc(S.global.btcLabel || 'BTC')} at block ${num(sp.forkHeight)} also exists on XBT, so its supply follows the original 21-million issuance schedule up to the current XBT block height. Listings that show a few thousand XBT in circulation miss those inherited coins.</p>
         </div>
+        ${decHtml(c)}
       </div>
       <div>
         <h2 style="margin:0">XBT price</h2>
@@ -618,6 +664,7 @@ async function renderXbt() {
     key: 'xbt', hasVolume: true, timeframe: '1h', timeframes: CANDLE_SIZES,
     load: (tf) => loadCandles(c.id, tf),
   });
+  if (!DEC) fillDec(c);
   syncLive();
 }
 
@@ -709,6 +756,7 @@ function renderCoin(id) {
       ${!isListed && !c.isXbt ? `<p style="color:var(--muted);font-size:12px;margin:8px 2px 0">${srcLine(c)}</p>` : ''}
       ${c.supplySource === 'TrueCap' ? `<p style="color:var(--muted);font-size:12px;margin:8px 2px 0">Circulating supply is ${esc(S.siteName || 'TrueCap')}'s own figure, from ${esc(c.ownSupplySource)}${c.cgCirculating ? ` (CoinGecko's: ${num(c.cgCirculating)})` : ''}.</p>` : ''}
       <div id="extra"><div class="note" style="color:var(--muted)">Loading more details…</div></div>
+      ${decHtml(c)}
     </div><div>
       <h2 style="margin:0">${esc(c.symbol.toUpperCase())} price</h2>
       <div id="xchart"></div>
@@ -719,6 +767,7 @@ function renderCoin(id) {
     load: (tf) => loadCandles(c.id, tf),
   });
   loadCoinDetail(c);
+  if (!DEC) fillDec(c);
   syncLive();
 }
 async function loadCoinDetail(c) {
@@ -819,6 +868,7 @@ async function load(first) {
     if (LISTED && S.status === 'ok') loadListed().then(() => { if (!pageKey()) renderList(); });
     if (S.status !== 'ok') { $('#app').innerHTML = `<div class="empty">${S.status === 'error' ? 'Could not load data: ' + esc(S.error) : 'Fetching first prices…'}</div>`; setTimeout(load, 3000); return; }
     renderChrome();
+    if (first) loadDec().then(() => { if (!pageKey()) renderList(); });
     const h = pageKey();
     if (first || !prev || prev.status !== 'ok' || !h) route();   // the list redraws
     else refreshDetail(prev);   // a coin page stays put; only its price, change and chart move
