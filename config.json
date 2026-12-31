@@ -139,23 +139,59 @@
     "minPoolVolumeUsd": 25000,
     "maxPagesPerNetwork": 5,
     "keylessMaxPages": 2,
-    "networks": ["ethereum", "solana", "bsc", "base", "arbitrum", "polygon", "avalanche", "optimism", "tron", "sui", "hyperevm", "sonic", "aptos", "ton", "mantle", "unichain", "linea", "zksync"]
+    "networks": [
+      "ethereum",
+      "solana",
+      "bsc",
+      "base",
+      "arbitrum",
+      "polygon",
+      "avalanche",
+      "optimism",
+      "tron",
+      "sui",
+      "hyperevm",
+      "sonic",
+      "aptos",
+      "ton",
+      "mantle",
+      "unichain",
+      "linea",
+      "zksync"
+    ]
   },
   "exchangeCheck": {
     "_note": "A report only (nothing on the site changes): every sampleMinutes, the order books of these coins on each exchange, compared with the volume each exchange reports. An exchange reporting far more trading per dollar of orders than the typical exchange is probably inflating its volume. See /api/exchange-check and the stats page.",
     "enabled": true,
     "sampleMinutes": 30,
     "keepHours": 48,
-    "coins": ["BTC", "ETH", "SOL", "XRP", "DOGE"]
+    "coins": [
+      "BTC",
+      "ETH",
+      "SOL",
+      "XRP",
+      "DOGE"
+    ]
+  },
+  "coinMarketCap": {
+    "_note": "CoinMarketCap as the third referee next to CoinGecko and CoinPaprika (free Basic plan; set COINMARKETCAP_API_KEY on the hosting service). Its top `limit` coins every everyMinutes: 2,000 coins cost 10 credits, so every 2 hours uses about 3,600 of the plan's 15,000 a month.",
+    "enabled": true,
+    "everyMinutes": 120,
+    "limit": 2000
+  },
+  "chainSupply": {
+    "_note": "Total supply read straight from the blockchains (each chain's own public connection; Solana through Helius with HELIUS_API_KEY), for tokens on a single chain, every everyHours. A circulating figure above the blockchain's total is lowered to it.",
+    "enabled": true,
+    "everyHours": 6
   },
   "backups": {
-    "_note": "Where TrueCap has no figure of its own for a top-250 coin. Price (coins no live stream covers): TrueCap's volume-weighted average across the exchanges' price lists (at least minListVolumeUsd of trading a day, and within maxListPriceDiffPct of CoinGecko's price), then CoinPaprika's (within maxPriceDiffPct), then CoinGecko's. Circulating supply (coins without TrueCap's own figure): CoinPaprika's when it's within maxSupplyDiffPct of CoinGecko's, otherwise CoinGecko's (listed in the self-check report). Volume: see volume.coinMinShare. coinPaprika: false turns CoinPaprika off as a backup.",
+    "_note": "Where TrueCap has no figure of its own for a top-250 coin. Price (coins no live stream covers): TrueCap's volume-weighted average across the exchanges' price lists (at least minListVolumeUsd of trading a day, and within maxListPriceDiffPct of CoinGecko's price), then CoinPaprika's, then CoinMarketCap's (each within maxPriceDiffPct), then CoinGecko's. Circulating supply (coins without TrueCap's own figure): the figure two of the three referees (CoinGecko, CoinPaprika, CoinMarketCap) agree on within agreePct; if none agree, the middle one, marked as disputed. Volume: see volume.coinMinShare. coinPaprika: false turns CoinPaprika off as a referee.",
     "enabled": true,
     "coinPaprika": true,
     "minListVolumeUsd": 5000,
     "maxListPriceDiffPct": 5,
     "maxPriceDiffPct": 10,
-    "maxSupplyDiffPct": 10
+    "agreePct": 2
   },
   "coinPages": {
     "_note": "Coin pages for the full-tier coins. source: \"truecap\" = TrueCap's own: the About section from coin-info.json (short descriptions and checked links written for TrueCap), otherwise CoinPaprika's (otherwise CoinGecko's, while coinGeckoFallback is on); markets from the exchanges TrueCap reads; all-time high/low and 30-day/1-year change from TrueCap's price history, with CoinPaprika's where it doesn't reach. \"coingecko\" = the old CoinGecko pages. chartFallback: for coins no exchange trades, \"coinpaprika\" (daily prices) or \"coingecko\".",

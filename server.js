@@ -150,50 +150,86 @@ const SUP = config.supply || {};
 const BK = config.backups || {};
 const paprikaOf = (c) => (BK.coinPaprika !== false && listed && listed.paprikaFor ? listed.paprikaFor(c.id) : null);
 const within = (a, b, pct) => a > 0 && b > 0 && Math.abs(a / b - 1) * 100 <= pct;
-const ownSupply = SUP.enabled === false ? null : require('./lib/own-supply')({ fetchImpl, cfg: SUP });
-// Use TrueCap's figure in place of CoinGecko's (unless supply.mode is "check", the coin is in
-// supply.useCoinGecko, or the two differ by more than supply.maxDiffPct, which usually means
-// they count "circulating" differently: then CoinGecko's stays and the self-check lists it).
-// CoinPaprika's circulating supply (its market cap / its price), used when it's within backups.maxSupplyDiffPct
-// of CoinGecko's. When they disagree more, one of them counts "circulating" differently (or is wrong), so
-// CoinGecko's stays and the coin is listed in the self-check report.
-function paprikaSupply(c) {
-  const t = paprikaOf(c);
-  const cp = t && t.price > 0 && t.cap > 0 ? t.cap / t.price : null;
-  if (!cp) return;
-  const cg = c.circulating_supply;
-  c.cgCirculating = cg; c.cpCirculating = cp;
-  if (cg > 0 && !within(cp, cg, BK.maxSupplyDiffPct ?? 10)) { c.supplySource = 'CoinGecko'; c.supplyDisagrees = true; return; }
-  c.circulating_supply = cp; c.supplySource = 'CoinPaprika';
-  if (c.current_price > 0) c.market_cap = c.current_price * cp;
-  if (c.total_supply != null && c.total_supply < cp) c.total_supply = cp;
+const ownSupply = SUP.enabled === false ? null : require('./lib/own-supply')({ fetchImpl, cfg: SUP, heliusKey: process.env.HELIUS_API_KEY || '' });
+// CoinMarketCap: the third referee next to CoinGecko and CoinPaprika (lib/cmc.js; COINMARKETCAP_API_KEY).
+const CMC = config.coinMarketCap || {};
+const cmc = CMC.enabled === false || process.argv.includes('--check') ? null : require('./lib/cmc')({ fetchImpl, key: process.env.COINMARKETCAP_API_KEY || (MOCK ? 'demo' : ''), cfg: CMC });
+const cmcOf = (c) => (cmc ? cmc.get(c.id) : null);
+// Each coin's contract addresses (token-addresses.json), re-read when the file changes.
+let addrCache = { at: 0, coins: {} };
+function tokenAddresses() {
+  try { const f = path.join(ROOT, 'token-addresses.json'), st = fs.statSync(f); if (st.mtimeMs !== addrCache.at) addrCache = { at: st.mtimeMs, coins: JSON.parse(fs.readFileSync(f, 'utf8')).coins || {} }; } catch { /* keep */ }
+  return addrCache.coins;
 }
+// Total supply straight from the blockchains, for single-chain tokens (lib/chain-supply.js).
+const chainSupply = config.chainSupply && config.chainSupply.enabled === false || process.argv.includes('--check') ? null
+  : require('./lib/chain-supply')({ fetchImpl, heliusKey: process.env.HELIUS_API_KEY || '', addresses: tokenAddresses, cfg: config.chainSupply || {} });
+
+// The referees' circulating supply for a coin: CoinGecko's, CoinPaprika's (its market cap / its price) and CoinMarketCap's.
+function supplyOpinions(c) {
+  const t = paprikaOf(c), k = cmcOf(c);
+  return [['CoinGecko', c.circulating_supply], ['CoinPaprika', t && t.price > 0 && t.cap > 0 ? t.cap / t.price : null], ['CoinMarketCap', k && k.circulating > 0 ? k.circulating : null]].filter(([, v]) => v > 0);
+}
+// The figure most referees agree on (within pct of each other): two or more agreeing -> their middle value;
+// only one referee has a figure -> that one; none agree -> the middle of the three, marked as disputed.
+function consensus(ops, pct) {
+  if (!ops.length) return null;
+  if (ops.length === 1) return { value: ops[0][1], agree: [ops[0][0]], alone: true };
+  let best = null;
+  for (const [, v] of ops) { const g = ops.filter(([, w]) => within(w, v, pct)); if (!best || g.length > best.length) best = g; }
+  const mid = (a) => { const b = a.map((x) => x[1]).sort((x, y) => x - y); return b.length % 2 ? b[(b.length - 1) / 2] : (b[b.length / 2 - 1] + b[b.length / 2]) / 2; };
+  if (best.length >= 2) return { value: mid(best), agree: best.map((x) => x[0]) };
+  const sorted = [...ops].sort((a, b) => a[1] - b[1]), m = sorted[Math.floor(sorted.length / 2)];
+  return { value: m[1], agree: [m[0]], disputed: true };
+}
+// Circulating supply for each top-250 coin:
+//   1. TrueCap's own figure (lib/own-supply.js), unless it's more than supply.maxDiffPct from the referees'
+//      figure (that usually means a different idea of "circulating"; then the referees' figure is used)
+//   2. otherwise the referees' figure (two of three agreeing within backups.agreePct, default 2%)
+// Then the blockchain's total supply, where TrueCap reads it, checks the result: a circulating figure above
+// the total is lowered to it, and the total and fully diluted value use the blockchain's figure.
 function applySupply(coins) {
-  if (!ownSupply) { for (const c of coins) if (!c.isXbt) paprikaSupply(c); return; }
   for (const c of coins) {
-    const f = ownSupply.get(c.id);
     if (c.isXbt) continue;
-    if (!f) { paprikaSupply(c); continue; }
-    const cg = c.circulating_supply;
-    c.cgCirculating = cg; c.ownSupply = f.supply; c.ownSupplySource = f.source;
-    c.supplyDiffPct = cg > 0 ? (f.supply / cg - 1) * 100 : null;
-    const far = SUP.maxDiffPct != null && c.supplyDiffPct != null && Math.abs(c.supplyDiffPct) > SUP.maxDiffPct;
-    if (SUP.mode === 'check' || (SUP.useCoinGecko || []).includes(c.id) || far) { c.supplySource = 'CoinGecko'; continue; }
-    c.circulating_supply = f.supply; c.supplySource = 'TrueCap';
-    if (c.current_price > 0) c.market_cap = c.current_price * f.supply;
-    if (c.total_supply != null && c.total_supply < f.supply) c.total_supply = f.supply;
+    const ops = supplyOpinions(c), cs = consensus(ops, BK.agreePct ?? 2);
+    c.supplyOpinions = Object.fromEntries(ops.map(([k, v]) => [k, Math.round(v)]));
+    c.cgCirculating = c.circulating_supply;
+    const f = ownSupply && ownSupply.get(c.id);
+    let used = false;
+    if (f) {
+      const ref = cs ? cs.value : c.circulating_supply;
+      c.ownSupply = f.supply; c.ownSupplySource = f.source;
+      c.supplyDiffPct = ref > 0 ? (f.supply / ref - 1) * 100 : null;
+      const far = SUP.maxDiffPct != null && c.supplyDiffPct != null && Math.abs(c.supplyDiffPct) > SUP.maxDiffPct;
+      if (!(SUP.mode === 'check' || (SUP.useCoinGecko || []).includes(c.id) || far)) { c.circulating_supply = f.supply; c.supplySource = 'TrueCap'; used = true; }
+    }
+    if (!used && cs) {
+      c.circulating_supply = cs.value; c.supplyAgree = cs.agree;
+      c.supplySource = cs.disputed ? 'Disputed' : cs.alone ? cs.agree[0] : 'Consensus';
+    }
+    const ch = chainSupply && chainSupply.get(c.id);
+    if (ch) {
+      c.chainTotal = ch.total; c.chainNetwork = ch.network;
+      if (c.circulating_supply > ch.total * 1.001) { c.circulating_supply = ch.total; c.supplyCapped = true; }
+      if (c.total_supply == null || !within(c.total_supply, ch.total, 1)) c.total_supply = ch.total;
+    }
+    if (c.current_price > 0 && c.circulating_supply > 0) c.market_cap = c.current_price * c.circulating_supply;
+    if (c.total_supply != null && c.total_supply < c.circulating_supply) c.total_supply = c.circulating_supply;
+    if (c.current_price > 0) c.fully_diluted_valuation = c.max_supply ? c.current_price * c.max_supply : c.total_supply ? c.current_price * c.total_supply : c.fully_diluted_valuation;
   }
 }
 function supplyCheck() {
   if (!ownSupply) return null;
-  const rows = (snapshot.coins || []).filter((c) => c.ownSupply).map((c) => ({ id: c.id, truecap: Math.round(c.ownSupply), coinGecko: Math.round(c.cgCirculating), diffPct: c.supplyDiffPct != null ? +c.supplyDiffPct.toFixed(2) : null, used: c.supplySource, source: c.ownSupplySource }));
+  const rows = (snapshot.coins || []).filter((c) => c.ownSupply).map((c) => ({ id: c.id, truecap: Math.round(c.ownSupply), coinGecko: Math.round(c.cgCirculating), vsRefereesPct: c.supplyDiffPct != null ? +c.supplyDiffPct.toFixed(2) : null, used: c.supplySource, source: c.ownSupplySource }));
   const errors = Object.entries(ownSupply.all()).filter(([, f]) => f.error).map(([id, f]) => ({ id, error: f.error }));
   const cs = snapshot.coins || [];
-  const coinPaprika = { using: cs.filter((c) => c.supplySource === 'CoinPaprika').length, maxDiffPct: BK.maxSupplyDiffPct ?? 10,
-    disagreeWithCoinGecko: cs.filter((c) => c.supplyDisagrees).map((c) => ({ id: c.id, coinPaprika: Math.round(c.cpCirculating), coinGecko: Math.round(c.cgCirculating), diffPct: +((c.cpCirculating / c.cgCirculating - 1) * 100).toFixed(1) })) };
+  const referees = { agreePct: BK.agreePct ?? 2, coinMarketCap: cmc ? { matched: cmc.matchedCount(), error: cmc.error() || undefined, creditsToday: cmc.credits().used } : 'turned off',
+    disputed: cs.filter((c) => c.supplySource === 'Disputed').map((c) => ({ id: c.id, opinions: c.supplyOpinions, used: Math.round(c.circulating_supply) })),
+    cappedAtBlockchainTotal: cs.filter((c) => c.supplyCapped).map((c) => ({ id: c.id, total: Math.round(c.chainTotal), network: c.chainNetwork })) };
+  const chain = chainSupply ? { read: Object.values(chainSupply.all()).filter((f) => f.total > 0).length, errors: Object.entries(chainSupply.all()).filter(([, f]) => f.error && !(f.total > 0)).map(([id, f]) => ({ id, network: f.network, error: f.error })) } : 'turned off';
   const sources = cs.reduce((m, c) => { if (!c.isXbt) { const k = c.supplySource || 'CoinGecko'; m[k] = (m[k] || 0) + 1; } return m; }, {});
-  return { mode: SUP.mode || 'use', maxDiffPct: SUP.maxDiffPct ?? null, sources, coinPaprika, coins: rows.length, usingTrueCap: rows.filter((r) => r.used === 'TrueCap').length,
-    over2pct: rows.filter((r) => r.diffPct != null && Math.abs(r.diffPct) > 2).sort((a, b) => Math.abs(b.diffPct) - Math.abs(a.diffPct)), all: rows, errors };
+  return { mode: SUP.mode || 'use', maxDiffPct: SUP.maxDiffPct ?? null, sources, referees, blockchainTotals: chain, coins: rows.length, usingTrueCap: rows.filter((r) => r.used === 'TrueCap').length,
+    over2pct: rows.filter((r) => r.vsRefereesPct != null && Math.abs(r.vsRefereesPct) > 2).sort((a, b) => Math.abs(b.vsRefereesPct) - Math.abs(a.vsRefereesPct)), all: rows, errors };
 }
 
 // The listed tier: CoinPaprika's top 2,000 beyond the full-tier coins (see lib/listed.js).
@@ -602,6 +638,8 @@ function backupPrice(c) {
   if (lp && lp.volume >= (BK.minListVolumeUsd || 5000) && within(lp.price, c.current_price, BK.maxListPriceDiffPct ?? 5)) return { price: lp.price, src: 'Exchange lists' };
   const t = paprikaOf(c);
   if (t && within(t.price, c.current_price, BK.maxPriceDiffPct ?? 10)) return { price: t.price, src: 'CoinPaprika' };
+  const k = cmcOf(c);
+  if (k && within(k.price, c.current_price, BK.maxPriceDiffPct ?? 10)) return { price: k.price, src: 'CoinMarketCap' };
   return null;
 }
 function applyOwn(coins) {
@@ -666,8 +704,8 @@ function volumeCheck() {
       byNetwork: Object.fromEntries(Object.entries(d.byNetwork).map(([k, n]) => [k, { pools: n.pools, volume: Math.round(n.volume), error: n.error }])),
       topCoins: Object.entries(d.coins).sort((a, b) => b[1] - a[1]).slice(0, 25).map(([id, v]) => ({ id, dexVolume: Math.round(v) })) } : { error: dex.error() || 'first read not finished yet' }; })() : 'turned off',
     eachCoinShown: (snapshot.coins || []).reduce((m, c) => { if (!c.isXbt) m[c.volumeSource] = (m[c.volumeSource] || 0) + 1; return m; }, {}),
-    eachCoinRule: `TrueCap's count when it's ${VOL.coinMinShare ?? 0.25}x to ${VOL.coinMaxShare ?? 3}x CoinPaprika's (or CoinGecko's); otherwise CoinPaprika's, then CoinGecko's`,
-    tooHigh: (snapshot.coins || []).filter((c) => c.ownVolume && c.volumeSource !== 'TrueCap' && c.ownVolume > (c.cpVolume || c.cgVolume) * (VOL.coinMaxShare ?? 3)).map((c) => ({ id: c.id, truecap: Math.round(c.ownVolume), backup: Math.round(c.cpVolume || c.cgVolume) })).slice(0, 30),
+    eachCoinRule: `TrueCap's count (exchanges + DEX pools) when it's ${VOL.coinMinShare ?? 0.25}x to ${VOL.coinMaxShare ?? 3}x the referees' figure (the middle of CoinGecko's, CoinPaprika's and CoinMarketCap's); otherwise the referees' figure`,
+    tooHigh: (snapshot.coins || []).filter((c) => c.ownVolume && c.volumeSource !== 'TrueCap' && c.ownVolume > c.total_volume * (VOL.coinMaxShare ?? 3)).map((c) => ({ id: c.id, truecap: Math.round(c.ownVolume), shown: Math.round(c.total_volume), shownFrom: c.volumeSource })).slice(0, 30),
     onlyKnownCoins: v.onlyKnownCoins, knownCoins: v.knownCoins, leftOutUnknownTokens: { pairs: v.unknownPairs, volume: Math.round(v.unknownUsd) },
     skippedPairs: v.skippedPairs, unpricedPairs: v.unpricedPairs, quoteRates: v.quoteRates,
   };
@@ -729,12 +767,15 @@ async function refresh() {
   for (const c of coins) {
     if (c.isXbt) continue;
     c.cgVolume = c.total_volume;
-    const t = paprikaOf(c), cpv = t && t.volume > 0 ? t.volume : null;
+    const t = paprikaOf(c), cpv = t && t.volume > 0 ? t.volume : null, k = cmcOf(c), cmv = k && k.volume > 0 ? k.volume : null;
     const dv = dexVolume(), dexv = dv ? dv.coins[c.id] || 0 : 0;
-    const ref = cpv || c.total_volume, own = ov ? (ov.coins[c.id] || 0) + dexv : 0;
-    c.ownVolume = own || null; c.cpVolume = cpv; c.dexVolume = dexv || null;
+    // the referees' figure: the middle of CoinGecko's, CoinPaprika's and CoinMarketCap's
+    const refs = [['CoinGecko', c.total_volume], ['CoinPaprika', cpv], ['CoinMarketCap', cmv]].filter(([n, v]) => v > 0 && (n !== 'CoinPaprika' || BK.coinPaprika !== false)).sort((a, b) => a[1] - b[1]);
+    const refPick = refs.length ? refs[Math.floor((refs.length - 1) / 2)] : null, ref = refPick ? refPick[1] : 0;
+    const own = ov ? (ov.coins[c.id] || 0) + dexv : 0;
+    c.ownVolume = own || null; c.cpVolume = cpv; c.cmcVolume = cmv; c.dexVolume = dexv || null;
     if (own > 0 && (!(ref > 0) || (own >= ref * lo && own <= ref * hi))) { c.total_volume = own; c.volumeSource = 'TrueCap'; }
-    else if (cpv && BK.coinPaprika !== false) { c.total_volume = cpv; c.volumeSource = 'CoinPaprika'; }
+    else if (refPick) { c.total_volume = refPick[1]; c.volumeSource = refPick[0]; }
     else c.volumeSource = 'CoinGecko';
   }
   if (relayLive) relayLive.update();
@@ -770,6 +811,7 @@ async function refresh() {
   const listedCoins = listed ? listed.build(coins, ((volume && volume.get()) || {}).extra) : [];
   if (listedCoins.length) [...coins, ...listedCoins].sort((a, b) => (b.market_cap || 0) - (a.market_cap || 0)).forEach((c, i) => { c.rank = i + 1; });
 
+  if (cmc) cmc.match(coins, (id) => tokenAddresses()[id] || []);
   // CoinGecko's total volume counts each trade once; XBT's markets are added on top.
   const g = global && global.data;
   cgVolume = g ? { total: g.total_volume[vs], at: Date.now() } : cgVolume;
@@ -807,6 +849,8 @@ async function loop() {
         if (Object.keys(m).length) live.setMarkets('binance', m);
       }).catch((e) => console.error('Volume count failed:', e.message)); setTimeout(runVol, MOCK ? 5e3 : 45e3); setInterval(runVol, (VOL.everySeconds || 120) * 1000).unref(); }
       if (paprika) { setTimeout(paprika.run, MOCK ? 1e3 : 10e3); setInterval(paprika.run, 60e3).unref(); }
+      if (cmc) { setTimeout(() => cmc.run(), MOCK ? 3e3 : 15e3); setInterval(() => cmc.run(), 10 * 60e3).unref(); }
+      if (chainSupply) { const runChain = () => chainSupply.run((snapshot.coins || []).filter((c) => !c.isXbt).map((c) => c.id)).catch((e) => console.error('Blockchain supply failed:', e.message)); setTimeout(runChain, MOCK ? 25e3 : 4 * 60e3); setInterval(runChain, 30 * 60e3).unref(); }
       if (depth) { const runDepth = () => depth.run().catch((e) => console.error('Exchange check failed:', e.message)); setTimeout(runDepth, MOCK ? 15e3 : 3 * 60e3); setInterval(runDepth, (XC.sampleMinutes ?? 30) * 60e3).unref(); }
       if (volumeDays) { setTimeout(() => volumeDays.sample(), MOCK ? 30e3 : 10 * 60e3); setInterval(() => volumeDays.sample(), 60 * 60e3).unref(); }
       if (dex) {
@@ -870,6 +914,10 @@ function health() {
   if (paprika) add('Main data', 'CoinPaprika list (backups and coins beyond the top 250)', paprika.at() && now - paprika.at() < 30 * 60e3 && !paprika.error(),
     paprika.at() ? 'Last updated ' + ago(paprika.at()) + (paprika.error() ? '. Error: ' + paprika.error() : '') : (paprika.error() || 'Not loaded yet'), 'Backups and the listed tier stop updating');
 
+  if (cmc) add('Main data', 'CoinMarketCap list (third referee)', cmc.hasKey && cmc.at() && now - cmc.at() < 4 * 36e5 && !cmc.error() || (warmingUp && cmc.hasKey && !cmc.error()),
+    !cmc.hasKey ? 'No key: add COINMARKETCAP_API_KEY in Render' : cmc.at() ? `Last updated ${ago(cmc.at())}, ${cmc.matchedCount()} of the top 250 matched${cmc.error() ? '. Error: ' + cmc.error() : ''}` : (cmc.error() || 'Not loaded yet'), 'Supply and backups use two referees instead of three');
+  if (chainSupply) { const all = Object.values(chainSupply.all()), okN = all.filter((f) => f.total > 0).length, bad = all.filter((f) => f.error && !(f.total > 0));
+    add('Supply', `Blockchain total supply (${okN} tokens)`, !all.length ? true : okN > 0 && bad.length <= Math.max(3, all.length * 0.2), all.length ? `${okN} read${bad.length ? `, ${bad.length} failed (${[...new Set(bad.map((f) => f.network + ': ' + f.error))].slice(0, 3).join('; ')})` : ''}` : 'First read not finished yet', 'Total supply falls back to the referees'); }
   // Live prices
   if (live) for (const [k, st] of Object.entries(live.status)) {
     const name = { nonkyc: 'NonKYC (XBT)', gate: 'Gate.io' }[k] || k[0].toUpperCase() + k.slice(1);

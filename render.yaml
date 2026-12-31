@@ -24,6 +24,10 @@ services:
         sync: false          # the same password as the helper's RELAY_KEY
       - key: DEXPAPRIKA_KEY
         sync: false          # free DexPaprika key (decentralized-exchange volume every 30 min instead of every 2 hours)
+      - key: COINMARKETCAP_API_KEY
+        sync: false          # free CoinMarketCap key (the third referee)
+      - key: HELIUS_API_KEY
+        sync: false          # free Helius key (Solana supply read from the blockchain)
     disk:
       name: truecap-data
       mountPath: /var/data

@@ -140,6 +140,14 @@ Each coin's volume includes its trading on DEXs such as Uniswap, PancakeSwap, Or
 - **The site's total volume** still uses DefiLlama's figure for all DEXs, which covers every DEX, including small ones.
 - **Self-check report:** `volume.dex` shows pools used, pools left out as fake, unmatched pools and each blockchain's total.
 
+### Three referees, and the blockchain as a check
+CoinGecko, CoinPaprika and CoinMarketCap (free Basic plan, `COINMARKETCAP_API_KEY`) act as referees, not as the answer:
+- **Circulating supply:** TrueCap's own figure where it has one (unless it's more than `supply.maxDiffPct` from the referees). Otherwise the figure at least two of the three referees agree on within 2% (`backups.agreePct`). If none agree, the middle figure is used and the coin page says the referees disagree and shows all three; the self-check report lists these (`supply.referees.disputed`).
+- **Total supply from the blockchain:** for tokens on a single chain, TrueCap reads `totalSupply()` from the token's contract through each chain's own public connection (Ethereum, BNB Chain, Base, Arbitrum, Polygon, Avalanche, Optimism) and, with `HELIUS_API_KEY`, Solana's. A circulating figure higher than what exists is lowered to it. Tokens on several chains are skipped, because adding bridged copies double-counts. Solana's own circulating supply also comes from the network itself (through Helius).
+- **Volume reference:** the middle of the three referees' figures.
+- **Price backup:** TrueCap's exchange lists, then CoinPaprika, then CoinMarketCap, then CoinGecko.
+- **Why not Etherscan:** its free plan is for personal and research use, and no longer covers BNB Chain, Base, Optimism or Avalanche, so TrueCap asks the blockchains directly instead.
+
 ### Backups (where TrueCap has no figure of its own)
 For the top 250, in this order (`backups` in config.json):
 - **Price**, for coins no live stream covers: TrueCap's volume-weighted average across the price lists of the 28 exchanges it reads (every 2 minutes, at least $5,000 of trading a day, and within 5% of CoinGecko's price); then CoinPaprika's (every 10 minutes, within 10%); then CoinGecko's. The closeness checks keep out a different token with the same ticker. % changes and charts then come from TrueCap's own price history, as for the other coins.
@@ -314,7 +322,7 @@ Set on Render as the environment variable `COINGECKO_API_KEY`. The site works ou
 | `xbt.candles.dailyUrl` | Where daily XBT candles come from (xbt.live) |
 | `xbt.logoUrl` | Where the XBT logo is downloaded from |
 
-**Environment variables** (set on Render): `COINGECKO_API_KEY`; `STATS_PASSWORD`, which turns on the /stats page; `RELAY_URL` and `RELAY_KEY`, which connect the Frankfurt helper; `DEXPAPRIKA_KEY`, a free DexPaprika key for decentralized-exchange volume every 30 minutes (without it, every 2 hours); `DATA_DIR`, the folder for price history (XBT's and every coin's), visitor stats and the logo (`/var/data`, a persistent disk); and `PORT`.
+**Environment variables** (set on Render): `COINGECKO_API_KEY`; `STATS_PASSWORD`, which turns on the /stats page; `RELAY_URL` and `RELAY_KEY`, which connect the Frankfurt helper; `COINMARKETCAP_API_KEY` (free Basic plan, the third referee); `HELIUS_API_KEY` (free, Solana supply); `DEXPAPRIKA_KEY`, a free DexPaprika key for decentralized-exchange volume every 30 minutes (without it, every 2 hours); `DATA_DIR`, the folder for price history (XBT's and every coin's), visitor stats and the logo (`/var/data`, a persistent disk); and `PORT`.
 
 ---
 
@@ -359,6 +367,8 @@ token-addresses.json   each coin's contract addresses on each blockchain (for DE
 lib/dex.js             decentralized-exchange volume from DexPaprika's pool lists
 lib/depth.js           the exchange check (order-book depth vs reported volume)
 lib/volume-days.js     the daily record of each coin's volume on each exchange
+lib/cmc.js             CoinMarketCap, the third referee
+lib/chain-supply.js    total supply read from the blockchains
 relay.js               the Frankfurt helper (a separate small service)
 render.yaml            Render settings for both services
 lib/history.js         TrueCap's own price history for every coin
