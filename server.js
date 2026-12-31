@@ -888,16 +888,23 @@ function eligibilityData() {
     const ex = (v && v.coinExchanges && v.coinExchanges[key]) || {};
     const per = days.map((d) => d.coins[key]).filter(Boolean);
     const avg7 = per.length ? per.reduce((a, c) => a + sum(c.ex) + (c.dex || 0), 0) / per.length : null;
+    // trading venues: exchanges with at least $10K a day, plus each real DEX pool (averaged over the recorded days)
+    const venues7 = per.length ? per.reduce((a, c) => a + Object.values(c.ex).filter((u) => u >= 10000).length + (c.pools || 0), 0) / per.length : null;
     return { ...base, today: { exchanges: Object.fromEntries(Object.entries(ex).filter(([, u]) => u >= 1000).map(([k, u]) => [k, Math.round(u)])), dex: Math.round((dv && dv.coins[base.id]) || 0), pools: ((dv && dv.pools[base.id]) || []).length },
-      avg7: avg7 != null ? Math.round(avg7) : null, daysRecorded: per.length };
+      avg7: avg7 != null ? Math.round(avg7) : null, venues7: venues7 != null ? +venues7.toFixed(1) : null, daysRecorded: per.length };
   };
+  // CoinMarketCap's "date added" as the coin's age (CoinPaprika's list doesn't carry one); coins beyond
+  // the top 250 are matched to CoinMarketCap's list by ticker with a market cap within 3x.
+  const cmBySym = {};
+  for (const k of cmc ? cmc.list() : []) (cmBySym[k.symbol] = cmBySym[k.symbol] || []).push(k);
+  const cmFor = (sym, cap) => { let best = null, d = Infinity; for (const k of cmBySym[String(sym).toUpperCase()] || []) { const x = Math.abs(Math.log((k.cap || 1) / (cap || 1))); if (x < d) { d = x; best = k; } } return best && d < Math.log(3) ? best : null; };
   const full = (snapshot.coins || []).filter((c) => !c.isXbt).map((c) => {
-    const t = paprikaOf(c), cats = (info[c.id] && info[c.id].categories) || [];
+    const t = paprikaOf(c), cats = (info[c.id] && info[c.id].categories) || [], k = cmcOf(c);
     return row(c.id, { id: c.id, tier: 'top', rank: c.rank, name: c.name, symbol: c.symbol, marketCap: Math.round(c.market_cap || 0), volumeShown: Math.round(c.total_volume || 0), volumeSource: c.volumeSource,
-      firstData: (t && t.firstData) || null, tokenized: cats.some((k) => TOKENIZED_CAT.test(k)) || TOKENIZED_NAME.test(c.name), categories: cats });
+      firstData: (k && k.added) || (t && t.firstData) || null, onCmc: !!k, onPaprika: !!t, tokenized: cats.some((x) => TOKENIZED_CAT.test(x)) || TOKENIZED_NAME.test(c.name), categories: cats });
   });
   const lst = (snapshot.listed || []).map((c) => row('paprika:' + c.pid, { id: c.id, tier: 'listed', rank: c.rank, name: c.name, symbol: c.symbol, marketCap: Math.round(c.market_cap || 0), volumeShown: Math.round(c.total_volume || 0), volumeSource: c.volumeSource,
-    firstData: c.firstData || null, tokenized: TOKENIZED_NAME.test(c.name) }));
+    firstData: (cmFor(c.symbol, c.market_cap) || {}).added || c.firstData || null, onCmc: !!cmFor(c.symbol, c.market_cap), onPaprika: true, tokenized: TOKENIZED_NAME.test(c.name) }));
   return { at: new Date().toISOString(), daysRecorded: volumeDays ? volumeDays.daysRecorded() : 0, exchangeNames: exchangeList.names, coins: [...full, ...lst] };
 }
 
@@ -1433,7 +1440,7 @@ function servePage(res, pathname) {
 // Every page address for search engines: the list, XBT, and every coin.
 function sitemap() {
   const day = new Date().toISOString().slice(0, 10);
-  const urls = ['/', '/xbt', ...allListedCoins().filter((c) => !c.isXbt).map((c) => '/coin/' + c.id)];
+  const urls = ['/', '/xbt', '/how-it-works', ...allListedCoins().filter((c) => !c.isXbt).map((c) => '/coin/' + c.id)];
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `<url><loc>${SITE_URL}${attr(u)}</loc><lastmod>${day}</lastmod><changefreq>${u === '/' ? 'hourly' : 'daily'}</changefreq></url>`).join('\n')}\n</urlset>\n`;
 }
 
@@ -1441,6 +1448,7 @@ function serve() {
   http.createServer((req, res) => {
     const url = new URL(req.url, 'http://x');
     if (url.pathname === '/' || url.pathname === '/index.html' || url.pathname === '/xbt' || url.pathname.startsWith('/coin/')) return servePage(res, url.pathname === '/index.html' ? '/' : url.pathname);
+    if (url.pathname === '/how-it-works') return fs.readFile(path.join(ROOT, 'public', 'how-it-works.html'), (err, buf) => send(res, err ? 404 : 200, err ? 'not found' : buf, 'text/html; charset=utf-8'));
     if (url.pathname === '/sitemap.xml') return send(res, 200, sitemap(), 'application/xml; charset=utf-8');
     if (url.pathname === '/api/hit' && req.method === 'POST') {
       let body = '';
