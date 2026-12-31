@@ -113,6 +113,18 @@ tr.mkmore[hidden]{display:none}
 .note h3{margin:0 0 6px;font-size:14px}
 .note p{margin:6px 0}
 .dec-badge{display:inline-block;min-width:30px;text-align:center;font-weight:700;font-size:12px;padding:2px 7px;border-radius:6px;background:var(--bg2);border:1px solid var(--line)}
+.fixit{margin:12px 2px 0;font-size:12px;color:var(--muted)}
+.linkbtn{background:none;border:0;padding:0;color:inherit;font:inherit;text-decoration:underline;cursor:pointer}
+.fixbg{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:50;display:flex;align-items:center;justify-content:center;padding:14px}
+.fixbox{background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:14px;max-width:480px;width:100%;max-height:92vh;overflow:auto;padding:18px 18px 16px;box-shadow:0 10px 40px rgba(0,0,0,.3)}
+.fixbox h3{margin:0 0 4px;font-size:17px}.fixbox p.k{margin:0 0 12px;color:var(--muted);font-size:12.5px}
+.fixbox label{display:block;font-size:12.5px;font-weight:600;margin:10px 0 4px}
+.fixbox input,.fixbox select,.fixbox textarea{width:100%;box-sizing:border-box;font:inherit;font-size:14px;color:var(--fg);background:var(--bg2);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.fixbox textarea{min-height:110px;resize:vertical}
+.fixbox .row{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
+.fixbox button.go{background:var(--fg);color:var(--bg);border:0;border-radius:8px;padding:9px 16px;font-weight:700;cursor:pointer}
+.fixbox button.no{background:none;border:1px solid var(--line);color:var(--fg);border-radius:8px;padding:9px 14px;cursor:pointer}
+.fixbox .err{color:var(--down);font-size:12.5px;margin-top:8px}.fixbox .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 .dec{margin-top:14px;border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:var(--bg2);font-size:13px}
 .dec h3{margin:0 0 4px;font-size:14px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .dec .tot{font-size:22px;font-weight:800}
@@ -603,6 +615,52 @@ function resourcesHtml(X) {
 }
 
 // ---------- decentralization (coin pages) ----------
+// "Suggest a correction": a small form on coin pages. What's sent goes to the site owner's private stats
+// page for review; nothing changes on the site by itself.
+const FIX_TOPICS = ['Price', 'Market cap or supply', 'Volume or markets', 'Description or links', 'Decentralization score', 'Listing', 'Other'];
+const fixLine = () => `<p class="fixit">See something wrong or out of date? <button class="linkbtn" data-fix="">Suggest a correction</button></p>`;
+function openFix(topic) {
+  const h = pageKey(), id = h === 'xbt' ? 'bitcoin-blake2b' : h.startsWith('coin-') ? h.slice(5) : '';
+  const c = id ? findCoin(id) : null;
+  const name = c ? c.name : (id || 'TrueCap');
+  const bg = document.createElement('div'); bg.className = 'fixbg';
+  bg.innerHTML = `<form class="fixbox" role="dialog" aria-modal="true" aria-label="Suggest a correction">
+    <h3>Suggest a correction${c ? ` for ${esc(name)}` : ''}</h3>
+    <p class="k">Thanks for helping keep ${esc(S.siteName || 'TrueCap')} accurate. Every suggestion is read by a person and checked against a source before anything changes. Please don't include passwords or other private information.</p>
+    <label for="fx-t">What is it about?</label>
+    <select id="fx-t">${FIX_TOPICS.map((t) => `<option${t === (topic || 'Other') ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select>
+    <label for="fx-x">What's wrong, and what should it say?</label>
+    <textarea id="fx-x" maxlength="2000" required placeholder="For example: the circulating supply should be about 1.2 billion, not 2.4 billion."></textarea>
+    <label for="fx-s">Source (a link that shows it), optional but very helpful</label>
+    <input id="fx-s" type="url" maxlength="500" placeholder="https://">
+    <label for="fx-c">Your email or X handle, optional, only if you'd like a reply</label>
+    <input id="fx-c" maxlength="200" autocomplete="email">
+    <div class="hp" aria-hidden="true"><label>Website <input id="fx-w" tabindex="-1" autocomplete="off"></label></div>
+    <div class="err" id="fx-e" hidden></div>
+    <div class="row"><button type="button" class="no">Cancel</button><button type="submit" class="go">Send</button></div>
+  </form>`;
+  document.body.appendChild(bg);
+  const close = () => { bg.remove(); document.removeEventListener('keydown', onKey); };
+  const onKey = (e) => { if (e.key === 'Escape') close(); };
+  document.addEventListener('keydown', onKey);
+  bg.addEventListener('click', (e) => { if (e.target === bg) close(); });
+  bg.querySelector('.no').onclick = close;
+  bg.querySelector('#fx-x').focus();
+  bg.querySelector('form').onsubmit = async (e) => {
+    e.preventDefault();
+    const err = bg.querySelector('#fx-e'), btn = bg.querySelector('.go');
+    const body = { coin: id, coinName: name, topic: bg.querySelector('#fx-t').value, text: bg.querySelector('#fx-x').value, source: bg.querySelector('#fx-s').value, contact: bg.querySelector('#fx-c').value, website: bg.querySelector('#fx-w').value };
+    btn.disabled = true; btn.textContent = 'Sending…'; err.hidden = true;
+    try {
+      const r = await fetch('/api/corrections', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || !j.ok) throw new Error(j.error || 'Something went wrong. Please try again.');
+      bg.querySelector('form').innerHTML = `<h3>Thank you</h3><p class="k" style="margin-bottom:0">Your correction was sent. It will be checked against a source, and the page updated if it's right.</p><div class="row"><button type="button" class="go">Close</button></div>`;
+      bg.querySelector('.go').onclick = close;
+    } catch (x) { err.textContent = x.message; err.hidden = false; btn.disabled = false; btn.textContent = 'Send'; }
+  };
+}
+document.addEventListener('click', (e) => { const b = e.target.closest('[data-fix]'); if (b) { e.preventDefault(); openFix(b.dataset.fix); } });
 function decHtml(c) {
   if (!DEC) return '<div id="dec"></div>';
   const d = decOf(c), site = esc(S.siteName || 'TrueCap'), t = tokOf(c);
@@ -625,7 +683,7 @@ function decHtml(c) {
     ${order.map((k) => `<div class="dec-row"><div class="dec-top"><span>${esc(DEC.labels[k])} <small>(${DEC.weights[k]}%)</small></span><span style="text-align:right">${d.scores[k]}</span></div>
       <div class="dec-bar"><i style="width:${d.scores[k]}%"></i></div><p>${esc(d.notes[k])}</p></div>`).join('')}
     <details style="margin-top:8px"><summary style="cursor:pointer;font-size:12px"><u>Sources</u></summary><ul>${srcs.map(([t, u]) => `<li><a href="${esc(u)}" target="_blank" rel="noopener"><u>${esc(t)}</u></a> <span style="color:var(--muted)">${esc(host(u))}</span></li>`).join('')}</ul></details>
-    <p style="margin:8px 0 0;font-size:12px"><a href="/how-it-works#decentralization"><u>How the score works</u></a> · <a href="/?sort=dec" onclick="sortKey='dec';sortDir=-1;page=1;view='all';go('/');return false"><u>Compare all scored coins</u></a></p>
+    <p style="margin:8px 0 0;font-size:12px"><a href="/how-it-works#decentralization"><u>How the score works</u></a> · <button class="linkbtn" data-fix="Decentralization score">Suggest a correction</button> · <a href="/?sort=dec" onclick="sortKey='dec';sortDir=-1;page=1;view='all';go('/');return false"><u>Compare all scored coins</u></a></p>
   </div>`;
 }
 function fillDec(c) { loadDec().then(() => { const el = $('#dec'); if (el && pageKeyMatches(c)) el.outerHTML = decHtml(c); }); }
@@ -670,6 +728,7 @@ async function renderXbt() {
           <p>XBT kept Bitcoin's full ledger at the split. Every coin that existed on ${esc(S.global.btcLabel || 'BTC')} at block ${num(sp.forkHeight)} also exists on XBT, so its supply follows the original 21-million issuance schedule up to the current XBT block height. Listings that show a few thousand XBT in circulation miss those inherited coins.</p>
         </div>
         ${decHtml(c)}
+        ${fixLine()}
       </div>
       <div>
         <h2 style="margin:0">XBT price</h2>
@@ -688,7 +747,7 @@ async function renderXbt() {
             <td class="c-share">${m.share ? (m.share * 100).toFixed(1) + '%' : '—'}</td>
             <td class="l">${m.excluded ? `<span class="${m.skipLabel === 'Not counted' ? 'muted' : 'down'}">${esc(m.skipLabel || 'Excluded')}<span class="c-why">: ${esc(m.pausedNote ? m.pausedNote.replace(/^Paused:\s*/, '') : m.excluded)}</span></span>` : '<span class="up">Yes</span>'}</td></tr>`).join('') || '<tr><td colspan="7" class="l">No markets reachable.</td></tr>'}</tbody>
         </table></div>
-        <p style="color:var(--muted);font-size:12px">The XBT price is the volume-weighted average across these markets. Pairs quoted in SPM (the SHA-256 chain, which some sites call BTC), XMR or NEOX are converted to USD. Markets more than ${esc(String(X.outlierPct ?? 25))}% from the median price are left out. Markets with no trades in the last 24 hours, or whose price is copied from another market, are shown but not counted.</p>
+        <p style="color:var(--muted);font-size:12px">The XBT price is the volume-weighted average across these markets. Pairs quoted in SPM (the SHA-256 chain, which some sites call BTC), XMR or NEOX are converted to USD. Markets more than ${esc(String(X.outlierPct ?? 25))}% from the volume-weighted middle price are left out, so markets that barely trade can't outvote the busy ones. Markets with no trades in the last 24 hours, or whose price is copied from another market, are shown but not counted.</p>
         <div class="src">${X.sources.map((s) => `<span>${esc(s.exchange)}: ${s.ok && s.paused ? `<b class="bad">paused</b>` : s.ok ? `<b class="ok">${s.pairs} pair${s.pairs === 1 ? '' : 's'}</b>` : `<b class="bad">offline</b> <span title="${esc(s.error)}">ⓘ</span>`}</span>`).join('')}</div>
       </div>
     </div>
@@ -790,6 +849,7 @@ function renderCoin(id) {
       ${c.supplySource === 'TrueCap' ? `<p style="color:var(--muted);font-size:12px;margin:8px 2px 0">Circulating supply is ${esc(S.siteName || 'TrueCap')}'s own figure, from ${esc(c.ownSupplySource)}${c.cgCirculating ? ` (CoinGecko's: ${num(c.cgCirculating)})` : ''}.</p>` : ''}
       <div id="extra"><div class="note" style="color:var(--muted)">Loading more details…</div></div>
       ${decHtml(c)}
+      ${fixLine()}
     </div><div>
       <h2 style="margin:0">${esc(c.symbol.toUpperCase())} price</h2>
       <div id="xchart"></div>
