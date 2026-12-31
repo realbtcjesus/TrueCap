@@ -867,7 +867,11 @@ async function refresh() {
     const refPick = refs.length ? refs[Math.floor((refs.length - 1) / 2)] : null, ref = refPick ? refPick[1] : 0;
     const own = ov ? (ov.coins[c.id] || 0) + dexv : 0;
     c.ownVolume = own || null; c.cpVolume = cpv; c.cmcVolume = cmv; c.dexVolume = dexv || null;
-    if (own > 0 && (!(ref > 0) || (own >= ref * lo && own <= ref * hi))) { c.total_volume = own; c.volumeSource = 'TrueCap'; }
+    // TrueCap's own count is used while it's in line with the referees: between lo and hi times their middle
+    // figure, or (when TrueCap counts trading the others miss, such as THORChain's or Hyperliquid's built-in
+    // exchanges) up to the highest referee's figure plus half again.
+    const refMax = refs.length ? refs[refs.length - 1][1] : 0;
+    if (own > 0 && (!(ref > 0) || (own >= ref * lo && (own <= ref * hi || (dexv > 0 && own <= refMax * 1.5))))) { c.total_volume = own; c.volumeSource = 'TrueCap'; }
     else if (refPick) { c.total_volume = refPick[1]; c.volumeSource = refPick[0]; }
     else c.volumeSource = 'CoinGecko';
   }
