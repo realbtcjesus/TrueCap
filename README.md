@@ -260,7 +260,7 @@ Hosting setup, Render settings, and how the domain is connected are described in
 
 ### Traffic stats (private)
 Open **https://truecap.net/stats** to see visitors today and active now, daily visitors, page views, top pages, which websites send visitors, and phone vs computer. Choose 7 days, 30 days, 90 days or 1 year.
-- **Turning it on:** in Render, open the truecap service, go to **Environment**, and add `STATS_PASSWORD` with a password of your choice. Your browser asks for it when you open /stats; any username works. On your own computer, /stats works without a password.
+- **Turning it on:** in Render, open the truecap service, go to **Environment**, and add `STATS_PASSWORD` with a password of your choice. Opening /stats shows a sign-in form; after signing in you stay signed in for 30 days in that browser ("Sign out" at the top ends it, and changing the password signs everyone out). After 10 wrong passwords from one address, sign-in pauses for 15 minutes. On your own computer, /stats works without a password.
 - **Privacy:** no cookies. Each visitor is counted once a day using a one-way code made from a secret that changes daily, so visitors can't be followed across days, and IP addresses aren't stored. Bots and crawlers are skipped.
 - **Your own visits** aren't counted on any browser where you've opened /stats. A checkbox there turns this on or off.
 - The totals are kept in `stats.json` on the Render disk for about 400 days.

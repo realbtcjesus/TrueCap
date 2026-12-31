@@ -33,14 +33,25 @@ let charts = null; // set up once the live price streams exist (below)
 for (const sig of ['SIGTERM', 'SIGINT']) process.on(sig, () => { stats.save(); coinHistory.save(); if (charts) charts.save(); if (listed) listed.save(); process.exit(0); });
 
 // /stats is private. On a server, set STATS_PASSWORD; without it, only this computer can open it.
+// Signing in: a password form on /stats sets a cookie for 30 days (works in every browser, including
+// ones that can't show a password pop-up). The browser pop-up (Basic auth) still works too.
+// The cookie holds an expiry time and a signature made with STATS_PASSWORD, so changing the
+// password signs everyone out.
+const STATS_COOKIE = 'tc_stats', STATS_DAYS = 30;
+const statsSign = (exp) => require('crypto').createHmac('sha256', process.env.STATS_PASSWORD || '').update('stats:' + exp).digest('hex');
+const sameText = (x, y) => { const a = Buffer.from(String(x)), b = Buffer.from(String(y)); return a.length === b.length && require('crypto').timingSafeEqual(a, b); };
+function statsCookieOk(req) {
+  const m = new RegExp('(?:^|;\\s*)' + STATS_COOKIE + '=(\\d+)\\.([0-9a-f]{64})').exec(req.headers.cookie || '');
+  return !!m && Number(m[1]) > Date.now() && sameText(m[2], statsSign(m[1]));
+}
 function statsAllowed(req) {
   const pw = process.env.STATS_PASSWORD;
   if (pw) {
+    if (statsCookieOk(req)) return true;
     const m = /^Basic\s+(.+)$/i.exec(req.headers.authorization || '');
     if (!m) return false;
     const given = Buffer.from(m[1], 'base64').toString().split(':').slice(1).join(':');
-    const a = Buffer.from(given), b = Buffer.from(pw);
-    return a.length === b.length && require('crypto').timingSafeEqual(a, b);
+    return sameText(given, pw);
   }
   const ip = req.socket.remoteAddress || '';
   return !req.headers['x-forwarded-for'] && /^(::1|127\.0\.0\.1|::ffff:127\.0\.0\.1)$/.test(ip);
@@ -48,9 +59,38 @@ function statsAllowed(req) {
 function statsDenied(res) {
   if (process.env.STATS_PASSWORD) {
     res.writeHead(401, { 'www-authenticate': 'Basic realm="Site stats", charset="UTF-8"', 'content-type': 'text/plain' });
-    return res.end('Password required.');
+    return res.end('Password required. Sign in at /stats.');
   }
   return send(res, 403, 'The stats page is turned off on this server. Set STATS_PASSWORD in your hosting settings to turn it on.', 'text/plain; charset=utf-8');
+}
+// The sign-in form, and at most 10 wrong passwords per address every 15 minutes.
+const loginTries = new Map();
+const clientIp = (req) => String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
+function loginPage(res, msg = '') {
+  const html = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Site stats: sign in</title>
+<style>body{margin:0;font:15px/1.5 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:#f7f8fa;color:#0d1421;display:grid;place-items:center;min-height:100vh}
+form{background:#fff;border:1px solid #eef0f3;border-radius:14px;padding:26px 28px;width:min(340px,90vw)}h1{font-size:19px;margin:0 0 14px}
+input{width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid #d6dae1;border-radius:9px;font:inherit;margin:6px 0 14px}
+button{width:100%;padding:10px;border:0;border-radius:9px;background:#0d1421;color:#fff;font:inherit;font-weight:700;cursor:pointer}.e{color:#dc2626;font-size:13px;margin:0 0 10px}</style></head>
+<body><form method="post" action="/stats/login"><h1>Site stats</h1>${msg ? `<p class="e">${msg}</p>` : ''}<label for="pw">Password</label><input id="pw" name="password" type="password" autocomplete="current-password" autofocus required><button type="submit">Sign in</button></form></body></html>`;
+  return send(res, msg ? 401 : 200, html, 'text/html; charset=utf-8');
+}
+function handleLogin(req, res) {
+  if (!process.env.STATS_PASSWORD) return statsDenied(res);
+  const ip = clientIp(req), now = Date.now();
+  const t = (loginTries.get(ip) || []).filter((x) => now - x < 15 * 60e3);
+  if (t.length >= 10) return loginPage(res, 'Too many tries. Wait 15 minutes and try again.');
+  let body = '';
+  req.on('data', (c) => { body += c; if (body.length > 2048) req.destroy(); });
+  req.on('end', () => {
+    const pw = new URLSearchParams(body).get('password') || '';
+    if (!sameText(pw, process.env.STATS_PASSWORD)) { t.push(now); loginTries.set(ip, t); return loginPage(res, 'Wrong password.'); }
+    loginTries.delete(ip);
+    const exp = now + STATS_DAYS * 864e5;
+    const secure = /^https/.test(String(req.headers['x-forwarded-proto'] || '')) ? '; Secure' : '';
+    res.writeHead(303, { location: '/stats', 'set-cookie': `${STATS_COOKIE}=${exp}.${statsSign(exp)}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${STATS_DAYS * 86400}${secure}`, 'cache-control': 'no-store' });
+    res.end();
+  });
 }
 if (process.env.COINGECKO_API_KEY) config.coingecko.apiKey = process.env.COINGECKO_API_KEY;
 
@@ -1362,6 +1402,9 @@ function serve() {
       });
       return;
     }
+    if (url.pathname === '/stats/login' && req.method === 'POST') return handleLogin(req, res);
+    if (url.pathname === '/stats/logout') { res.writeHead(303, { location: '/stats', 'set-cookie': `${STATS_COOKIE}=; Path=/; HttpOnly; SameSite=Strict; Max-Age=0`, 'cache-control': 'no-store' }); return res.end(); }
+    if (url.pathname === '/stats' && !statsAllowed(req) && process.env.STATS_PASSWORD) return loginPage(res);
     if (url.pathname === '/stats' || url.pathname === '/api/stats') {
       if (!statsAllowed(req)) return statsDenied(res);
       if (url.pathname === '/api/stats') {
