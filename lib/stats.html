@@ -36,6 +36,16 @@ td.n{text-align:right;font-weight:600;width:90px}
 .meter i{display:block;height:100%;background:var(--bar);border-radius:5px;opacity:.7}
 .note{color:var(--muted);font-size:12px;margin-top:20px}
 .me{border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:13px;display:flex;gap:8px;align-items:center}
+.health{border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:16px}
+.health.bad{border-color:#dc2626;background:#dc262612}
+.health.warn{border-color:#d97706}
+.health h2{font-size:16px;margin:0;display:flex;align-items:center;gap:8px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;flex:none}
+.dot.ok{background:#16a34a}.dot.down{background:#dc2626}.dot.wait{background:#d97706}
+.health ul{margin:10px 0 0;padding-left:18px}.health li{margin:4px 0}
+.health details{margin-top:10px}.health summary{cursor:pointer;color:var(--muted);font-weight:600}
+.health td{vertical-align:top}.health td.d{color:var(--muted);font-size:12px}
+.health .grp td{font-weight:700;padding-top:14px;border-bottom:0}
 @media (max-width:760px){.cards{grid-template-columns:1fr 1fr}.grid{grid-template-columns:1fr}}
 </style>
 </head>
@@ -43,6 +53,7 @@ td.n{text-align:right;font-weight:600;width:90px}
 <div class="wrap">
   <h1>Site stats</h1>
   <p class="sub">Private. Visitors are counted once per day without cookies; no personal data is stored. <a href="/">Back to the site</a></p>
+  <div class="health" id="health"><h2><span class="dot wait"></span>Checking data sources…</h2></div>
   <div class="bar">
     <div class="tabs" id="range"><button data-d="7">7 days</button><button data-d="30">30 days</button><button data-d="90">90 days</button><button data-d="365">1 year</button></div>
     <label class="me"><input type="checkbox" id="notrack"> Don't count my visits from this browser</label>
@@ -120,6 +131,32 @@ async function load() {
 document.querySelectorAll('#range button').forEach((b) => (b.onclick = () => { days = +b.dataset.d; load(); }));
 fetch('/api/snapshot').then((r) => r.json()).then((s) => { (s.coins || []).forEach((c) => { names[c.id] = c.name; }); load(); }).catch(load);
 setInterval(load, 60000);
+
+// Data sources: a red box when something has been broken for a while, otherwise a short green line.
+async function loadHealth() {
+  const box = $('#health');
+  let h;
+  try { const r = await fetch('/api/health'); if (!r.ok) throw new Error(); h = await r.json(); }
+  catch { box.className = 'health warn'; box.innerHTML = '<h2><span class="dot wait"></span>Couldn\'t check the data sources right now.</h2>'; return; }
+  const bad = h.sources.filter((x) => x.problem), wait = h.sources.filter((x) => !x.ok && !x.problem);
+  const open = box.querySelector('details') && box.querySelector('details').open;
+  let groups = '', last = '';
+  for (const x of h.sources) {
+    if (x.group !== last) { groups += `<tr class="grp"><td colspan="3">${esc(x.group)}</td></tr>`; last = x.group; }
+    const st = x.ok ? 'ok' : x.problem ? 'down' : 'wait';
+    groups += `<tr><td><span class="dot ${st}"></span></td><td>${esc(x.name)}${x.ok ? '' : `<div class="d">${esc(x.matters)}${x.brokenFor ? ' · broken for ' + esc(x.brokenFor) : ''}</div>`}</td><td class="d">${esc(x.detail || '')}</td></tr>`;
+  }
+  const table = `<details${open ? ' open' : ''}><summary>All ${h.sources.length} data sources</summary><table><tbody>${groups}</tbody></table></details>`;
+  if (bad.length) {
+    box.className = 'health bad';
+    box.innerHTML = `<h2><span class="dot down"></span>${bad.length} data source${bad.length > 1 ? 's are' : ' is'} broken</h2><ul>${bad.map((x) => `<li><b>${esc(x.group)}: ${esc(x.name)}</b> (broken for ${esc(x.brokenFor)}). ${esc(x.detail || '')}<br><span style="color:var(--muted)">What it affects: ${esc(x.matters)}.</span></li>`).join('')}</ul>${table}`;
+  } else {
+    box.className = 'health';
+    box.innerHTML = `<h2><span class="dot ok"></span>All data sources are working${wait.length ? ` <span style="font-weight:400;color:var(--muted);font-size:13px">(${wait.length} short hiccup${wait.length > 1 ? 's' : ''}, not counted until ${h.graceMinutes} minutes)</span>` : ''}</h2>${table}`;
+  }
+}
+loadHealth();
+setInterval(loadHealth, 60000);
 </script>
 </body>
 </html>
