@@ -356,6 +356,786 @@
      "https://www.bitcoinabc.org/doc/release-notes/release-notes-0.28.0.html"
     ]
    ]
+  },
+  "solana": {
+   "total": 45,
+   "scores": {
+    "block": 69,
+    "control": 80,
+    "funding": 25,
+    "dev": 92,
+    "launch": 2,
+    "node": 10
+   },
+   "raw": {
+    "builders": 18,
+    "devs": 100
+   },
+   "notes": {
+    "block": "18 validators together hold a third of all staked SOL, enough to stop the chain (Solana Compass and Fidelity's FCAT, late 2026).",
+    "control": "Anyone can run a validator. Two independent teams build validator software (Anza's Agave and Jump's Firedancer). The Solana Foundation and Anza have strong influence.",
+    "funding": "Development is paid mainly by Anza (spun out of Solana Labs), Jump Crypto and Solana Foundation grants, all tied to large early SOL holdings.",
+    "dev": "At least 100 people worked on the two main validator programs (Agave and Firedancer) in the last 90 days.",
+    "launch": "Only about 1.6% of the starting supply was sold in a public auction. The rest went to private investors, the team, the foundation and a community reserve the foundation runs.",
+    "node": "Validators need data-center hardware (hundreds of GB of memory, 1 Gbps or faster)."
+   },
+   "sources": [
+    [
+     "Solana Compass stake concentration",
+     "https://solanacompass.com/staking/solana-stake-concentration"
+    ],
+    [
+     "SOL allocation (CoinGecko)",
+     "https://www.coingecko.com/en/coins/solana/tokenomics"
+    ],
+    [
+     "Agave validator requirements",
+     "https://docs.anza.xyz/operations/requirements"
+    ]
+   ]
+  },
+  "ripple": {
+   "total": 34,
+   "scores": {
+    "block": 50,
+    "control": 30,
+    "funding": 10,
+    "dev": 71,
+    "launch": 0,
+    "node": 60
+   },
+   "raw": {
+    "builders": 8,
+    "devs": 34
+   },
+   "notes": {
+    "block": "Most servers trust a default list of about 35 validators; the ledger needs 80% of them to agree, so about 8 could stall it.",
+    "control": "Anyone can run a validator, but in practice only those on the default list count. That list is published by the XRP Ledger Foundation and Ripple. One node program (rippled).",
+    "funding": "Ripple, the company that received most of the original XRP and still holds a large amount in escrow, has paid for most development of the node software.",
+    "dev": "About 34 people had changes merged into rippled in the last 90 days.",
+    "launch": "All 100 billion XRP were created at launch: 80% went to Ripple and 20% to its founders.",
+    "node": "Needs a good desktop computer (16 to 32 GB of memory and a fast drive)."
+   },
+   "sources": [
+    [
+     "Unique Node List (xrpl.org)",
+     "https://xrpl.org/docs/concepts/consensus-protocol/unl"
+    ],
+    [
+     "XRP validators (BloFin Academy)",
+     "https://blofin.com/en/academy/education/xrp-validators-and-decentralization"
+    ]
+   ]
+  },
+  "binancecoin": {
+   "total": 32,
+   "scores": {
+    "block": 47,
+    "control": 20,
+    "funding": 5,
+    "dev": 32,
+    "launch": 50,
+    "node": 30
+   },
+   "raw": {
+    "builders": 7,
+    "devs": 4
+   },
+   "notes": {
+    "block": "7 validators together hold a third of the stake (Chainspect). BNB Chain has only about 40 to 45 active validators.",
+    "control": "Validators are elected by stake from a small set; Binance and its team strongly steer the chain. One node program.",
+    "funding": "Development is done by the BNB Chain team, linked to Binance.",
+    "dev": "About 4 people had changes merged into the main node repository in the last 90 days.",
+    "launch": "Half the supply was sold in the 2017 coin offering; 40% went to the founding team and 10% to angel investors.",
+    "node": "Needs a server (64 to 128 GB of memory and fast NVMe drives)."
+   },
+   "sources": [
+    [
+     "Chainspect",
+     "https://chainspect.app/"
+    ]
+   ]
+  },
+  "tron": {
+   "total": 42,
+   "scores": {
+    "block": 63,
+    "control": 30,
+    "funding": 5,
+    "dev": 58,
+    "launch": 40,
+    "node": 60
+   },
+   "raw": {
+    "builders": 14,
+    "devs": 17
+   },
+   "notes": {
+    "block": "14 entities control a third of the voting power (Chainspect). Blocks are produced by 27 elected Super Representatives.",
+    "control": "Only 27 elected Super Representatives produce blocks; the TRON DAO and its founder strongly steer the chain. One node program.",
+    "funding": "Development is funded by the TRON DAO, closely tied to its founder.",
+    "dev": "About 17 people had changes merged into java-tron in the last 90 days.",
+    "launch": "About 40% of the supply was sold in the 2017 coin offering; the rest went to the foundation, private buyers and the founder's company.",
+    "node": "Needs a good desktop computer (16 to 32 GB of memory and a fast drive)."
+   },
+   "sources": [
+    [
+     "Chainspect",
+     "https://chainspect.app/"
+    ]
+   ]
+  },
+  "avalanche-2": {
+   "total": 50,
+   "scores": {
+    "block": 76,
+    "control": 60,
+    "funding": 20,
+    "dev": 58,
+    "launch": 26,
+    "node": 60
+   },
+   "raw": {
+    "builders": 24,
+    "devs": 17
+   },
+   "notes": {
+    "block": "24 validators would be needed to stop the chain (Chainspect, Dec 29, 2026).",
+    "control": "Anyone with 2,000 AVAX can validate. Ava Labs writes the only main node program.",
+    "funding": "Development is paid mainly by Ava Labs, a venture-funded company, and the Avalanche Foundation.",
+    "dev": "About 17 people had changes merged into AvalancheGo in the last 90 days.",
+    "launch": "About three quarters of the starting coins went to the team, the foundation, partners and private investors; about a quarter was sold publicly or airdropped.",
+    "node": "Needs a good desktop computer (16 to 32 GB of memory and a fast drive)."
+   },
+   "sources": [
+    [
+     "AVAX allocation (CoinGecko)",
+     "https://www.coingecko.com/en/coins/avalanche/tokenomics"
+    ],
+    [
+     "Avalanche node requirements",
+     "https://docs.avax.network/docs/nodes/system-requirements"
+    ]
+   ]
+  },
+  "stellar": {
+   "total": 27,
+   "scores": {
+    "block": 33,
+    "control": 30,
+    "funding": 15,
+    "dev": 36,
+    "launch": 0,
+    "node": 60
+   },
+   "raw": {
+    "builders": 4,
+    "devs": 5
+   },
+   "notes": {
+    "block": "4 validator organizations control enough of the network to stop it (Chainspect).",
+    "control": "Anyone can run a node, but which validators count depends on trust settings most follow from the Stellar Development Foundation. One node program.",
+    "funding": "The Stellar Development Foundation, which holds a large share of XLM, pays for nearly all development.",
+    "dev": "About 5 people had changes merged into stellar-core in the last 90 days.",
+    "launch": "The Stellar Development Foundation created all 100 billion XLM in 2014 and controlled their distribution (later giving many away and burning about half).",
+    "node": "Needs a good desktop computer (16 to 32 GB of memory and a fast drive)."
+   },
+   "sources": [
+    [
+     "Chainspect",
+     "https://chainspect.app/"
+    ],
+    [
+     "Stellar node requirements",
+     "https://developers.stellar.org/docs/run-core-node/prerequisites/"
+    ]
+   ]
+  },
+  "bitcoin-cash": {
+   "total": 72,
+   "scores": {
+    "block": 26,
+    "control": 90,
+    "funding": 65,
+    "dev": 41,
+    "launch": 100,
+    "node": 100
+   },
+   "raw": {
+    "builders": 3,
+    "devs": 7
+   },
+   "notes": {
+    "block": "Estimate: about 3 pools produce over half the blocks (the largest has about 22%; much of the hashrate is hard to attribute).",
+    "control": "Anyone can mine and run a node. No company controls it, and several independent node programs exist (Bitcoin Cash Node, Bitcoin Verde, Knuth, Flowee).",
+    "funding": "The main node program is funded by community crowdfunding and donations rather than one company or a block-reward tax.",
+    "dev": "About 7 people had changes merged into Bitcoin Cash Node in the last 90 days (other node programs have their own teams).",
+    "launch": "No pre-mine. Bitcoin Cash copied Bitcoin balances when it split off in 2017.",
+    "node": "A cheap home computer is enough (about 8 GB of memory or less)."
+   },
+   "sources": [
+    [
+     "BCH mining pools (MiningBoard)",
+     "https://miningboard.com/mining/bitcoincash"
+    ],
+    [
+     "Bitcoin Cash Node",
+     "https://gitlab.com/bitcoin-cash-node/bitcoin-cash-node"
+    ]
+   ]
+  },
+  "hedera-hashgraph": {
+   "total": 21,
+   "scores": {
+    "block": 50,
+    "control": 0,
+    "funding": 10,
+    "dev": 73,
+    "launch": 5,
+    "node": 10
+   },
+   "raw": {
+    "builders": 8,
+    "devs": 38
+   },
+   "notes": {
+    "block": "8 council members control a third of the stake (Chainspect), but only council-approved organizations can run consensus nodes.",
+    "control": "Permissioned: only members of the Hedera Council can run the nodes that produce consensus. One node program, controlled by the council's software company.",
+    "funding": "Development is paid by Hashgraph (spun out of Swirlds) and the council's treasury of HBAR.",
+    "dev": "About 38 people had changes merged into the main node repository in the last 90 days.",
+    "launch": "Nearly all 50 billion HBAR were created for the treasury, founders and private sales; very little was sold publicly.",
+    "node": "Ordinary people can't run a consensus node; only council members can."
+   },
+   "sources": [
+    [
+     "Chainspect",
+     "https://chainspect.app/"
+    ]
+   ]
+  },
+  "sui": {
+   "total": 35,
+   "scores": {
+    "block": 68,
+    "control": 30,
+    "funding": 15,
+    "dev": 71,
+    "launch": 6,
+    "node": 30
+   },
+   "raw": {
+    "builders": 17,
+    "devs": 34
+   },
+   "notes": {
+    "block": "17 validators together hold a third of the stake (Chainspect).",
+    "control": "Validators need a large minimum stake; Mysten Labs and the Sui Foundation steer development. One node program.",
+    "funding": "Development is paid mainly by Mysten Labs, a venture-funded company, and the Sui Foundation.",
+    "dev": "About 34 people had changes merged in the last 90 days.",
+    "launch": "Only about 6% of the supply went to a public access program. The rest went to early contributors, investors, Mysten Labs and a community reserve the Sui Foundation runs.",
+    "node": "A full node needs about 128 GB of memory and a 4 TB NVMe drive."
+   },
+   "sources": [
+    [
+     "SUI allocation (TokenInsight)",
+     "https://tokeninsight.com/en/news/sui-foundation-announces-sui-token-allocation-with-20-distributed-to-early-contributors?outputType=amp"
+    ],
+    [
+     "Sui full node requirements",
+     "https://docs.sui.io/build/fullnode"
+    ]
+   ]
+  },
+  "the-open-network": {
+   "total": 41,
+   "scores": {
+    "block": 100,
+    "control": 30,
+    "funding": 20,
+    "dev": 46,
+    "launch": 14,
+    "node": 30
+   },
+   "raw": {
+    "builders": 82,
+    "devs": 9
+   },
+   "notes": {
+    "block": "82 validators would be needed to stop the chain (Chainspect), but much of their stake traces back to a few related holders.",
+    "control": "Validators need a very large stake; the TON Foundation steers development. One node program.",
+    "funding": "Development is paid mainly through TON Core, funded by the TON Foundation.",
+    "dev": "About 9 people had changes merged into the main node repository in the last 90 days.",
+    "launch": "Coins were handed out through mining from 2020 to 2022, but research found at least 85.8% of the supply was mined by a few connected groups linked to the TON Foundation.",
+    "node": "A validator needs about 16 CPU cores and 128 GB of memory."
+   },
+   "sources": [
+    [
+     "Whiterabbit research on TON mining",
+     "https://medium.com/@whiterabbit_hq/ton-blockchain-a-group-of-related-whales-mined-85-of-ton-supply-2e3300cc93bc"
+    ],
+    [
+     "TON node requirements",
+     "https://docs.ton.org/v3/guidelines/nodes/running-nodes/full-node"
+    ]
+   ]
+  },
+  "near": {
+   "total": 43,
+   "scores": {
+    "block": 53,
+    "control": 50,
+    "funding": 25,
+    "dev": 72,
+    "launch": 12,
+    "node": 60
+   },
+   "raw": {
+    "builders": 9,
+    "devs": 36
+   },
+   "notes": {
+    "block": "9 validators would be needed to stop the chain (Chainspect).",
+    "control": "Validators need enough stake to win a seat; the NEAR Foundation and its funded teams steer development. One node program.",
+    "funding": "Development is paid mainly by teams funded by the NEAR Foundation.",
+    "dev": "About 36 people had changes merged into nearcore in the last 90 days.",
+    "launch": "About 12% of the starting supply was sold publicly; the rest went to backers, the team, the foundation and grant pools it runs.",
+    "node": "Needs a good desktop computer (16 to 32 GB of memory and a fast drive)."
+   },
+   "sources": [
+    [
+     "NEAR token distribution (NEAR blog)",
+     "https://pages.near.org/?p=4209"
+    ],
+    [
+     "NEAR validator hardware",
+     "https://docs.near.org/docs/develop/node/validator/hardware"
+    ]
+   ]
+  },
+  "aptos": {
+   "total": 32,
+   "scores": {
+    "block": 62,
+    "control": 30,
+    "funding": 15,
+    "dev": 65,
+    "launch": 2,
+    "node": 30
+   },
+   "raw": {
+    "builders": 13,
+    "devs": 25
+   },
+   "notes": {
+    "block": "13 validators together hold a third of the stake (Chainspect).",
+    "control": "Validators need a large minimum stake; Aptos Labs and the Aptos Foundation steer development. One node program.",
+    "funding": "Development is paid mainly by Aptos Labs, a venture-funded company, and the Aptos Foundation.",
+    "dev": "About 25 people had changes merged in the last 90 days.",
+    "launch": "The 51% 'community' share is held and handed out by the Aptos Foundation and Aptos Labs; the rest went to the team, foundation and investors. Only about 2% was airdropped at launch.",
+    "node": "Validators need server-class hardware (many cores and 64 GB or more of memory)."
+   },
+   "sources": [
+    [
+     "Aptos tokenomics (Aptos Foundation)",
+     "https://aptosfoundation.org/currents/aptos-tokenomics-overview"
+    ]
+   ]
+  },
+  "internet-computer": {
+   "total": 36,
+   "scores": {
+    "block": 63,
+    "control": 30,
+    "funding": 15,
+    "dev": 62,
+    "launch": 35,
+    "node": 10
+   },
+   "raw": {
+    "builders": 14,
+    "devs": 21
+   },
+   "notes": {
+    "block": "14 entities would be needed to stop the network (Chainspect).",
+    "control": "Node providers must be approved by the network's governance vote, and run specified data-center hardware. The DFINITY Foundation writes the only node software.",
+    "funding": "There is no separate company: the DFINITY Foundation does the protocol engineering, funded from its genesis endowment and node rewards.",
+    "dev": "At least 21 people had changes merged in the last 90 days.",
+    "launch": "About a third of the starting supply went to small public donors and airdrops (the 2017 seed round, early contributors, the airdrop); the rest went to the foundation, team, strategic and private investors.",
+    "node": "Node machines are approved data-center servers; ordinary people can't run one."
+   },
+   "sources": [
+    [
+     "ICP genesis allocations",
+     "https://www.cryptowisser.com/coin/internet-computer-coin/"
+    ],
+    [
+     "Internet Computer (Blockworks filing)",
+     "https://blockworks.com/token-transparency/filing/internet-computer"
+    ]
+   ]
+  },
+  "kaspa": {
+   "total": 61,
+   "scores": {
+    "block": 17,
+    "control": 70,
+    "funding": 65,
+    "dev": 48,
+    "launch": 100,
+    "node": 60
+   },
+   "raw": {
+    "builders": 2,
+    "devs": 10
+   },
+   "notes": {
+    "block": "Estimate: the largest pool has about 32% of the hashrate and much of the rest isn't identified, so we cautiously count 2.",
+    "control": "Anyone can mine and run a node. No company controls it; one main node program (rusty-kaspa).",
+    "funding": "Development is funded by community donations and a community-run fund, with no pre-mine or block-reward tax.",
+    "dev": "About 10 people had changes merged into rusty-kaspa in the last 90 days.",
+    "launch": "No pre-mine. Every coin was earned by mining.",
+    "node": "Needs a good desktop computer (16 to 32 GB of memory and a fast drive)."
+   },
+   "sources": [
+    [
+     "Kaspa mining pools (MiningBoard)",
+     "https://miningboard.com/pool-stats/kaspa"
+    ]
+   ]
+  },
+  "ethereum-classic": {
+   "total": 53,
+   "scores": {
+    "block": 17,
+    "control": 70,
+    "funding": 35,
+    "dev": 48,
+    "launch": 83,
+    "node": 60
+   },
+   "raw": {
+    "builders": 2,
+    "devs": 10
+   },
+   "notes": {
+    "block": "2 mining pools produce over half the blocks (F2Pool alone has had between about 36% and 52%).",
+    "control": "Anyone can mine and run a node. A few organizations, mainly the ETC Cooperative, fund the main node program (core-geth).",
+    "funding": "The ETC Cooperative, a non-profit backed by a small number of donors, pays most core developers.",
+    "dev": "About 10 people had changes merged into core-geth in the last 90 days.",
+    "launch": "Ethereum Classic kept Ethereum's 2015 starting balances, so about 17% went to the Ethereum Foundation and early contributors.",
+    "node": "Needs a good desktop computer (16 to 32 GB of memory and a fast drive)."
+   },
+   "sources": [
+    [
+     "ETC mining pools (MiningBoard)",
+     "https://miningboard.com/coins/ethereum-classic"
+    ]
+   ]
+  },
+  "cosmos": {
+   "total": 55,
+   "scores": {
+    "block": 47,
+    "control": 50,
+    "funding": 35,
+    "dev": 68,
+    "launch": 75,
+    "node": 60
+   },
+   "raw": {
+    "builders": 7,
+    "devs": 29
+   },
+   "notes": {
+    "block": "7 validators control a third of the stake.",
+    "control": "The active validator set is limited (about 180 seats). The Interchain Foundation and its funded teams steer development. One node program (Gaia).",
+    "funding": "Development is funded mainly by the Interchain Foundation, which received 10% of the starting supply.",
+    "dev": "About 29 people had changes merged across Gaia, the Cosmos SDK and CometBFT in the last 90 days.",
+    "launch": "About 75% of the starting supply went to the 2017 public fundraiser; the rest went to the founders' company, the Interchain Foundation and seed investors.",
+    "node": "Needs a good desktop computer (16 to 32 GB of memory and a fast drive)."
+   },
+   "sources": [
+    [
+     "cosmoshub-4 (GenesisScan)",
+     "https://genesisscan.daic.capital/chains/cosmoshub-4"
+    ]
+   ]
+  },
+  "algorand": {
+   "total": 43,
+   "scores": {
+    "block": 60,
+    "control": 60,
+    "funding": 20,
+    "dev": 58,
+    "launch": 5,
+    "node": 60
+   },
+   "raw": {
+    "builders": 12,
+    "devs": 17
+   },
+   "notes": {
+    "block": "12 entities would be needed to stop the chain (Chainspect).",
+    "control": "Anyone holding ALGO can take part in consensus. Algorand Inc. and the Algorand Foundation steer development. One node program.",
+    "funding": "Development is paid mainly by Algorand Inc. and the Algorand Foundation.",
+    "dev": "About 17 people had changes merged into go-algorand in the last 90 days.",
+    "launch": "Nearly all of the 10 billion ALGO started with Algorand Inc., the foundation and early backers; only a few percent were sold at auction.",
+    "node": "Needs a good desktop computer (16 to 32 GB of memory and a fast drive)."
+   },
+   "sources": [
+    [
+     "Algorand allocation (Binance Research)",
+     "https://www.binance.com/research/projects/algorand"
+    ]
+   ]
+  },
+  "tezos": {
+   "total": 69,
+   "scores": {
+    "block": 58,
+    "control": 70,
+    "funding": 40,
+    "dev": 68,
+    "launch": 80,
+    "node": 100
+   },
+   "raw": {
+    "builders": 11,
+    "devs": 30
+   },
+   "notes": {
+    "block": "11 bakers would be needed to stop the chain (Chainspect).",
+    "control": "Anyone can bake (produce blocks), and protocol changes are voted on-chain by bakers. Several companies build it, funded by the Tezos Foundation. One main node program (Octez).",
+    "funding": "The Tezos Foundation, funded by the 2017 fundraiser, pays several independent engineering companies.",
+    "dev": "At least 30 people had changes merged into Octez in the last 90 days.",
+    "launch": "About 80% of the starting supply went to the 2017 public fundraiser; 10% went to the founders' company and 10% to the Tezos Foundation.",
+    "node": "A cheap home computer is enough (about 8 GB of memory or less)."
+   },
+   "sources": [
+    [
+     "Chainspect",
+     "https://chainspect.app/"
+    ],
+    [
+     "Octez repository",
+     "https://gitlab.com/tezos/tezos"
+    ]
+   ]
+  },
+  "bitcoin-cash-sv": {
+   "total": 38,
+   "scores": {
+    "block": 0,
+    "control": 50,
+    "funding": 5,
+    "dev": 56,
+    "launch": 100,
+    "node": 10
+   },
+   "raw": {
+    "builders": 1,
+    "devs": 16
+   },
+   "notes": {
+    "block": "One pool (TAAL) has produced over half the blocks, so a single entity could control the chain.",
+    "control": "Anyone can mine, but the BSV Association controls the node software and the protocol rules.",
+    "funding": "Development is directed by the BSV Association and companies linked to it.",
+    "dev": "About 16 people had changes merged into Teranode, its new node software, in the last 90 days.",
+    "launch": "No pre-mine. Bitcoin SV copied Bitcoin Cash balances when it split off in 2018.",
+    "node": "Designed for very large blocks; keeping up needs data-center hardware."
+   },
+   "sources": [
+    [
+     "BSV mining concentration (Finbold)",
+     "https://finbold.com/bitcoin-sv-is-the-most-centralized-bitcoin-network/"
+    ],
+    [
+     "Teranode repository",
+     "https://github.com/bsv-blockchain/teranode"
+    ]
+   ]
+  },
+  "dash": {
+   "total": 56,
+   "scores": {
+    "block": 0,
+    "control": 60,
+    "funding": 35,
+    "dev": 55,
+    "launch": 90,
+    "node": 100
+   },
+   "raw": {
+    "builders": 1,
+    "devs": 15
+   },
+   "notes": {
+    "block": "One pool produces about 54% of the blocks, so a single entity could control the chain.",
+    "control": "Anyone can mine; masternodes (which need 1,000 DASH each) vote on the budget. Dash Core Group writes the only node program.",
+    "funding": "20% of every block reward goes to a treasury voted on by masternodes; most of it goes to Dash Core Group.",
+    "dev": "About 15 people had changes merged in the last 90 days.",
+    "launch": "No pre-mine, but about 1.9 million coins (roughly 10% of the eventual supply) were mined in the first two days by a few early miners.",
+    "node": "A cheap home computer is enough (about 8 GB of memory or less)."
+   },
+   "sources": [
+    [
+     "Dash mining pools (MiningBoard)",
+     "https://miningboard.com/mining/dash"
+    ]
+   ]
+  },
+  "filecoin": {
+   "total": 44,
+   "scores": {
+    "block": 55,
+    "control": 80,
+    "funding": 20,
+    "dev": 70,
+    "launch": 10,
+    "node": 30
+   },
+   "raw": {
+    "builders": 10,
+    "devs": 32
+   },
+   "notes": {
+    "block": "Estimate: about 10 storage providers hold over half the storage power.",
+    "control": "Anyone can become a storage provider. Protocol Labs and the Filecoin Foundation steer development. Several independent node programs exist (Lotus, Forest, Venus).",
+    "funding": "Development is paid mainly by Protocol Labs and the Filecoin Foundation.",
+    "dev": "About 32 people had changes merged into Lotus in the last 90 days.",
+    "launch": "Apart from mining rewards, the starting supply went to Protocol Labs, the team, the Filecoin Foundation and the 2017 sale to accredited investors.",
+    "node": "A full node needs server-class memory."
+   },
+   "sources": [
+    [
+     "Filecoin docs",
+     "https://docs.filecoin.io/"
+    ]
+   ]
   }
- }
+ },
+ "tokens": {
+  "tether": {
+   "control": "Issuer can freeze any wallet, destroy frozen balances and create new tokens",
+   "note": "Tether's contract has blacklist and destroy functions controlled by the company.",
+   "sources": [
+    [
+     "How stablecoin issuers freeze funds (Elliptic)",
+     "https://www.elliptic.co/stablecoin-freeze-gate.html"
+    ]
+   ]
+  },
+  "usd-coin": {
+   "control": "Issuer can freeze any wallet and create new tokens",
+   "note": "Circle's contract has separate roles for minting, blacklisting and pausing.",
+   "sources": [
+    [
+     "How stablecoin issuers freeze funds (Elliptic)",
+     "https://www.elliptic.co/stablecoin-freeze-gate.html"
+    ]
+   ]
+  },
+  "paypal-usd": {
+   "control": "Issuer can freeze any wallet, seize frozen balances and create new tokens",
+   "note": "PYUSD uses Paxos's contract, which can freeze and wipe an address.",
+   "sources": [
+    [
+     "Stablecoin freeze powers (Coincub)",
+     "https://coincub.com/blog/stablecoin-issuers-freeze-funds/"
+    ]
+   ]
+  },
+  "global-dollar": {
+   "control": "Issuer can freeze any wallet, seize frozen balances and create new tokens",
+   "note": "USDG uses Paxos's contract, which can freeze and wipe an address.",
+   "sources": [
+    [
+     "Stablecoin freeze powers (Coincub)",
+     "https://coincub.com/blog/stablecoin-issuers-freeze-funds/"
+    ]
+   ]
+  },
+  "pax-gold": {
+   "control": "Issuer can freeze any wallet, seize frozen balances and create new tokens",
+   "note": "PAXG uses Paxos's contract, which can freeze and wipe an address. Each token is backed by gold held by Paxos.",
+   "sources": [
+    [
+     "Stablecoin freeze powers (Coincub)",
+     "https://coincub.com/blog/stablecoin-issuers-freeze-funds/"
+    ]
+   ]
+  },
+  "dai": {
+   "control": "No one can freeze it; rules are set by Sky governance votes",
+   "note": "DAI's contract has no blacklist, pause or upgrade function. Interest rates and collateral rules are set by SKY token holders.",
+   "sources": [
+    [
+     "Crypto-collateralized stablecoins (Stablecoin Insider)",
+     "https://stablecoininsider.org/crypto-collateralize-stablecoins/"
+    ]
+   ]
+  },
+  "usds": {
+   "control": "No freeze function today, but Sky governance can upgrade the contract",
+   "note": "USDS's contract is upgradeable by SKY token holders, who could add a freeze function later.",
+   "sources": [
+    [
+     "Stablecoins that cannot be frozen (BlockSec)",
+     "https://blocksec.com/blog/stablecoins-that-cannot-be-frozen"
+    ]
+   ]
+  },
+  "ethena-usde": {
+   "control": "No freeze on USDe itself, but Ethena controls who can mint it",
+   "note": "The base USDe token has no blacklist, but its owner controls minting, and staked USDe (sUSDe) can be blacklisted.",
+   "sources": [
+    [
+     "Stablecoins that cannot be frozen (BlockSec)",
+     "https://blocksec.com/blog/stablecoins-that-cannot-be-frozen"
+    ]
+   ]
+  },
+  "chainlink": {
+   "control": "Fixed supply, no one can freeze it; Chainlink Labs holds a large share",
+   "note": "LINK's supply is fixed at 1 billion with no mint function. Chainlink Labs holds about a quarter of it and releases it at its discretion.",
+   "sources": [
+    [
+     "LINK supply analysis (MrNasdog)",
+     "https://dev.to/mrnasdog/chainlink-link-no-inflation-but-273m-link-in-chainlink-labs-hands-5h5e"
+    ]
+   ]
+  },
+  "uniswap": {
+   "control": "No one can freeze it; holders can vote to create up to 2% more a year",
+   "note": "UNI has no freeze function. Governance may mint up to 2% of supply a year but hasn't so far.",
+   "sources": [
+    [
+     "UNI token (Uniswap docs)",
+     "https://developers.uniswap.org/docs/ecosystem/governance/uni"
+    ]
+   ]
+  },
+  "shiba-inu": {
+   "control": "No one controls the token contract",
+   "note": "SHIB is a plain token with no admin controls, and no launch share went to a team.",
+   "sources": [
+    [
+     "Shiba Inu (Blockworks filing)",
+     "https://blockworks.com/token-transparency/filing/shiba-inu"
+    ]
+   ]
+  },
+  "pepe": {
+   "control": "No one controls the token contract; supply is fixed",
+   "note": "PEPE's contract ownership was renounced: no mint, pause, blacklist or upgrade functions exist.",
+   "sources": [
+    [
+     "PEPE (Blockworks filing)",
+     "https://blockworks.com/token-transparency/filing/pepe"
+    ]
+   ]
+  }
+ },
+ "tokenLabel": "Token on another blockchain: not scored on its own"
 }
