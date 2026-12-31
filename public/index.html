@@ -203,14 +203,19 @@ td.c-star,th.c-star{width:28px;padding-right:0}
   .cards{grid-template-columns:1fr 1fr;gap:8px}
   .card{padding:10px 12px}
   .card .v{font-size:16px}
-  .c-1h,.c-7d,.c-vol,.c-sup,.c-spark,.c-24h,.c-last,.c-share,.c-why,.c-dec{display:none}
-  table.coins.by-dec .c-dec{display:table-cell}
-  table.coins.by-dec .c-cap{display:none}
+  /* Phones: every column stays; the table scrolls sideways, with the star, rank and name kept in view (like CoinGecko). */
+  .tablewrap{-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+  table.coins th.c-star,table.coins td.c-star{position:sticky;left:0;z-index:2;min-width:24px}
+  table.coins th.c-rank,table.coins td.c-rank{position:sticky;left:24px;z-index:2;min-width:30px;max-width:30px}
+  table.coins th.c-name,table.coins td.c-name{position:sticky;left:54px;z-index:2;box-shadow:6px 0 6px -6px rgba(0,0,0,.25)}
+  table.coins th.c-star,table.coins th.c-rank,table.coins th.c-name{z-index:3}
+  table.coins td.c-star,table.coins td.c-rank,table.coins td.c-name{background:var(--bg)}
+  table.coins tr.coin:hover td.c-star,table.coins tr.coin:hover td.c-rank,table.coins tr.coin:hover td.c-name{background:var(--bg2)}
+  table.coins tr.xbt td.c-star,table.coins tr.xbt td.c-rank,table.coins tr.xbt td.c-name{background:var(--hl)}
   .mv-grid{grid-template-columns:1fr}
   .mv-row{grid-template-columns:minmax(0,1fr) auto 78px;gap:6px;padding:7px 6px}
   .mv-name .nm1{max-width:none}
   table.coins td.c-rank,table.coins th.c-rank{padding-left:0;padding-right:2px;width:1%;font-size:12px}
-  .mobchg{display:block}
   table.coins td,table.coins th{padding:11px 6px}
   table.coins td.c-star,table.coins th.c-star{padding:0 0 0 2px;width:24px}
   .full{display:none}.short{display:inline}
@@ -225,7 +230,6 @@ td.c-star,th.c-star{width:28px;padding-right:0}
   .stats .card .v{font-size:14px}
   h2{font-size:16px}
   .cmp td,.cmp th{padding:10px 5px;font-size:12.5px}
-  .cmp th,.cmp td.l{white-space:normal}
   footer{font-size:11px}
 }
 @media (max-width:380px){
@@ -540,7 +544,7 @@ function renderList() {
     </div>
     ${view === 'tokenized' ? `<p class="mv-note" style="margin:0 0 10px">Funds, stocks and loans recorded on a blockchain, such as tokenized Treasury funds, private-credit notes and tokenized shares. Most can only be bought or redeemed by approved investors through the issuer rather than traded openly, so they aren't ranked with cryptocurrencies or counted in the total market cap. <a href="/how-it-works#listing"><u>How TrueCap lists coins</u></a></p>` : ''}
     <div class="tablewrap"><table class="coins${sortKey === 'dec' ? ' by-dec' : ''}">
-      <thead><tr><th class="l c-star"></th>${th('rank', '#', 'l c-rank')}${th('name', 'Name', 'l')}${th('price', 'Price')}${th('h1', '1h %', 'c-1h')}${th('h24', '24h %', 'c-24h')}${th('d7', '7d %', 'c-7d')}${th('cap', 'Market Cap', 'c-cap')}${th('vol', `<span title="${esc(volColTitle())}">Volume (24h)</span>`, 'c-vol')}${th('supply', 'Circulating Supply', 'c-sup')}${th('dec', `<span title="TrueCap's decentralization score out of 100 (block production, control, development funding, developers, fair launch, cost to run a node). Coins not yet scored show a dash.">Decentral&shy;ization</span>`, 'c-dec')}<th class="c-spark">Last 7 Days</th></tr></thead>
+      <thead><tr><th class="l c-star"></th>${th('rank', '#', 'l c-rank')}${th('name', 'Name', 'l c-name')}${th('price', 'Price')}${th('h1', '1h %', 'c-1h')}${th('h24', '24h %', 'c-24h')}${th('d7', '7d %', 'c-7d')}${th('cap', 'Market Cap', 'c-cap')}${th('vol', `<span title="${esc(volColTitle())}">Volume (24h)</span>`, 'c-vol')}${th('supply', 'Circulating Supply', 'c-sup')}${th('dec', `<span title="TrueCap's decentralization score out of 100 (block production, control, development funding, developers, fair launch, cost to run a node). Coins not yet scored show a dash.">Decentral&shy;ization</span>`, 'c-dec')}<th class="c-spark">Last 7 Days</th></tr></thead>
       <tbody>${rows.map(rowHtml).join('') || `<tr><td colspan="12" class="l empty">${needAll ? 'Loading coins…' : view === 'watch' && !watch.size ? 'Your watchlist is empty. Tap the ☆ next to any coin to add it.' : query ? `No coins match “${esc(query)}”.` : 'None of your watchlist coins are in the current list.'}</td></tr>`}</tbody>
     </table></div>
     <div class="pager">${pages < 2 ? '' : `${page > 1 ? `<button data-p="${page - 1}" aria-label="Previous page">‹</button>` : ''}${pageNums.map((n) => n === '…' ? '<span class="gap">…</span>' : `<button data-p="${n}" class="${n === page ? 'on' : ''}">${n}</button>`).join('')}${page < pages ? `<button data-p="${page + 1}" aria-label="Next page">›</button>` : ''}`}</div>
@@ -564,7 +568,7 @@ function rowHtml(c) {
   return `<tr class="coin ${c.isXbt ? 'xbt' : ''}" data-id="${esc(c.id)}"${c.tier === 'listed' ? ' data-tier="listed"' : ''} data-href="${esc(coinPath(c))}" style="cursor:pointer">
     <td class="l c-star">${starBtn(c.id)}</td>
     <td class="rank l c-rank">${c.rank ?? c.tRank ?? ''}</td>
-    <td class="l"><a class="name rowlink" href="${esc(coinPath(c))}">${avatar(c)}<span class="nm"><span class="nm1">${esc(c.name).replace(/-/g, '\u2011')}</span>${c.name.toUpperCase() === c.symbol.toUpperCase() ? '' : ` <small>${esc(c.symbol)}</small>`}</span></a></td>
+    <td class="l c-name"><a class="name rowlink" href="${esc(coinPath(c))}">${avatar(c)}<span class="nm"><span class="nm1">${esc(c.name).replace(/-/g, '\u2011')}</span>${c.name.toUpperCase() === c.symbol.toUpperCase() ? '' : ` <small>${esc(c.symbol)}</small>`}</span></a></td>
     <td class="c-price">${priceCell(c)}</td>
     <td class="c-1h">${pct(c.price_change_percentage_1h_in_currency)}</td>
     <td class="c-24h">${pct(c.price_change_percentage_24h_in_currency)}</td>
