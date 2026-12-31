@@ -419,6 +419,7 @@ function renderChrome() {
 
 // ---------- list ----------
 const decOf = (c) => (DEC && DEC.coins && DEC.coins[c.id]) || null;
+const tokOf = (c) => (DEC && DEC.tokens && DEC.tokens[c.id]) || null;
 function loadDec() {
   if (DEC) return Promise.resolve(DEC);
   return fetch('/api/decentralization').then((r) => r.json()).then((j) => { DEC = j; return j; }).catch(() => null);
@@ -549,7 +550,7 @@ function rowHtml(c) {
     <td class="c-cap">${capCell(c)}</td>
     <td class="c-vol">${big(c.total_volume)}</td>
     <td class="c-sup"><div class="supply"><span>${num(sup)} ${esc(c.symbol.toUpperCase())}</span>${bar}</div></td>
-    <td class="c-dec">${decOf(c) ? `<span class="dec-badge" title="Decentralization score">${decOf(c).total}</span>` : '<span style="color:var(--muted)">—</span>'}</td>
+    <td class="c-dec">${decOf(c) ? `<span class="dec-badge" title="Decentralization score">${decOf(c).total}</span>` : tokOf(c) ? `<span style="color:var(--muted);font-size:12px" title="${esc(tokOf(c).control)}">Token</span>` : '<span style="color:var(--muted)">—</span>'}</td>
     <td class="c-spark">${sparkSvg(c.sparkline_in_7d && c.sparkline_in_7d.price)}</td></tr>`;
 }
 
@@ -578,7 +579,12 @@ function resourcesHtml(X) {
 // ---------- decentralization (coin pages) ----------
 function decHtml(c) {
   if (!DEC) return '<div id="dec"></div>';
-  const d = decOf(c), site = esc(S.siteName || 'TrueCap');
+  const d = decOf(c), site = esc(S.siteName || 'TrueCap'), t = tokOf(c);
+  if (!d && t) return `<div id="dec" class="dec"><h3>Decentralization <span class="tag ghost">Token</span></h3>
+    <p style="margin:0 0 4px;color:var(--muted);font-size:12px">${esc(DEC.tokenLabel || 'Token on another blockchain: not scored on its own')}. What matters most for a token is who controls it.</p>
+    <p style="margin:6px 0 2px;font-weight:600">${esc(t.control)}</p><p style="margin:0">${esc(t.note)}</p>
+    ${t.sources && t.sources.length ? `<p style="margin:8px 0 0;font-size:12px">Source: ${t.sources.map(([n, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener"><u>${esc(n)}</u></a>`).join(', ')}</p>` : ''}
+    <p style="margin:8px 0 0;font-size:12px"><a href="/how-it-works#decentralization"><u>How the score works</u></a></p></div>`;
   if (!d) return `<div id="dec" class="dec"><h3>Decentralization</h3><p style="margin:0;color:var(--muted)">${site} hasn't scored ${esc(c.name)} yet. Scores are researched coin by coin. <a href="/how-it-works#decentralization"><u>How the score works</u></a></p></div>`;
   const all = Object.values(DEC.coins).map((x) => x.total).sort((a, b) => b - a);
   const place = all.indexOf(d.total) + 1, n = all.length;
