@@ -393,7 +393,7 @@ function renderChrome() {
     <span>Dominance: <b>${esc(g.btcLabel || 'BTC')} ${g.btcDominance?.toFixed(1)}%</b> · <b>ETH ${g.ethDominance?.toFixed(1)}%</b> · <b>XBT ${g.xbtDominance?.toFixed(2)}%</b></span>
     <span style="margin-left:auto">Updated <b>${ago(S.updatedAt)}</b></span>`;
   const site = esc(S.siteName || 'TrueCap'), gv = S.global || {};
-  $('#foot').innerHTML = `${site} lists ${num(S.coins.length + (S.listedCount || 0))} coins by market cap. The top ${S.coins.length} get live prices from Kraken, Coinbase, Gate.io, Binance and Bybit trades where those exchanges list them (otherwise ${site}'s average from the price lists of the exchanges it reads, then CoinPaprika's, then CoinGecko's), with % changes and charts from ${site}'s own price history where it has one, and supply from ${site}'s own sources for some coins, CoinPaprika for most, and CoinGecko where those disagree or are missing.${S.listedCount ? ` The others come from CoinPaprika's list of the top 2,000, priced by ${site} from the exchanges it reads where they trade them, with supply from CoinPaprika.` : ''} ${gv.volumeSource === 'TrueCap' ? `Total volume is ${site}'s own count across ${gv.volumeExchanges} exchanges plus DEXs; each coin's volume is ${site}'s own count where it covers the coin, otherwise CoinPaprika's or CoinGecko's.` : 'Volume comes from CoinGecko.'} XBT is computed from its exchanges and on-chain supply.
+  $('#foot').innerHTML = `${site} lists ${num(S.coins.length + (S.listedCount || 0))} coins by market cap. The top ${S.coins.length} get live prices from Kraken, Coinbase, Gate.io, Binance and Bybit trades where those exchanges list them (otherwise ${site}'s average from the price lists of the exchanges it reads, then CoinPaprika's, then CoinGecko's), with % changes and charts from ${site}'s own price history where it has one, and supply from ${site}'s own sources for some coins, CoinPaprika for most, and CoinGecko where those disagree or are missing.${S.listedCount ? ` The others come from CoinPaprika's list of the top 2,000, priced by ${site} from the exchanges it reads where they trade them, with supply from CoinPaprika.` : ''} ${gv.volumeSource === 'TrueCap' ? `Total volume is ${site}'s own count across ${gv.volumeExchanges} exchanges plus DEXs; each coin's volume is ${site}'s own count (those exchanges plus decentralized-exchange pools, from <a href="https://dexpaprika.com" target="_blank" rel="noopener">DexPaprika</a>) where it covers the coin, otherwise CoinPaprika's or CoinGecko's.` : 'Volume comes from CoinGecko.'} XBT is computed from its exchanges and on-chain supply.
     Market cap = price × supply. Prices are not financial advice. JSON: <a href="/api/v1/coins/markets"><u>/api/v1/coins/markets</u></a> · <a href="/api/xbt"><u>/api/xbt</u></a> · <a href="/api/v1/supply/xbt"><u>/api/v1/supply/xbt</u></a>`;
   const P = S.xbt && S.xbt.resources && S.xbt.resources.partner;
   if (P) $('#foot').insertAdjacentHTML('afterbegin', `<div class="foot-partner">More on XBT: news, guides, tools and data at <a href="${esc(P.url)}" target="_blank" rel="noopener"><b>${esc(P.name)}</b> ↗</a></div>`);
@@ -471,7 +471,7 @@ function renderList() {
   const pageNums = [];
   for (let i = 1; i <= pages; i++) if (i === 1 || i === pages || Math.abs(i - page) <= 2) pageNums.push(i); else if (pageNums[pageNums.length - 1] !== '…') pageNums.push('…');
   const volColTitle = () => (S.coins || []).some((c) => c.volumeSource === 'TrueCap')
-    ? `Each coin's trading in the last 24 hours on the ${g.volumeExchanges || 28} exchanges ${S.siteName || 'TrueCap'} tracks, on either side of a pair. Decentralized exchanges aren't included, so a coin traded mostly there (or one those exchanges don't list) shows CoinPaprika's figure, or CoinGecko's. Coins beyond the top ${(S.coins || []).length}: CoinPaprika's.`
+    ? `Each coin's trading in the last 24 hours on the ${g.volumeExchanges || 28} exchanges ${S.siteName || 'TrueCap'} tracks, plus its decentralized-exchange pools (from DexPaprika, real pools only), on either side of a pair. A coin those don't cover well shows CoinPaprika's figure, or CoinGecko's. Coins beyond the top ${(S.coins || []).length}: CoinPaprika's.`
     : "Each coin's trading in the last 24 hours (CoinGecko's figure)";
   const th = (k, label, cls = '') => `<th class="${cls}" data-k="${k}">${label}${sortKey === k ? (sortDir > 0 ? ' ↑' : ' ↓') : ''}</th>`;
 
@@ -757,13 +757,13 @@ async function loadCoinDetail(c) {
     <div class="tablewrap"><table class="cmp">
       <thead><tr><th class="l">Exchange</th><th class="l">Pair</th><th>Price</th><th>Volume (24h)</th>${d.marketsSource === 'TrueCap' ? '' : '<th class="l">Trust</th>'}</tr></thead>
       <tbody>${d.tickers.map((t, i) => `<tr${i >= MKT_SHOW ? ' class="mkmore" hidden' : ''}>
-        <td class="l">${t.url ? `<a href="${esc(t.url)}" target="_blank" rel="noopener"><b>${esc(t.exchange)}</b></a>` : `<b>${esc(t.exchange)}</b>`}</td>
+        <td class="l">${t.url ? `<a href="${esc(t.url)}" target="_blank" rel="noopener"><b>${esc(t.exchange)}</b></a>` : `<b>${esc(t.exchange)}</b>`}${t.dex ? ' <span class="tag ghost" title="Decentralized exchange pool">DEX</span>' : ''}</td>
         <td class="l">${esc(t.pair)}</td><td>${usd(t.priceUsd)}</td><td><span class="full">${big(t.volumeUsd)}</span><span class="short">${usd(t.volumeUsd, { compact: true })}</span></td>
         ${d.marketsSource === 'TrueCap' ? '' : `<td class="l">${t.trust ? `<span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${t.trust === 'green' ? 'var(--up)' : t.trust === 'yellow' ? '#eab308' : 'var(--down)'}"></span>` : '—'}</td>`}</tr>`).join('') || '<tr><td colspan="5" class="l">No markets reported.</td></tr>'}</tbody>
     </table></div>
     ${d.tickers.length > MKT_SHOW ? `<p style="margin:8px 2px"><button id="mkall" class="btn" type="button">Show all ${d.tickers.length} markets</button></p>` : ''}
     ${d.marketsSource === 'TrueCap'
-    ? `<p style="color:var(--muted);font-size:12px">Its markets on the exchanges ${esc(S.siteName || 'TrueCap')} reads, from their 24h price lists.${d.pid ? ` <a href="https://coinpaprika.com/coin/${esc(d.pid)}/" target="_blank" rel="noopener"><u>View on CoinPaprika</u></a>` : ''}</p>`
+    ? `<p style="color:var(--muted);font-size:12px">Its markets on the exchanges ${esc(S.siteName || 'TrueCap')} reads, from their 24h price lists${d.dexIncluded ? `, and its busiest decentralized-exchange pools (holding at least $100K, with real trading) from <a href="https://dexpaprika.com" target="_blank" rel="noopener"><u>DexPaprika</u></a>` : ''}.${d.pid ? ` <a href="https://coinpaprika.com/coin/${esc(d.pid)}/" target="_blank" rel="noopener"><u>View on CoinPaprika</u></a>` : ''}</p>`
     : `<p style="color:var(--muted);font-size:12px">Top markets by 24h volume, from CoinGecko. <a href="https://www.coingecko.com/en/coins/${esc(id)}" target="_blank" rel="noopener"><u>View on CoinGecko</u></a></p>`}`;
 }
 
@@ -784,7 +784,7 @@ function srcLine(c) {
   const p = c.live || (c.priceSource && !['CoinGecko', 'CoinPaprika', 'Exchange lists'].includes(c.priceSource))
     ? `live trades (${esc(c.live || c.priceSource)})`
     : c.priceSource === 'Exchange lists' ? `${esc(site)}'s average across the exchanges it reads (every 2 minutes)` : esc(c.priceSource || 'CoinGecko') + "'s";
-  const v = c.volumeSource === 'TrueCap' ? `${esc(site)}'s count on the exchanges it reads` : esc(c.volumeSource || 'CoinGecko') + "'s";
+  const v = c.volumeSource === 'TrueCap' ? `${esc(site)}'s count on the exchanges it reads${c.dexVolume ? ' plus decentralized-exchange pools' : ''}` : esc(c.volumeSource || 'CoinGecko') + "'s";
   const sp = c.supplySource === 'TrueCap' ? `${esc(site)}'s own` : esc(c.supplySource || 'CoinGecko') + "'s";
   return `Price: ${p}. 24h volume: ${v}. Circulating supply: ${sp}.`;
 }
