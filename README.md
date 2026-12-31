@@ -143,6 +143,11 @@ Each coin's volume includes its trading on DEXs such as Uniswap, PancakeSwap, Or
 - **Counted like a centralized exchange pair:** an ETH/USDC pool's volume counts for both ETH and USDC.
 - **How often:** every 30 minutes with a free DexPaprika key (`DEXPAPRIKA_KEY` on Render), otherwise every 2 hours to stay inside DexPaprika's no-key allowance. It's a 24-hour total, so it changes slowly.
 - **On coin pages:** the busiest pools appear in the markets table, marked "DEX".
+- **Exchanges built into blockchains** (since Dec 31, 2026; `dex.native`, `lib/native-dex.js`), which DexPaprika doesn't cover, are added every 15 minutes from each chain's own data:
+  - **THORChain:** RUNE's swap volume over the last 24 hours, from THORChain's Midgard data service. Each pool trade counts, so a BTC → ETH swap (BTC → RUNE, then RUNE → ETH) counts as two RUNE trades, the same way two trades on any exchange would. This lines RUNE's volume up with what CoinGecko shows.
+  - **Hyperliquid spot:** each token's 24h traded value on Hyperliquid's built-in spot exchange, from Hyperliquid's own API, for tokens matched by their HyperCore token number (`dex.native.hyperliquid.tokens`, HYPE is 150), never by ticker, and only while the price there is within 10% of the coin's. Bridged copies such as UBTC or UETH aren't counted for the original coin.
+  - **Osmosis:** each Cosmos-native coin's 24h volume on Osmosis (ATOM, TIA, OSMO and the others in `dex.native.osmosis.coins`), from Numia's public Osmosis data, matched by the CoinGecko id in Osmosis's token registry and checked against the coin's price. Bridged BTC, ETH and stablecoins aren't counted.
+  - If one of them can't be read, its last figure is kept for up to 3 hours. They appear in the coin page's markets table.
 - **The site's total volume** still uses DefiLlama's figure for all DEXs, which covers every DEX, including small ones.
 - **Self-check report:** `volume.dex` shows pools used, pools left out as fake, unmatched pools and each blockchain's total.
 
@@ -332,6 +337,12 @@ Set on Render as the environment variable `COINGECKO_API_KEY`. The site works ou
 **Environment variables** (set on Render): `COINGECKO_API_KEY`; `STATS_PASSWORD`, which turns on the /stats page; `RELAY_URL` and `RELAY_KEY`, which connect the Frankfurt helper; `COINMARKETCAP_API_KEY` (free Basic plan, the third referee); `HELIUS_API_KEY` (free, Solana supply); `DEXPAPRIKA_KEY`, a free DexPaprika key for decentralized-exchange volume every 30 minutes (without it, every 2 hours); `DATA_DIR`, the folder for price history (XBT's and every coin's), visitor stats and the logo (`/var/data`, a persistent disk); and `PORT`.
 
 ---
+
+### "Where the big sites differ" page (/differences)
+- A public page (linked in the top menu) listing the coins whose **circulating supply** on CoinGecko, CoinMarketCap or CoinPaprika differs most from TrueCap's own reading (only coins TrueCap reads itself; sorted by the market cap gap that causes), the coins those sites disagree on among themselves, and the coins where another site reports far more **24h volume** than TrueCap counts (with the overall ratio for all coins). It explains that differences aren't always errors. Data: `/api/differences` (refreshed every 5 minutes). Settings: `differences` in config.json.
+
+### Search engines
+- Each coin page is sent to search engines with its own title and description, including its decentralization score (or, for tokens, who controls it), TrueCap's own description and the score's parts as plain text, plus structured data (schema.org WebPage and breadcrumbs). The sitemap includes every coin, /differences and /how-it-works. To get pages into Google faster, add the site to Google Search Console and submit https://truecap.net/sitemap.xml.
 
 ### Corrections from visitors
 - **What visitors see:** a "Suggest a correction" link at the bottom of every coin page (and XBT's), and one in each decentralization section. It opens a short form: what it's about, what's wrong and what it should say, an optional source link, and an optional email or X handle for a reply.

@@ -297,11 +297,23 @@ const dex = DEX.enabled === false || process.argv.includes('--check') ? null : r
 });
 // DEX volume counts once it's recent enough (a missed run or two is fine; it's a 24-hour total).
 function dexVolume() {
-  const d = dex && dex.get();
-  if (!d) return null;
-  const maxAge = ((dex.withKey ? DEX.everyMinutes ?? 30 : DEX.keylessEveryMinutes ?? 120) * 3) * 60e3;
-  return Date.now() - Date.parse(d.at) < maxAge ? d : null;
+  let d = dex && dex.get();
+  const maxAge = ((dex && dex.withKey ? DEX.everyMinutes ?? 30 : DEX.keylessEveryMinutes ?? 120) * 3) * 60e3;
+  if (d && !(Date.now() - Date.parse(d.at) < maxAge)) d = null;
+  // Exchanges built into blockchains (THORChain, Hyperliquid spot, Osmosis), from lib/native-dex.js, added in.
+  const n = nativeDex && nativeDex.get();
+  if (!n || !(Date.now() - Date.parse(n.at) < 3 * 36e5)) return d;
+  if (mergedDex.d === d && mergedDex.n === n) return mergedDex.out;
+  const base = d || { at: n.at, coins: {}, pools: {} };
+  const coins = { ...base.coins }, pools = { ...base.pools };
+  for (const [id, v] of Object.entries(n.coins)) coins[id] = (coins[id] || 0) + v;
+  for (const [id, rows] of Object.entries(n.pools)) pools[id] = [...(pools[id] || []), ...rows].sort((a, b) => b.volumeUsd - a.volumeUsd);
+  mergedDex = { d, n, out: { ...base, coins, pools, native: n.status } };
+  return mergedDex.out;
 }
+let mergedDex = { d: undefined, n: undefined, out: null };
+const nativeDex = DEX.native && DEX.native.enabled === false || process.argv.includes('--check') ? null
+  : require('./lib/native-dex')({ fetchImpl, mock: MOCK, cfg: DEX.native || {}, coins: () => (snapshot.coins || []).filter((c) => !c.isXbt).map((c) => ({ id: c.id, price: livePrice(c.id) || c.current_price })) });
 // The address book: token-addresses.json, the wrapped chain coins, and CoinPaprika's contract lists
 // (fetched slowly, a few coins at a time, for top-250 coins the file doesn't cover).
 const contractsTried = new Map();
@@ -936,6 +948,7 @@ async function loop() {
         if (Object.keys(m).length) live.setMarkets('binance', m);
       }).catch((e) => console.error('Volume count failed:', e.message)); setTimeout(runVol, MOCK ? 5e3 : 45e3); setInterval(runVol, (VOL.everySeconds || 120) * 1000).unref(); }
       if (paprika) { setTimeout(paprika.run, MOCK ? 1e3 : 10e3); setInterval(paprika.run, 60e3).unref(); }
+      if (nativeDex) { setTimeout(() => nativeDex.run().catch(() => {}), 30e3); setInterval(() => nativeDex.run().catch(() => {}), ((DEX.native || {}).everyMinutes || 15) * 60e3).unref(); }
       if (cmc) { setTimeout(() => cmc.run(), MOCK ? 3e3 : 15e3); setInterval(() => cmc.run(), 10 * 60e3).unref(); }
       if (chainSupply) { const runChain = () => chainSupply.run((snapshot.coins || []).filter((c) => !c.isXbt).map((c) => c.id)).catch((e) => console.error('Blockchain supply failed:', e.message)); setTimeout(runChain, MOCK ? 25e3 : 4 * 60e3); setInterval(runChain, 30 * 60e3).unref(); }
       if (depth) { const runDepth = () => depth.run().catch((e) => console.error('Exchange check failed:', e.message)); setTimeout(runDepth, MOCK ? 15e3 : 3 * 60e3); setInterval(runDepth, (XC.sampleMinutes ?? 30) * 60e3).unref(); }
@@ -1421,7 +1434,8 @@ async function coinPage(id) {
     const symOf = (cid) => { const k = (snapshot.coins || []).find((x) => x.id === cid); return k ? k.symbol.toUpperCase() : '?'; };
     const NET = { bsc: 'BNB Chain', hyperevm: 'HyperEVM', zksync: 'zkSync', ton: 'TON' };
     const netName = (n) => NET[n] || n[0].toUpperCase() + n.slice(1);
-    const dexRows = dv.pools[id].map((p) => ({ exchange: `${p.dex} (${netName(p.network)})`, pair: p.tokens.map((t) => (t ? symOf(t) : 'other')).join('/'), priceUsd: null, volumeUsd: p.volumeUsd, liquidityUsd: p.liquidityUsd, dex: true }));
+    const NATIVE = { thorchain: 1, hyperliquid: 1, osmosis: 1 };
+    const dexRows = dv.pools[id].map((p) => ({ exchange: NATIVE[p.network] ? p.dex : `${p.dex} (${netName(p.network)})`, pair: NATIVE[p.network] ? `${symOf(id)} (${p.pool})` : p.tokens.map((t) => (t ? symOf(t) : 'other')).join('/'), priceUsd: null, volumeUsd: p.volumeUsd, liquidityUsd: p.liquidityUsd, dex: true }));
     out.tickers = [...out.tickers, ...dexRows].sort((a, b) => b.volumeUsd - a.volumeUsd);
     out.dexIncluded = true;
   }
@@ -1592,10 +1606,74 @@ function pageMeta(p) { // { title, description, path, body }
   set(/(<meta name="twitter:title" content=")[^"]*(")/, p.title);
   set(/(<meta name="twitter:description" content=")[^"]*(")/, p.description);
   if (p.body) html = html.replace(/(<main class="wrap" id="app">)[\s\S]*?(<\/main>)/, (m, a, b) => a + p.body + b);
+  if (p.jsonld) html = html.replace('</head>', `<script type="application/ld+json">${JSON.stringify(p.jsonld).replace(/</g, '\\u003c')}</script>\n</head>`);
   return html;
 }
 const allListedCoins = () => [...(snapshot.coins || []), ...(snapshot.listed || [])];
 function findAnyCoin(id) { return (snapshot.coins || []).find((c) => c.id === id) || (listed && listed.get(id)) || null; }
+// A coin's decentralization result in words, for search engines and link previews.
+function decSummary(c) {
+  const d = decentralizationLive && decentralizationLive();
+  if (!d) return null;
+  const e = (d.coins || {})[c.id];
+  if (e) {
+    const all = Object.values(d.coins).map((x) => x.total).sort((a, b) => b - a);
+    const place = all.indexOf(e.total) + 1;
+    const lab = d.labels || {};
+    return { score: e.total, short: `Decentralization score ${e.total}/100 (#${place} of ${all.length} scored).`,
+      html: `<h2>Is ${attr(c.name)} decentralized?</h2><p>TrueCap's decentralization score: ${e.total} out of 100, #${place} of ${all.length} coins scored.</p><ul>${Object.keys(e.scores).map((k) => `<li>${attr(lab[k] || k)}: ${e.scores[k]}. ${attr(e.notes[k])}</li>`).join('')}</ul>` };
+  }
+  const t = (d.tokens || {})[c.id];
+  const a = !t && tokenCheck && tokenCheck.all()[c.id];
+  if (t) return { score: null, short: `Who controls it: ${t.control}.`, html: `<h2>Who controls ${attr(c.name)}?</h2><p>${attr(t.control)}. ${attr(t.note || '')}</p>` };
+  if (a && !a.error && !a.unsupported) {
+    const can = [a.mint && 'create new tokens', a.freeze && 'freeze wallets', a.seize && 'take tokens from wallets', a.pause && 'pause transfers', a.upgradeable && "replace the contract's code"].filter(Boolean);
+    const txt = can.length ? `An admin can ${can.join(', ')}` : a.owner === 'renounced' || a.owner === '0x0000000000000000000000000000000000000000' ? 'Its owner has given up control of the contract' : 'No admin controls were found in its contract';
+    return { score: null, short: `Who controls it: ${txt.toLowerCase()} (read from its contract).`, html: `<h2>Who controls ${attr(c.name)}?</h2><p>${attr(txt)}, according to its contract on ${attr(a.chainName || 'its blockchain')}.</p>` };
+  }
+  return null;
+}
+
+// "Where the big sites differ": coins whose supply or volume on CoinGecko / CoinMarketCap differs most from
+// TrueCap's own figures (supply read from the blockchain or the issuer; volume counted from 28 exchanges'
+// price lists plus decentralized exchanges). Public, for /differences.
+let diffCache = { at: 0, data: null };
+function differences() {
+  if (diffCache.data && Date.now() - diffCache.at < 5 * 60e3) return diffCache.data;
+  const coins = (snapshot.coins || []).filter((c) => !c.isXbt && !c.tokenized && !c.unlisted && c.current_price > 0);
+  const DF = config.differences || {};
+  const minSupplyPct = DF.minSupplyPct ?? 1, minVolumeRatio = DF.minVolumeRatio ?? 1.5, minVolumeUsd = DF.minVolumeUsd ?? 1e6;
+  const supply = [];
+  for (const c of coins) {
+    if (c.supplySource !== 'TrueCap' || !(c.ownSupply > 0)) continue;
+    const op = c.supplyOpinions || {};
+    const others = ['CoinGecko', 'CoinMarketCap', 'CoinPaprika'].map((n) => [n, op[n]]).filter(([, v]) => v > 0)
+      .map(([n, v]) => ({ site: n, supply: v, diffPct: (v / c.ownSupply - 1) * 100, capGapUsd: (v - c.ownSupply) * c.current_price }));
+    const worst = others.reduce((m, o) => (!m || Math.abs(o.diffPct) > Math.abs(m.diffPct) ? o : m), null);
+    if (worst && Math.abs(worst.diffPct) >= minSupplyPct) supply.push({ id: c.id, name: c.name, symbol: String(c.symbol).toUpperCase(), rank: c.rank, price: c.current_price,
+      supply: c.ownSupply, source: c.ownSupplySource, others, worstPct: worst.diffPct, worstGapUsd: Math.abs(worst.capGapUsd) });
+  }
+  supply.sort((a, b) => b.worstGapUsd - a.worstGapUsd);
+  const volume = [];
+  for (const c of coins) {
+    if (c.volumeSource !== 'TrueCap' || !(c.ownVolume > minVolumeUsd)) continue;
+    const others = [['CoinGecko', c.cgVolume], ['CoinMarketCap', c.cmcVolume], ['CoinPaprika', c.cpVolume]].filter(([, v]) => v > 0).map(([site, v]) => ({ site, volume: v, ratio: v / c.ownVolume }));
+    const hi = others.reduce((m, o) => (!m || o.ratio > m.ratio ? o : m), null);
+    if (hi && hi.ratio >= minVolumeRatio) volume.push({ id: c.id, name: c.name, symbol: String(c.symbol).toUpperCase(), rank: c.rank, volume: c.ownVolume, dex: c.dexVolume || 0, others, worstRatio: hi.ratio });
+  }
+  volume.sort((a, b) => b.worstRatio - a.worstRatio);
+  // Totals across every coin both TrueCap and the other site count.
+  const tot = (key) => coins.filter((c) => c.volumeSource === 'TrueCap' && c[key] > 0).reduce((t, c) => ({ ours: t.ours + c.ownVolume, theirs: t.theirs + c[key] }), { ours: 0, theirs: 0 });
+  const x = snapshot.xbt && snapshot.xbt.coin;
+  diffCache = { at: Date.now(), data: { at: new Date().toISOString(), coinsChecked: coins.length, ownSupplyCoins: coins.filter((c) => c.supplySource === 'TrueCap').length,
+    disputed: coins.filter((c) => c.supplySource === 'Disputed').map((c) => ({ id: c.id, name: c.name, symbol: String(c.symbol).toUpperCase(), opinions: c.supplyOpinions })).slice(0, 40),
+    supply: supply.slice(0, 60), volume: volume.slice(0, 60),
+    volumeTotals: { CoinGecko: tot('cgVolume'), CoinMarketCap: tot('cmcVolume'), CoinPaprika: tot('cpVolume') },
+    xbt: x ? { supply: x.circulating_supply, price: x.current_price } : null,
+    thresholds: { minSupplyPct, minVolumeRatio, minVolumeUsd } } };
+  return diffCache.data;
+}
+
 function servePage(res, pathname) {
   const site = SITE;
   if (pathname === '/xbt') {
@@ -1617,9 +1695,18 @@ function servePage(res, pathname) {
         body: '<h1>Coin not found</h1><p><a href="/">See all cryptocurrencies</a></p>' }), 'text/html; charset=utf-8');
     }
     const price = livePrice(c.id) || c.current_price, sym = String(c.symbol).toUpperCase();
-    const d = `${c.name} (${sym}) price today: ${fmtUsd(price)}, market cap ${fmtUsd(c.market_cap)}, 24h volume ${fmtUsd(c.total_volume)}, ${c.rank ? 'rank #' + c.rank : c.unlisted ? 'not listed' : 'tokenized asset'}. Live chart, markets and supply on ${site}.`;
-    return send(res, 200, pageMeta({ title: `${c.name} (${sym}) price, market cap & chart | ${site}`, description: d, path: '/coin/' + c.id,
-      body: `<div class="crumb"><a href="/">Cryptocurrencies</a> › ${attr(c.name)}</div><h1>${attr(c.name)} (${attr(sym)})</h1><p>${attr(d)}</p>${c.circulating_supply ? `<p>Circulating supply: ${Math.round(c.circulating_supply).toLocaleString('en-US')} ${attr(sym)}.</p>` : ''}` }), 'text/html; charset=utf-8');
+    const ds = decSummary(c);
+    const d = `${c.name} (${sym}) price today: ${fmtUsd(price)}, market cap ${fmtUsd(c.market_cap)}, ${c.rank ? 'rank #' + c.rank : c.unlisted ? 'not listed' : 'tokenized asset'}.${ds ? ' ' + ds.short : ''} Live chart, markets and checked supply on ${site}.`;
+    const about = (coinInfoFile()[c.id] || {}).about;
+    const title = ds && ds.score != null ? `${c.name} (${sym}) price, supply & decentralization score | ${site}` : ds ? `${c.name} (${sym}) price, supply & who controls it | ${site}` : `${c.name} (${sym}) price, market cap & chart | ${site}`;
+    const url = SITE_URL + '/coin/' + c.id;
+    return send(res, 200, pageMeta({ title, description: d, path: '/coin/' + c.id,
+      jsonld: { '@context': 'https://schema.org', '@graph': [
+        { '@type': 'WebPage', '@id': url, url, name: title, description: d, inLanguage: 'en', isPartOf: { '@type': 'WebSite', name: site, url: SITE_URL },
+          about: { '@type': 'Thing', name: c.name, alternateName: sym, description: about || undefined }, dateModified: new Date().toISOString() },
+        { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Cryptocurrencies', item: SITE_URL + '/' }, { '@type': 'ListItem', position: 2, name: c.name, item: url }] },
+      ] },
+      body: `<div class="crumb"><a href="/">Cryptocurrencies</a> › ${attr(c.name)}</div><h1>${attr(c.name)} (${attr(sym)})</h1><p>${attr(d)}</p>${about ? `<h2>About ${attr(c.name)}</h2><p>${attr(about)}</p>` : ''}${c.circulating_supply ? `<p>Circulating supply: ${Math.round(c.circulating_supply).toLocaleString('en-US')} ${attr(sym)}.</p>` : ''}${ds ? ds.html : ''}` }), 'text/html; charset=utf-8');
   }
   // the list
   const top = allListedCoins().filter((c) => c.rank).sort((a, b) => a.rank - b.rank).slice(0, 100);
@@ -1631,7 +1718,7 @@ function servePage(res, pathname) {
 // Every page address for search engines: the list, XBT, and every coin.
 function sitemap() {
   const day = new Date().toISOString().slice(0, 10);
-  const urls = ['/', '/xbt', '/how-it-works', ...allListedCoins().filter((c) => !c.isXbt).map((c) => '/coin/' + c.id)];
+  const urls = ['/', '/xbt', '/how-it-works', '/differences', ...allListedCoins().filter((c) => !c.isXbt).map((c) => '/coin/' + c.id)];
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `<url><loc>${SITE_URL}${attr(u)}</loc><lastmod>${day}</lastmod><changefreq>${u === '/' ? 'hourly' : 'daily'}</changefreq></url>`).join('\n')}\n</urlset>\n`;
 }
 
@@ -1640,6 +1727,8 @@ function serve() {
     const url = new URL(req.url, 'http://x');
     if (url.pathname === '/' || url.pathname === '/index.html' || url.pathname === '/xbt' || url.pathname.startsWith('/coin/')) return servePage(res, url.pathname === '/index.html' ? '/' : url.pathname);
     if (url.pathname === '/how-it-works') return fs.readFile(path.join(ROOT, 'public', 'how-it-works.html'), (err, buf) => send(res, err ? 404 : 200, err ? 'not found' : buf, 'text/html; charset=utf-8'));
+    if (url.pathname === '/differences') return fs.readFile(path.join(ROOT, 'public', 'differences.html'), (err, buf) => send(res, err ? 404 : 200, err ? 'not found' : buf, 'text/html; charset=utf-8'));
+    if (url.pathname === '/api/differences') return send(res, 200, differences());
     if (url.pathname === '/sitemap.xml') return send(res, 200, sitemap(), 'application/xml; charset=utf-8');
     if (url.pathname === '/api/hit' && req.method === 'POST') {
       let body = '';

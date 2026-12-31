@@ -165,7 +165,45 @@
       "unichain",
       "linea",
       "zksync"
-    ]
+    ],
+    "native": {
+      "_note": "Exchanges built into blockchains, which DexPaprika doesn't cover (lib/native-dex.js): THORChain (from its Midgard data service), Hyperliquid's spot exchange (tokens matched by HyperCore token number in hyperliquid.tokens, never by ticker) and Osmosis (from Numia, for the Cosmos-native coins in osmosis.coins). Added to each coin's DEX volume every everyMinutes.",
+      "enabled": true,
+      "everyMinutes": 15,
+      "thorchain": {
+        "enabled": true,
+        "coin": "thorchain"
+      },
+      "hyperliquid": {
+        "enabled": true,
+        "tokens": {
+          "150": "hyperliquid"
+        },
+        "maxDiffPct": 10
+      },
+      "osmosis": {
+        "enabled": true,
+        "maxDiffPct": 10,
+        "coins": [
+          "osmosis",
+          "cosmos",
+          "celestia",
+          "injective-protocol",
+          "akash-network",
+          "dydx-chain",
+          "stride",
+          "juno-network",
+          "stargaze",
+          "secret",
+          "kujira",
+          "persistence",
+          "axelar",
+          "sei-network",
+          "neutron-3",
+          "saga-2"
+        ]
+      }
+    }
   },
   "exchangeCheck": {
     "_note": "A report only (nothing on the site changes): every sampleMinutes, the order books of these coins on each exchange, compared with the volume each exchange reports. An exchange reporting far more trading per dollar of orders than the typical exchange is probably inflating its volume. See /api/exchange-check and the stats page.",
@@ -660,5 +698,11 @@
     "perIpPerHour": 5,
     "perDay": 300,
     "keep": 2000
+  },
+  "differences": {
+    "_note": "The public /differences page: coins whose supply (minSupplyPct) or 24h volume (minVolumeRatio, for coins with at least minVolumeUsd of TrueCap-counted volume) on CoinGecko, CoinMarketCap or CoinPaprika differs most from TrueCap's own figures.",
+    "minSupplyPct": 1,
+    "minVolumeRatio": 1.5,
+    "minVolumeUsd": 1000000
   }
 }
