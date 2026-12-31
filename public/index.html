@@ -617,7 +617,7 @@ function decHtml(c) {
   return `<div id="dec" class="dec">
     <h3>Decentralization <span><span class="tot">${d.total}</span><span style="color:var(--muted);font-weight:500"> / 100</span></span></h3>
     <p style="margin:0 0 2px;font-weight:600">${place === 1 ? 'Highest' : '#' + place} of ${n} coins scored so far</p>
-    <p style="margin:0 0 6px;color:var(--muted);font-size:12px">How hard it is for any one group to control this coin. Information only: it doesn't affect whether a coin is listed. Scored ${fmtDate(DEC.asOf)}.</p>
+    <p style="margin:0 0 6px;color:var(--muted);font-size:12px">How hard it is for any one group to control this coin. Information only: it doesn't affect whether a coin is listed. Researched ${fmtDate(d.checked || DEC.asOf)}${d.devRepos ? '; the developer count updates itself every month' : ''}.</p>
     ${order.map((k) => `<div class="dec-row"><div class="dec-top"><span>${esc(DEC.labels[k])} <small>(${DEC.weights[k]}%)</small></span><span style="text-align:right">${d.scores[k]}</span></div>
       <div class="dec-bar"><i style="width:${d.scores[k]}%"></i></div><p>${esc(d.notes[k])}</p></div>`).join('')}
     <details style="margin-top:8px"><summary style="cursor:pointer;font-size:12px"><u>Sources</u></summary><ul>${srcs.map(([t, u]) => `<li><a href="${esc(u)}" target="_blank" rel="noopener"><u>${esc(t)}</u></a> <span style="color:var(--muted)">${esc(host(u))}</span></li>`).join('')}</ul></details>
