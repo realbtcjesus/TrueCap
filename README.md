@@ -95,7 +95,7 @@ TrueCap is gradually moving off CoinGecko (see "The plan" below). Right now:
 - **What's shown:** set by `volume.mode` in config.json:
   - `"check"`: counted and compared in the self-check report; the site shows CoinGecko's.
   - `"total"`: the site's total volume is TrueCap's own, labelled "28 exchanges + DEXs" (the number that answered), with a per-exchange breakdown on hover.
-  - `"all"` (now, since Dec 30, 2026): each coin's volume too. DEXs aren't included per coin, so TrueCap's count is only shown when it's between `coinMinShare` (0.25) and `coinMaxShare` (3) times CoinPaprika's figure for that coin (CoinGecko's if CoinPaprika doesn't list it). Below that, the coin trades mostly on DEXs or exchanges TrueCap doesn't read; above it, a different token with the same ticker and price has usually been mixed in. Either way CoinPaprika's figure is shown, then CoinGecko's. When this was switched on, TrueCap's count was typically about 0.65x CoinGecko's, and about 70 of the top 250 fell outside the range. The self-check report shows how many coins use each source (`eachCoinShown`) and the ones that were too high (`tooHigh`).
+  - `"all"` (now, since Dec 30, 2026): each coin's volume too: its volume on the 28 exchanges plus its decentralized-exchange pools (see "Decentralized exchanges" below). TrueCap's count is only shown when it's between `coinMinShare` (0.25) and `coinMaxShare` (3) times CoinPaprika's figure for that coin (CoinGecko's if CoinPaprika doesn't list it). Below that, the coin trades mostly on exchanges or blockchains TrueCap doesn't read; above it, a different token with the same ticker and price has usually been mixed in. Either way CoinPaprika's figure is shown, then CoinGecko's. When this was switched on, TrueCap's count was typically about 0.65x CoinGecko's, and about 70 of the top 250 fell outside the range. The self-check report shows how many coins use each source (`eachCoinShown`) and the ones that were too high (`tooHigh`).
   - If fewer than `minExchanges` (20) exchanges answer, the site shows CoinGecko's figure until they're back.
 - **Expect a smaller number than CoinGecko's:** CoinGecko adds up hundreds of exchanges, so TrueCap's total will be lower. The self-check report shows the ratio.
 
@@ -129,6 +129,17 @@ For the coins free public sources cover (no sign-ups), the circulating supply, a
 - **Not covered:** XRP, BNB, Solana, TRON and Zcash (their sources need a sign-up, or a call on which wallets count), and tokens like LINK, UNI, AAVE and SHIB, whose "circulating" amount is a judgment about team and treasury wallets. These use CoinPaprika's figure where it agrees with CoinGecko's (see "Backups").
 - Each coin page says when its supply is TrueCap's, and shows CoinGecko's for comparison.
 
+### Decentralized exchanges (DEXs)
+Each coin's volume includes its trading on DEXs such as Uniswap, PancakeSwap, Orca and Raydium, from [DexPaprika](https://dexpaprika.com)'s pool lists (`dex` in config.json, `lib/dex.js`). DexPaprika is free; commercial use needs a visible link to it, which the coin pages and footer show.
+- **Which blockchains:** Ethereum, Solana, BNB Chain, Base, Arbitrum, Polygon, Avalanche, Optimism, TRON, Sui, HyperEVM, Sonic, Aptos, TON, Mantle, Unichain, Linea and zkSync (`dex.networks`).
+- **Only real pools:** a pool counts only if it holds at least $100,000 (`minLiquidityUsd`) and had at least 500 trades in the last day (`minTxns24h`). A pool whose 24h volume is more than 50 times the money in it (`maxVolumeToLiquidity`) is left out as likely fake: DEX lists are full of pools showing hundreds of millions of dollars from a handful of trades.
+- **Matched by contract address, never by ticker:** anyone can make a token called "PEPE", so pools are matched to coins only by their tokens' addresses, from `token-addresses.json` (built Dec 30, 2026 from CoinPaprika's contract lists and the token links in `coin-info.json`), CoinPaprika's contract lists for coins the file doesn't cover (looked up a few at a time), and the wrapped versions of chain coins (WETH counts as ETH, WSOL as SOL, WBNB as BNB, and so on).
+- **Counted like a centralized exchange pair:** an ETH/USDC pool's volume counts for both ETH and USDC.
+- **How often:** every 30 minutes with a free DexPaprika key (`DEXPAPRIKA_KEY` on Render), otherwise every 2 hours to stay inside DexPaprika's no-key allowance. It's a 24-hour total, so it changes slowly.
+- **On coin pages:** the busiest pools appear in the markets table, marked "DEX".
+- **The site's total volume** still uses DefiLlama's figure for all DEXs, which covers every DEX, including small ones.
+- **Self-check report:** `volume.dex` shows pools used, pools left out as fake, unmatched pools and each blockchain's total.
+
 ### Backups (where TrueCap has no figure of its own)
 For the top 250, in this order (`backups` in config.json):
 - **Price**, for coins no live stream covers: TrueCap's volume-weighted average across the price lists of the 28 exchanges it reads (every 2 minutes, at least $5,000 of trading a day, and within 5% of CoinGecko's price); then CoinPaprika's (every 10 minutes, within 10%); then CoinGecko's. The closeness checks keep out a different token with the same ticker. % changes and charts then come from TrueCap's own price history, as for the other coins.
@@ -152,6 +163,12 @@ Every page has its own address: `truecap.net/` (the list), `truecap.net/coin/<id
 - **For search engines and link previews:** each address comes with its own title, description and a short summary (price, market cap, volume, rank, supply) already in the page, and **/sitemap.xml** lists every page. `robots.txt` points to it.
 - **Old links keep working:** `#coin-<id>` and `#xbt` links move to the new address. A coin that moves from the listed tier to the full tier gets a permanent redirect from its old address.
 - **Tip:** once this is live, add the site to Google Search Console (search.google.com/search-console) and submit `https://truecap.net/sitemap.xml`, so Google finds the coin pages sooner.
+
+### Data-source alerts (on the stats page)
+The private stats page (/stats) starts with a **data sources** panel: every source TrueCap depends on (the CoinGecko and CoinPaprika lists, the live price streams, the Frankfurt helper, each of the 28 exchanges' price lists, DefiLlama, DexPaprika, each supply source, and XBT's explorers and markets), with its state.
+- **Green:** all working. Click "All __ data sources" to see each one and its latest reading.
+- **Red box:** a source has been broken for at least 10 minutes (shorter hiccups usually fix themselves and aren't flagged). It names the source, how long it's been broken, the error, and what it affects on the site.
+- The server checks every 2 minutes whether or not the page is open. The same information is at **/api/health** (same password as the stats page).
 
 ### Top movers
 At the top of the home page: the 5 biggest gainers and 5 biggest losers over 24h or 7d, among listed coins with at least $250K of 24h trading volume. It updates live: as prices stream in, the panel re-sorts itself (at most every 2 seconds), so coins can move in and out of the top 5 without a refresh.
@@ -272,6 +289,7 @@ Set on Render as the environment variable `COINGECKO_API_KEY`. The site works ou
 | `charts` | `windows`: how many candles each chart size loads (0 = all). `keepHourlyYears`: `"forever"` (the default) keeps hourly candles forever; a number of years condenses older ones into 4h and daily candles. `topUpMinutes`: how often the latest hourly candles are added (default 15). `cacheSeconds`: how long a minute chart is reused before asking the exchange again |
 | `volume` | TrueCap's own volume: `mode` (`"check"`, `"total"` or `"all"`, see "TrueCap's own volume"), `everySeconds` (default 120), `minExchanges` (set to 20), `coinMinShare` and `coinMaxShare` (when each coin's own count is shown; 0.25 and 3), `maxDiffPct` (default 25), `onlyKnownCoins` (default true), `exchanges` (which to count), `defillama` and `dexEverySeconds` (DEX total), `helperLivePrices` (live Binance and Bybit prices through the helper) |
 | `coinPages` | Coin pages: `source` ("truecap" or "coingecko"), `coinGeckoFallback`, `chartFallback` ("coinpaprika" or "coingecko") |
+| `dex` | Decentralized-exchange volume: `everyMinutes` (with a key, default 30), `keylessEveryMinutes` (120), `minLiquidityUsd`, `minTxns24h`, `maxVolumeToLiquidity`, `networks` |
 | `backups` | Where TrueCap has no figure of its own: `minListVolumeUsd` and `maxListPriceDiffPct` for prices from the exchanges' lists, `maxPriceDiffPct` and `maxSupplyDiffPct` for CoinPaprika's price and supply, `coinPaprika: false` to stop using CoinPaprika as a backup |
 | `listed` | The listed tier: `enabled`, `maxRank` (2000), `minMarketCapUsd` (1000000), `minVolumeUsd` (5000, for TrueCap's own price), `callsPerDay` (350), `skipWrapped` (true) |
 | `coinpaprika` | The CoinPaprika cross-check: `enabled`, `everySeconds` (default 600), `globalEverySeconds` (default 1800) |
@@ -286,7 +304,7 @@ Set on Render as the environment variable `COINGECKO_API_KEY`. The site works ou
 | `xbt.candles.dailyUrl` | Where daily XBT candles come from (xbt.live) |
 | `xbt.logoUrl` | Where the XBT logo is downloaded from |
 
-**Environment variables** (set on Render): `COINGECKO_API_KEY`; `STATS_PASSWORD`, which turns on the /stats page; `RELAY_URL` and `RELAY_KEY`, which connect the Frankfurt helper; `DATA_DIR`, the folder for price history (XBT's and every coin's), visitor stats and the logo (`/var/data`, a persistent disk); and `PORT`.
+**Environment variables** (set on Render): `COINGECKO_API_KEY`; `STATS_PASSWORD`, which turns on the /stats page; `RELAY_URL` and `RELAY_KEY`, which connect the Frankfurt helper; `DEXPAPRIKA_KEY`, a free DexPaprika key for decentralized-exchange volume every 30 minutes (without it, every 2 hours); `DATA_DIR`, the folder for price history (XBT's and every coin's), visitor stats and the logo (`/var/data`, a persistent disk); and `PORT`.
 
 ---
 
@@ -327,6 +345,8 @@ lib/paprika.js         CoinPaprika: the cross-check and the list behind the list
 lib/listed.js          the listed tier (coins beyond the top 250)
 lib/own-supply.js      TrueCap's own supply figures
 coin-info.json         TrueCap's own About text and links for coin pages
+token-addresses.json   each coin's contract addresses on each blockchain (for DEX volume)
+lib/dex.js             decentralized-exchange volume from DexPaprika's pool lists
 relay.js               the Frankfurt helper (a separate small service)
 render.yaml            Render settings for both services
 lib/history.js         TrueCap's own price history for every coin

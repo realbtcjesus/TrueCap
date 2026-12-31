@@ -162,6 +162,43 @@ const listed = paprika && LST.enabled !== false && !process.argv.includes('--che
   paprika, fetchImpl: chartsFetch, live, cfg: { ...LST, binance: binanceCharts }, dataDir: MOCK ? path.join(DATA_DIR, 'mock-listed') : DATA_DIR,
   usdt: () => { const t = (snapshot.coins || []).find((c) => c.id === 'tether'); return t ? t.current_price : 1; },
 }) : null;
+// Decentralized exchanges: each coin's 24h volume from DexPaprika's pool lists (see lib/dex.js).
+const DEX = config.dex || {};
+const dex = DEX.enabled === false || process.argv.includes('--check') ? null : require('./lib/dex')({
+  fetchImpl, cfg: DEX, file: path.join(ROOT, 'token-addresses.json'), key: process.env.DEXPAPRIKA_KEY || '',
+});
+// DEX volume counts once it's recent enough (a missed run or two is fine; it's a 24-hour total).
+function dexVolume() {
+  const d = dex && dex.get();
+  if (!d) return null;
+  const maxAge = ((dex.withKey ? DEX.everyMinutes ?? 30 : DEX.keylessEveryMinutes ?? 120) * 3) * 60e3;
+  return Date.now() - Date.parse(d.at) < maxAge ? d : null;
+}
+// The address book: token-addresses.json, the wrapped chain coins, and CoinPaprika's contract lists
+// (fetched slowly, a few coins at a time, for top-250 coins the file doesn't cover).
+const contractsTried = new Map();
+function dexBook() {
+  if (!dex) return;
+  const ids = (snapshot.coins || []).filter((c) => !c.isXbt).map((c) => c.id);
+  const fromPaprika = {};
+  if (listed) for (const id of ids) { const inf = listed.cachedInfo(listed.paprikaIdFor(id)); if (inf && inf.contracts) fromPaprika[id] = inf.contracts; }
+  dex.buildBook(ids, fromPaprika);
+}
+async function fillContracts() {
+  if (!dex || !listed) return;
+  let n = 0;
+  for (const c of snapshot.coins || []) {
+    if (c.isXbt || n >= (DEX.contractLookupsPerRun ?? 4)) break;
+    const pid = listed.paprikaIdFor(c.id);
+    if (!pid || dex.has(c.id) || Date.now() - (contractsTried.get(c.id) || 0) < 14 * 864e5) continue;
+    const inf = listed.cachedInfo(pid);
+    if (inf && inf.contracts) continue;
+    contractsTried.set(c.id, Date.now()); n++;
+    await listed.infoFor(pid, { needContracts: true }).catch(() => null);
+  }
+  if (n) dexBook();
+}
+
 // The volume shown: TrueCap's own once volume.mode is "total" or "all" (and enough exchanges answered).
 function ownVolume() {
   const v = volume && volume.get();
@@ -573,6 +610,9 @@ function volumeCheck() {
     exchangesAnswering: `${v.exchangesOk} of ${v.exchangesTracked}`,
     byExchange: v.exchanges.map((e) => (e.ok ? { name: e.name, volume: Math.round(e.volume), pairs: e.pairs, leftOut: Math.round(e.leftOut || 0), via: e.via, warning: e.warning } : { name: e.name, error: e.error })),
     typicalCoinVsCoinGecko: ratios.length ? +ratios[Math.floor(ratios.length / 2)].toFixed(2) : null, top30: top,
+    dex: dex ? (() => { const d = dex.get(); return d ? { at: d.at, withKey: d.withKey, poolsUsed: d.poolsUsed, leftOutAsFake: d.skippedFake, unmatchedPools: d.unmatched, unmatchedVolume: Math.round(d.unmatchedUsd), calls: d.calls, addressBook: d.addressBook,
+      byNetwork: Object.fromEntries(Object.entries(d.byNetwork).map(([k, n]) => [k, { pools: n.pools, volume: Math.round(n.volume), error: n.error }])),
+      topCoins: Object.entries(d.coins).sort((a, b) => b[1] - a[1]).slice(0, 25).map(([id, v]) => ({ id, dexVolume: Math.round(v) })) } : { error: dex.error() || 'first read not finished yet' }; })() : 'turned off',
     eachCoinShown: (snapshot.coins || []).reduce((m, c) => { if (!c.isXbt) m[c.volumeSource] = (m[c.volumeSource] || 0) + 1; return m; }, {}),
     eachCoinRule: `TrueCap's count when it's ${VOL.coinMinShare ?? 0.25}x to ${VOL.coinMaxShare ?? 3}x CoinPaprika's (or CoinGecko's); otherwise CoinPaprika's, then CoinGecko's`,
     tooHigh: (snapshot.coins || []).filter((c) => c.ownVolume && c.volumeSource !== 'TrueCap' && c.ownVolume > (c.cpVolume || c.cgVolume) * (VOL.coinMaxShare ?? 3)).map((c) => ({ id: c.id, truecap: Math.round(c.ownVolume), backup: Math.round(c.cpVolume || c.cgVolume) })).slice(0, 30),
@@ -638,8 +678,9 @@ async function refresh() {
     if (c.isXbt) continue;
     c.cgVolume = c.total_volume;
     const t = paprikaOf(c), cpv = t && t.volume > 0 ? t.volume : null;
-    const ref = cpv || c.total_volume, own = ov ? ov.coins[c.id] || 0 : 0;
-    c.ownVolume = own || null; c.cpVolume = cpv;
+    const dv = dexVolume(), dexv = dv ? dv.coins[c.id] || 0 : 0;
+    const ref = cpv || c.total_volume, own = ov ? (ov.coins[c.id] || 0) + dexv : 0;
+    c.ownVolume = own || null; c.cpVolume = cpv; c.dexVolume = dexv || null;
     if (own > 0 && (!(ref > 0) || (own >= ref * lo && own <= ref * hi))) { c.total_volume = own; c.volumeSource = 'TrueCap'; }
     else if (cpv && BK.coinPaprika !== false) { c.total_volume = cpv; c.volumeSource = 'CoinPaprika'; }
     else c.volumeSource = 'CoinGecko';
@@ -714,6 +755,11 @@ async function loop() {
         if (Object.keys(m).length) live.setMarkets('binance', m);
       }).catch((e) => console.error('Volume count failed:', e.message)); setTimeout(runVol, MOCK ? 5e3 : 45e3); setInterval(runVol, (VOL.everySeconds || 120) * 1000).unref(); }
       if (paprika) { setTimeout(paprika.run, MOCK ? 1e3 : 10e3); setInterval(paprika.run, 60e3).unref(); }
+      if (dex) {
+        const runDex = () => { dexBook(); return dex.run(); };
+        setTimeout(runDex, MOCK ? 8e3 : 90e3); setInterval(() => runDex().catch(() => {}), 5 * 60e3).unref();
+        setInterval(() => fillContracts().catch(() => {}), (MOCK ? 1 : 30) * 60e3).unref(); setTimeout(() => fillContracts().catch(() => {}), MOCK ? 20e3 : 5 * 60e3);
+      }
       if (ownSupply) { const runSup = () => ownSupply.run((snapshot.coins || []).map((c) => c.id)).catch((e) => console.error('Own supply failed:', e.message)); setTimeout(runSup, MOCK ? 2e3 : 20e3); setInterval(runSup, (SUP.everyMinutes || 60) * 60e3).unref(); }
     }
   } catch (e) {
@@ -723,6 +769,79 @@ async function loop() {
   }
   setTimeout(loop, config.refreshSeconds * 1000);
 }
+
+// ---------- data-source health (shown on the private stats page) ----------
+// Every source TrueCap depends on, with its state. A source counts as a problem only once it has been
+// broken for HEALTH_GRACE (short hiccups fix themselves and aren't worth a warning).
+const HEALTH_GRACE = (Number(process.env.HEALTH_GRACE_MIN) >= 0 && process.env.HEALTH_GRACE_MIN !== undefined ? Number(process.env.HEALTH_GRACE_MIN) : 10) * 60e3, STARTED = Date.now();
+const brokenSince = new Map();
+function health() {
+  const now = Date.now(), rows = [];
+  const ago = (t) => { const s = Math.round((now - t) / 1000); return s < 120 ? s + ' seconds ago' : s < 7200 ? Math.round(s / 60) + ' minutes ago' : Math.round(s / 3600) + ' hours ago'; };
+  const add = (group, name, ok, detail, matters = 'Shown on the site') => rows.push({ group, name, ok: !!ok, detail, matters });
+  const warmingUp = now - STARTED < 5 * 60e3;
+
+  // The main list
+  const upd = Date.parse(snapshot.updatedAt || 0);
+  add('Main data', 'CoinGecko list (which coins are in the top 250)', snapshot.status === 'ok' && now - upd < Math.max(5 * 60e3, config.refreshSeconds * 5000),
+    snapshot.updatedAt ? 'Last updated ' + ago(upd) + (snapshot.lastError ? '. Last error: ' + snapshot.lastError : '') : (snapshot.error || 'Not loaded yet'), 'The coin list stops updating');
+  if (paprika) add('Main data', 'CoinPaprika list (backups and coins beyond the top 250)', paprika.at() && now - paprika.at() < 30 * 60e3 && !paprika.error(),
+    paprika.at() ? 'Last updated ' + ago(paprika.at()) + (paprika.error() ? '. Error: ' + paprika.error() : '') : (paprika.error() || 'Not loaded yet'), 'Backups and the listed tier stop updating');
+
+  // Live prices
+  if (live) for (const [k, st] of Object.entries(live.status)) {
+    const name = { nonkyc: 'NonKYC (XBT)', gate: 'Gate.io' }[k] || k[0].toUpperCase() + k.slice(1);
+    const ok = /^(streaming|demo|idle)/.test(st) || (warmingUp && st === 'starting');
+    add('Live prices', name, ok, st, 'Live prices fall back to the exchange lists');
+  }
+  if (RELAY.url && RELAY.key) add('Live prices', 'Frankfurt helper', relayLive && relayLive.status.state === 'connected' || (warmingUp && relayLive && relayLive.status.state === 'starting'),
+    relayLive ? relayLive.status.state + (relayLive.status.lastError ? ' (' + relayLive.status.lastError + ')' : '') : 'not running', 'Binance and Bybit prices, volume and charts');
+
+  // Volume
+  const v = volume && volume.get();
+  if (volume) {
+    if (!v) add('Exchange lists', 'Volume count', warmingUp, 'First count not finished yet', 'Volume falls back to CoinPaprika and CoinGecko');
+    else {
+      add('Exchange lists', 'Volume count', now - Date.parse(v.at) < 10 * 60e3 && v.exchangesOk >= (VOL.minExchanges || 10), `Last counted ${ago(Date.parse(v.at))}, ${v.exchangesOk} of ${v.exchangesTracked} exchanges answered`, 'Volume falls back to CoinPaprika and CoinGecko if fewer than ' + (VOL.minExchanges || 10) + ' answer');
+      for (const e of v.exchanges) add('Exchange lists', e.name, e.ok, e.ok ? `${fmtN(e.pairs)} pairs${e.via && e.via !== 'direct' ? ' (via ' + e.via + ')' : ''}${e.warning ? '. Warning: ' + e.warning : ''}` : e.error, 'Its volume and markets are missing');
+      add('Exchange lists', 'DefiLlama (decentralized exchanges total)', v.dexOk, v.dexOk ? 'OK' : (v.dexError || 'No figure'), 'DEX volume is missing from the total');
+    }
+  }
+
+  if (dex) {
+    const d = dex.get(), dv = dexVolume();
+    const bad = d ? Object.entries(d.byNetwork).filter(([, n]) => n.error) : [];
+    add('Exchange lists', 'DexPaprika (each coin\'s decentralized-exchange volume)', dv || (warmingUp && !dex.error()) || (!d && now - STARTED < 15 * 60e3),
+      d ? `Last read ${ago(Date.parse(d.at))}: ${fmtN(d.poolsUsed)} pools on ${Object.keys(d.byNetwork).length - d.networksFailed} blockchains${dex.withKey ? '' : ' (no key: every 2 hours)'}${bad.length ? '. Failed: ' + bad.map(([k, n]) => k + ' (' + n.error + ')').join(', ') : ''}${dex.error() ? '. Error: ' + dex.error() : ''}` : (dex.error() || 'First read not finished yet'),
+      "Each coin's DEX volume is left out");
+  }
+  // Supply
+  if (ownSupply) {
+    const nameOf = (id) => { const c = (snapshot.coins || []).find((k) => k.id === id); return c ? c.name : id; };
+    const stables = [];
+    for (const [id, f] of Object.entries(ownSupply.all())) {
+      if (f.stable) { stables.push(f); continue; }
+      const failing = f.error && (!f.at || f.errorAt > f.at);
+      add('Supply', nameOf(id) + (f.source ? ' (' + f.source.replace(/ and its issuance schedule| \(.*\)$/g, '') + ')' : ''), !failing, failing ? f.error : 'Updated ' + ago(f.at), "Falls back to CoinPaprika's or CoinGecko's supply");
+    }
+    if (stables.length) { const newest = Math.max(...stables.map((f) => f.at || 0)); add('Supply', `Stablecoins (DefiLlama, ${stables.length} coins)`, now - newest < 3 * 36e5, 'Updated ' + ago(newest), "Falls back to CoinPaprika's or CoinGecko's supply"); }
+  }
+  const xs = snapshot.xbt && snapshot.xbt.supply;
+  if (xs) add('XBT', 'XBT block height (explorers)', xs.method !== 'estimate', xs.detail, 'XBT supply is estimated');
+  for (const src of (snapshot.xbt && snapshot.xbt.sources) || []) add('XBT', 'XBT market: ' + src.exchange, src.ok || src.paused, src.ok ? `${src.pairs} pairs${src.paused ? ' (paused on purpose)' : ''}` : src.error, "XBT's price uses the other markets");
+
+  // Track how long each has been broken
+  for (const r of rows) {
+    const key = r.group + '|' + r.name;
+    if (r.ok) brokenSince.delete(key);
+    else { if (!brokenSince.has(key)) brokenSince.set(key, now); r.since = new Date(brokenSince.get(key)).toISOString(); r.brokenFor = ago(brokenSince.get(key)).replace(' ago', ''); }
+    r.problem = !r.ok && now - (brokenSince.get(key) || now) >= HEALTH_GRACE;
+  }
+  return { checkedAt: new Date(now).toISOString(), graceMinutes: HEALTH_GRACE / 60e3, problems: rows.filter((r) => r.problem).length, hiccups: rows.filter((r) => !r.ok && !r.problem).length, sources: rows };
+}
+const fmtN = (n) => Number(n || 0).toLocaleString('en-US');
+// Check every 2 minutes, so "broken since" is tracked even when nobody has the stats page open.
+setInterval(() => { try { health(); } catch { /* next time */ } }, 2 * 60e3).unref();
 
 // ---------- http ----------
 const TYPES = { '.txt': 'text/plain; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.json': 'application/json', '.ico': 'image/x-icon' };
@@ -969,6 +1088,15 @@ async function coinPage(id) {
   // Markets
   const v = volume && volume.get();
   out.tickers = (v && v.markets && v.markets[id]) || [];
+  const dv = dexVolume();
+  if (dv && dv.pools[id]) {
+    const symOf = (cid) => { const k = (snapshot.coins || []).find((x) => x.id === cid); return k ? k.symbol.toUpperCase() : '?'; };
+    const NET = { bsc: 'BNB Chain', hyperevm: 'HyperEVM', zksync: 'zkSync', ton: 'TON' };
+    const netName = (n) => NET[n] || n[0].toUpperCase() + n.slice(1);
+    const dexRows = dv.pools[id].map((p) => ({ exchange: `${p.dex} (${netName(p.network)})`, pair: p.tokens.map((t) => (t ? symOf(t) : 'other')).join('/'), priceUsd: null, volumeUsd: p.volumeUsd, liquidityUsd: p.liquidityUsd, dex: true }));
+    out.tickers = [...out.tickers, ...dexRows].sort((a, b) => b.volumeUsd - a.volumeUsd);
+    out.dexIncluded = true;
+  }
   out.marketsSource = 'TrueCap';
   // Long-range stats
   const price = livePrice(id) || c.current_price;
@@ -1199,6 +1327,10 @@ function serve() {
         return send(res, 200, stats.summary(d));
       }
       return fs.readFile(path.join(ROOT, 'lib', 'stats.html'), (err, buf) => send(res, err ? 500 : 200, err ? 'missing stats page' : buf, 'text/html; charset=utf-8'));
+    }
+    if (url.pathname === '/api/health') { // private: the state of every data source (stats page)
+      if (!statsAllowed(req)) return statsDenied(res);
+      return send(res, 200, health());
     }
     if (url.pathname === '/api/selfcheck') { // private: how TrueCap's own numbers compare with CoinGecko's
       if (!statsAllowed(req)) return statsDenied(res);

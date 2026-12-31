@@ -128,6 +128,19 @@
     "useCoinGecko": [],
     "skip": []
   },
+  "dex": {
+    "_note": "Each coin's 24h volume on decentralized exchanges (DEXs), from DexPaprika's pool lists (free; commercial use needs a visible link to DexPaprika, which the site shows). Only pools holding at least minLiquidityUsd with at least minTxns24h trades a day count, and a pool whose volume is more than maxVolumeToLiquidity times the money in it is left out as likely fake. Pools are matched to coins by contract address only (token-addresses.json, CoinPaprika's contract lists and wrapped chain coins like WETH). With DEXPAPRIKA_KEY set on the hosting service it refreshes every everyMinutes, otherwise every keylessEveryMinutes. A coin's DEX volume is added to its volume on the 28 exchanges.",
+    "enabled": true,
+    "everyMinutes": 30,
+    "keylessEveryMinutes": 120,
+    "minLiquidityUsd": 100000,
+    "minTxns24h": 500,
+    "maxVolumeToLiquidity": 50,
+    "minPoolVolumeUsd": 25000,
+    "maxPagesPerNetwork": 5,
+    "keylessMaxPages": 2,
+    "networks": ["ethereum", "solana", "bsc", "base", "arbitrum", "polygon", "avalanche", "optimism", "tron", "sui", "hyperevm", "sonic", "aptos", "ton", "mantle", "unichain", "linea", "zksync"]
+  },
   "backups": {
     "_note": "Where TrueCap has no figure of its own for a top-250 coin. Price (coins no live stream covers): TrueCap's volume-weighted average across the exchanges' price lists (at least minListVolumeUsd of trading a day, and within maxListPriceDiffPct of CoinGecko's price), then CoinPaprika's (within maxPriceDiffPct), then CoinGecko's. Circulating supply (coins without TrueCap's own figure): CoinPaprika's when it's within maxSupplyDiffPct of CoinGecko's, otherwise CoinGecko's (listed in the self-check report). Volume: see volume.coinMinShare. coinPaprika: false turns CoinPaprika off as a backup.",
     "enabled": true,

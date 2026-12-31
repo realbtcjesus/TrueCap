@@ -22,6 +22,8 @@ services:
         sync: false          # the Frankfurt helper's address (see truecap-relay below)
       - key: RELAY_KEY
         sync: false          # the same password as the helper's RELAY_KEY
+      - key: DEXPAPRIKA_KEY
+        sync: false          # free DexPaprika key (decentralized-exchange volume every 30 min instead of every 2 hours)
     disk:
       name: truecap-data
       mountPath: /var/data
