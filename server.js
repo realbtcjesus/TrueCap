@@ -186,8 +186,8 @@ function consensus(ops, pct) {
 //   1. TrueCap's own figure (lib/own-supply.js), unless it's more than supply.maxDiffPct from the referees'
 //      figure (that usually means a different idea of "circulating"; then the referees' figure is used)
 //   2. otherwise the referees' figure (two of three agreeing within backups.agreePct, default 2%)
-// Then the blockchain's total supply, where TrueCap reads it, checks the result: a circulating figure above
-// the total is lowered to it, and the total and fully diluted value use the blockchain's figure.
+// Then the blockchain's total supply, where TrueCap reads it and it's consistent, is used for the total and
+// the fully diluted value.
 function applySupply(coins) {
   for (const c of coins) {
     if (c.isXbt) continue;
@@ -207,11 +207,16 @@ function applySupply(coins) {
       c.circulating_supply = cs.value; c.supplyAgree = cs.agree;
       c.supplySource = cs.disputed ? 'Disputed' : cs.alone ? cs.agree[0] : 'Consensus';
     }
+    // The blockchain's total, when it's consistent with the referees: at least the circulating figure
+    // (within 2%). A total well below it usually means the listed contract is a bridged copy of a coin
+    // that lives on its own chain (e.g. a token on Base standing in for Bittensor), so it's not used,
+    // and the self-check report lists it. It never lowers a coin's circulating supply.
     const ch = chainSupply && chainSupply.get(c.id);
     if (ch) {
-      c.chainTotal = ch.total; c.chainNetwork = ch.network;
-      if (c.circulating_supply > ch.total * 1.001) { c.circulating_supply = ch.total; c.supplyCapped = true; }
-      if (c.total_supply == null || !within(c.total_supply, ch.total, 1)) c.total_supply = ch.total;
+      if (!(c.circulating_supply > 0) || ch.total >= c.circulating_supply * 0.98) {
+        c.chainTotal = ch.total; c.chainNetwork = ch.network;
+        if (c.total_supply == null || !within(c.total_supply, ch.total, 1)) c.total_supply = Math.max(ch.total, c.circulating_supply || 0);
+      } else c.chainMismatch = { total: ch.total, network: ch.network };
     }
     if (c.current_price > 0 && c.circulating_supply > 0) c.market_cap = c.current_price * c.circulating_supply;
     if (c.total_supply != null && c.total_supply < c.circulating_supply) c.total_supply = c.circulating_supply;
@@ -225,7 +230,7 @@ function supplyCheck() {
   const cs = snapshot.coins || [];
   const referees = { agreePct: BK.agreePct ?? 2, coinMarketCap: cmc ? { matched: cmc.matchedCount(), error: cmc.error() || undefined, creditsToday: cmc.credits().used } : 'turned off',
     disputed: cs.filter((c) => c.supplySource === 'Disputed').map((c) => ({ id: c.id, opinions: c.supplyOpinions, used: Math.round(c.circulating_supply) })),
-    cappedAtBlockchainTotal: cs.filter((c) => c.supplyCapped).map((c) => ({ id: c.id, total: Math.round(c.chainTotal), network: c.chainNetwork })) };
+    blockchainTotalBelowCirculating: cs.filter((c) => c.chainMismatch).map((c) => ({ id: c.id, blockchainTotal: Math.round(c.chainMismatch.total), network: c.chainMismatch.network, circulatingUsed: Math.round(c.circulating_supply), note: 'probably a bridged copy; not used' })) };
   const chain = chainSupply ? { read: Object.values(chainSupply.all()).filter((f) => f.total > 0).length, errors: Object.entries(chainSupply.all()).filter(([, f]) => f.error && !(f.total > 0)).map(([id, f]) => ({ id, network: f.network, error: f.error })) } : 'turned off';
   const sources = cs.reduce((m, c) => { if (!c.isXbt) { const k = c.supplySource || 'CoinGecko'; m[k] = (m[k] || 0) + 1; } return m; }, {});
   return { mode: SUP.mode || 'use', maxDiffPct: SUP.maxDiffPct ?? null, sources, referees, blockchainTotals: chain, coins: rows.length, usingTrueCap: rows.filter((r) => r.used === 'TrueCap').length,
