@@ -1407,7 +1407,7 @@ function serveV1(req, res, url) {
 // ---------- exchange rates (lib/fx.js): for showing prices in other currencies ----------
 const fx = process.argv.includes('--check') ? null : require('./lib/fx')({ fetchImpl, mock: MOCK, file: path.join(DATA_DIR, MOCK ? 'fx-mock.json' : 'fx.json') });
 
-// ---------- trending and newly listed (home page) ----------
+// ---------- trending (home page) ----------
 // Newly listed: the first time each coin appeared in TrueCap's list (DATA_DIR/first-seen.json). Coins already
 // there when this started (Jan 1, 2027) are marked "before" and never shown as new.
 // Trading surges: today's volume against the coin's average over the previous recorded days (at least 3).
@@ -1432,9 +1432,8 @@ function trending() {
   if (trendCache.data && Date.now() - trendCache.at < 10 * 60e3) return trendCache.data;
   const all = [...(snapshot.coins || []), ...(snapshot.listed || [])].filter((c) => !c.tokenized && !c.unlisted);
   const byId = Object.fromEntries(all.map((c) => [c.id, c])), byKey = Object.fromEntries(all.map((c) => [ruleKey(c), c]));
-  const out = { newly: [], surging: [], viewed: [] };
-  if (firstSeen) out.newly = Object.entries(firstSeen.coins).filter(([id, t]) => t !== 'before' && byId[id] && Date.now() - Date.parse(t) < 30 * 864e5)
-    .sort((a, b) => Date.parse(b[1]) - Date.parse(a[1])).slice(0, 5).map(([id, t]) => ({ ...trendRow(byId[id]), listedAt: t }));
+  const out = { surging: [], viewed: [] };
+  // (A "newly listed" list was removed on Jan 1, 2027; first-seen dates are still recorded in first-seen.json.)
   const days = volumeDays ? volumeDays.last(8).filter((d) => d && d.samples > 0) : [];
   if (days.length >= 4) {
     const vol = (d, k) => { const x = d.coins[k]; return x ? Object.values(x.ex || {}).reduce((a, b) => a + b, 0) + (x.dex || 0) : 0; };
@@ -2019,7 +2018,7 @@ function decSummary(c) {
 }
 
 // "Where the big sites differ": coins whose supply or volume on CoinGecko / CoinMarketCap differs most from
-// TrueCap's own figures (supply read from the blockchain or the issuer; volume counted from 39 exchanges'
+// TrueCap's own figures (supply read from the blockchain or the issuer; volume counted from 47 exchanges'
 // price lists plus decentralized exchanges). Public, for /differences.
 let diffCache = { at: 0, data: null };
 function differences() {
