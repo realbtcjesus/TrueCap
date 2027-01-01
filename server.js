@@ -140,7 +140,7 @@ const volume = VOL.enabled === false ? null : require('./lib/volume')({
   fetchImpl, cfg: VOL, relay: RELAY, mock: MOCK,
   coins: () => (snapshot.coins || []).filter((c) => !c.isXbt).map((c) => ({ id: c.id, symbol: c.origSymbol || c.symbol, price: livePrice(c.id) || c.current_price })),
   known: () => (paprika ? paprika.list() : []),
-  skip: () => volumeSkips(),
+  skip: () => volumeSkips(), skipPair: () => pairSkips(),
 });
 // Exchanges left out of TrueCap's volume count, and so of its prices: those listed in volume.exclude (by
 // hand), and those the exchange check (lib/depth.js) finds reporting more than volume.suspectTurnover times
@@ -155,6 +155,27 @@ function volumeSkips() {
         out[e.key] = `reports ${e.turnoverVsTypical}× the typical exchange's trading per dollar of orders (exchange check)`;
     } catch { /* no report yet */ }
   }
+  return out;
+}
+// Single markets left out (since Jan 1, 2027): an exchange can look normal overall but report one coin's
+// trading far out of line with its order book for that coin (e.g. Bitrue's BTC/USDT: about 250 times its
+// order book a day, against about 40 for the typical exchange). Any exchange-coin pair reporting more than
+// suspectPairTurnover (default 5) times the typical exchange's turnover for that coin, with at least
+// $5 million a day, is left out of the volume count; the rest of the exchange still counts.
+// { exchange key: { coin symbol: reason } }
+function pairSkips() {
+  const out = {};
+  if (VOL.excludeSuspect === false) return out;
+  try {
+    const r = typeof depth !== 'undefined' && depth && depth.report();
+    if (!r) return out;
+    for (const e of r.exchanges || []) for (const [b, row] of Object.entries(e.coins || {})) {
+      const typ = r.typicalTurnover && r.typicalTurnover[b];
+      if (!typ || row.turnover == null || !row.complete || !(row.reportedUsd >= 5e6)) continue;
+      const x = row.turnover / typ;
+      if (x > (VOL.suspectPairTurnover || 5)) (out[e.key] = out[e.key] || {})[b] = `${b} reports ${x.toFixed(1)}× the typical exchange's trading per dollar of orders`;
+    }
+  } catch { /* no report yet */ }
   return out;
 }
 const relayLive = live && !MOCK && RELAY.url && RELAY.key && VOL.helperLivePrices !== false
@@ -1224,6 +1245,8 @@ function dataChecks(now) {
   // 5. Exchanges left out of the volume count (information)
   const sk = volumeSkips(), skN = Object.keys(sk);
   add('Exchanges left out of volume and prices', true, skN.length ? skN.map((k) => `${k}: ${sk[k]}`).join('; ') : 'None', 'Information only');
+  { const ps = pairSkips(), pl = Object.entries(ps).flatMap(([k, m]) => Object.values(m).map((why) => `${k}: ${why}`));
+    add('Single markets left out of volume', true, pl.length ? pl.join('; ') : 'None', 'Information only'); }
   // 6. Exchanges built into blockchains
   const n = nativeDex && nativeDex.get();
   if (n) for (const [k, st] of Object.entries(n.status || {})) add('Built-in exchange volume: ' + k, st.ok, st.ok ? 'OK' : st.error, 'That exchange\'s trading is missing from volume');
@@ -1537,8 +1560,9 @@ function exchangeRows() {
 function serveExchanges(res) {
   const { rows, total } = exchangeRows();
   const link = (r) => { const u = REF.enabled && REF.exchanges && REF.exchanges[r.key]; return u ? `<a href="${attr(u)}" rel="sponsored noopener" target="_blank"><b>${attr(r.name)}</b></a> <span class="sponsor">(referral link)</span>` : `<b>${attr(r.name)}</b>`; };
-  const verdict = (r) => !r.ok ? '<span class="muted">Data not loading right now</span>' : r.left ? `<span class="down">Left out</span> <small class="muted">${attr(String(r.left).replace(/^left out by hand: /, ''))}</small>` : r.turnover == null ? '<span class="muted">Not checked yet</span>' : r.turnover <= 2 ? '<span class="up">Looks normal</span>' : r.turnover <= 5 ? '<span>Higher than typical</span>' : '<span class="down">Looks inflated</span>';
-  const body = `<h1>Crypto exchanges ranked by real volume</h1><p class="lead">The exchanges TrueCap reads, ranked by the trading TrueCap counts on them in the last 24 hours. Every 30 minutes TrueCap compares each exchange's reported trading with the orders actually waiting on its books. An exchange reporting far more trading than its books could support (more than 5 times the typical exchange) is left out of TrueCap's volume and prices.</p>
+  const ps = pairSkips(); const verdict = (r) => (ps[r.key] && !r.left ? `<small class="down">${Object.keys(ps[r.key]).join(', ')} left out (inflated)</small> ` : '') + verdict0(r);
+  const verdict0 = (r) => !r.ok ? '<span class="muted">Data not loading right now</span>' : r.left ? `<span class="down">Left out</span> <small class="muted">${attr(String(r.left).replace(/^left out by hand: /, ''))}</small>` : r.turnover == null ? '<span class="muted">Not checked yet</span>' : r.turnover <= 2 ? '<span class="up">Looks normal</span>' : r.turnover <= 5 ? '<span>Higher than typical</span>' : '<span class="down">Looks inflated</span>';
+  const body = `<h1>Crypto exchanges ranked by real volume</h1><p class="lead">The exchanges TrueCap reads, ranked by the trading TrueCap counts on them in the last 24 hours. Every 30 minutes TrueCap compares each exchange's reported trading with the orders actually waiting on its books. An exchange reporting far more trading than its books could support (more than 5 times the typical exchange) is left out of TrueCap's volume and prices. The same test runs on each coin: a single market far out of line (for example one exchange's BTC/USDT) is left out on its own, and the rest of that exchange still counts.</p>
   <div class="tw"><table><thead><tr><th>#</th><th class="l">Exchange</th><th>Volume counted (24h)</th><th>Share</th><th>Coins traded</th><th title="Reported 24h trading per dollar of orders near the price, compared with the typical exchange (1 = typical)">Trading vs order books</th><th class="l">Verdict</th></tr></thead><tbody>${rows.map((r, i) => `<tr><td>${i + 1}</td><td class="l">${link(r)}</td><td>${r.left ? '<span class="muted">not counted</span>' : money(r.volume, 'c')}</td><td>${!r.left && total ? ((r.volume / total) * 100).toFixed(1) + '%' : '—'}</td><td>${r.coins || '—'}</td><td>${r.turnover != null ? r.turnover + '×' : '—'}</td><td class="l src">${verdict(r)}</td></tr>`).join('')}</tbody></table></div>
   <h2>How to read this</h2><ul><li><b>Volume counted</b> is TrueCap's own count from each exchange's full price list, in US dollars, for the coins TrueCap lists.</li><li><b>Trading vs order books</b>: 1× means the exchange reports about as much trading per dollar of waiting orders as the typical exchange; 5× or more is what inflated volume usually looks like.</li><li>Decentralized exchanges (Uniswap, THORChain, Hyperliquid and others) are counted separately, pool by pool. See <a href="/how-it-works">how it works</a>.</li></ul>`;
   renderPage(res, { title: 'Crypto exchanges ranked by real trading volume | TrueCap', description: 'Crypto exchanges ranked by the trading volume TrueCap can verify, with a check of reported volume against each exchange\'s order books.', path: '/exchanges', body,
@@ -1687,9 +1711,26 @@ async function xbtCandles(interval) {
   const first = own.length ? own[0].t : Infinity;
   return [...candlesFromHistory(ms, now - win * ms).filter((k) => k.t < first), ...own];
 }
+// Volume for XBT's intraday candles (since Jan 1, 2027): NonKYC's XBT/USDT market, in XBT. 5m to 4h from
+// NonKYC's own candles (its last 2,000 of each size); 1m from the trades TrueCap receives live from NonKYC
+// (since the server started). NonKYC is where most XBT trading happens, so this is its volume, not all markets'.
+const NK_RES = { '5m': 5, '15m': 15, '30m': 30, '1h': 60, '4h': 240 };
+async function nkVolumes(interval) {
+  if (interval === '1m') return (live && live.nkMinutes && live.nkMinutes()) || {};
+  const res = NK_RES[interval]; if (!res || MOCK) return {};
+  try {
+    return await cached('nkvol:' + interval, 60e3, async () => {
+      const j = await getJson(`https://api.nonkyc.io/api/v2/market/candles?symbol=XBT%2FUSDT&resolution=${res}&countBack=2000&firstDataRequest=1`);
+      return Object.fromEntries((j.bars || []).filter((b) => b.time > 0).map((b) => [b.time, Number(b.volume) || 0]));
+    });
+  } catch (e) { return {}; }
+}
 // XBT chart in the same shape as other coins' (/api/candles/<id>).
 async function xbtChart(interval) {
-  const list = await xbtCandles(interval);
+  let list = await xbtCandles(interval);
+  const nkv = interval === '1d' || interval === '1w' ? null : await nkVolumes(interval);
+  const withNk = nkv && Object.keys(nkv).length > 0;
+  if (withNk) list = list.map((k) => (nkv[k.t] != null ? { ...k, v: nkv[k.t] } : interval === '1m' && k.t >= Math.min(...Object.keys(nkv).map(Number)) ? { ...k, v: 0 } : k));
   const p = livePrice(config.xbt.id) || (snapshot.xbt && snapshot.xbt.coin && snapshot.xbt.coin.current_price);
   if (p > 0 && list.length) { // the newest candle follows the live blended price
     const step = interval === '1w' ? 7 * 864e5 : IV[interval];
@@ -1700,8 +1741,8 @@ async function xbtChart(interval) {
   const daily = interval === '1d' || interval === '1w';
   return {
     candles: list,
-    source: { exchange: 'TrueCap', pair: 'XBT blended price', volumeUnit: daily ? 'USD' : '' },
-    note: daily ? 'Daily candles from xbt.live\'s reference price, with volume across XBT markets.' : interval === '1m' ? 'Built from TrueCap\'s live blended price, recorded since this version started.' : 'Built from TrueCap\'s blended price across the XBT markets.',
+    source: { exchange: daily ? 'TrueCap' : withNk ? 'NonKYC' : 'TrueCap', pair: 'XBT blended price', volumeUnit: daily ? 'USD' : withNk ? 'XBT' : '' },
+    note: (daily ? 'Daily candles from xbt.live\'s reference price, with volume across XBT markets.' : interval === '1m' ? 'Built from TrueCap\'s live blended price, recorded since this version started.' : 'Built from TrueCap\'s blended price across the XBT markets.') + (withNk ? ' Volume: NonKYC\'s XBT/USDT market (where most XBT trades), in XBT.' : ''),
   };
 }
 const CHART_INTERVALS = ['1m', '5m', '15m', '30m', '1h', '4h', '1d', '1w'];
