@@ -767,5 +767,6 @@
   "trending": {
     "_note": "Home page 'Trading surges': coins trading at least twice their usual daily volume, with at least minVolumeUsd today.",
     "minVolumeUsd": 1000000
-  }
+  },
+  "contactEmail": "contact@truecap.net"
 }
