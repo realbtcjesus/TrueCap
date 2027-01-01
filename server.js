@@ -166,7 +166,7 @@ const SUP = config.supply || {};
 const BK = config.backups || {};
 const paprikaOf = (c) => (BK.coinPaprika !== false && listed && listed.paprikaFor ? listed.paprikaFor(c.id) : null);
 const within = (a, b, pct) => a > 0 && b > 0 && Math.abs(a / b - 1) * 100 <= pct;
-const ownSupply = SUP.enabled === false ? null : require('./lib/own-supply')({ fetchImpl, cfg: SUP, heliusKey: process.env.HELIUS_API_KEY || '' });
+const ownSupply = SUP.enabled === false ? null : require('./lib/own-supply')({ fetchImpl, cfg: SUP, heliusKey: process.env.HELIUS_API_KEY || '', file: path.join(DATA_DIR, MOCK ? 'own-supply-mock.json' : 'own-supply.json') });
 // CoinMarketCap: the third referee next to CoinGecko and CoinPaprika (lib/cmc.js; COINMARKETCAP_API_KEY).
 const CMC = config.coinMarketCap || {};
 const cmc = CMC.enabled === false || process.argv.includes('--check') ? null : require('./lib/cmc')({ fetchImpl, key: process.env.COINMARKETCAP_API_KEY || (MOCK ? 'demo' : ''), cfg: CMC });
@@ -369,7 +369,28 @@ function dexBook() {
   const ids = (snapshot.coins || []).filter((c) => !c.isXbt).map((c) => c.id);
   const fromPaprika = {};
   if (listed) for (const id of ids) { const inf = listed.cachedInfo(listed.paprikaIdFor(id)); if (inf && inf.contracts) fromPaprika[id] = inf.contracts; }
-  dex.buildBook(ids, fromPaprika);
+  // Since Jan 1, 2027 also: CoinGecko's contract addresses for the top coins, and CoinPaprika's for the
+  // listed-tier coins (as "paprika:<id>", the key the listing rules use), from the token check's daily lists.
+  const extra = [];
+  const bk = tokenCheck && tokenCheck.books();
+  if (bk) {
+    const NET = { ethereum: 'ethereum', 'binance-smart-chain': 'bsc', base: 'base', 'arbitrum-one': 'arbitrum', 'polygon-pos': 'polygon', avalanche: 'avalanche', 'optimistic-ethereum': 'optimism', tron: 'tron', sui: 'sui', solana: 'solana', 'the-open-network': 'ton', aptos: 'aptos', linea: 'linea', mantle: 'mantle', sonic: 'sonic', unichain: 'unichain', zksync: 'zksync' };
+    if (bk.cg) for (const id of ids) for (const [ch, a] of Object.entries(bk.cg[id] || {})) if (a && NET[ch]) extra.push([id, NET[ch], a]);
+    for (const c of snapshot.listed || []) if (!c.tokenized && c.pid) for (const [ch, a] of Object.entries(bk.paprika[c.pid] || {})) if (a && NET[ch]) extra.push(['paprika:' + c.pid, NET[ch], ch === 'sui' ? a.replace(/::([a-z0-9_]+)$/, (m, n) => '::' + n.toUpperCase()) : a]); // CoinPaprika writes Sui coin names in lower case
+  }
+  dex.buildBook(ids, fromPaprika, extra);
+}
+// Coins TrueCap barely sees (too few venues, or its own count far below the other sites'): their
+// contracts get looked up directly on DexPaprika every few hours (lib/dex.js runTargets).
+function dexTargets() {
+  const out = [];
+  for (const c of [...(snapshot.coins || []), ...(snapshot.listed || [])]) {
+    if (c.isXbt || c.tokenized) continue;
+    const r = c.ruleCheck; if (!r) continue;
+    const ref = r.refVolume || 0;
+    if (r.venueWarning || (ref >= (RULES.minVolumeUsd ?? 1e5) && r.volume < ref * 0.3)) out.push({ key: ruleKey(c), ref });
+  }
+  return out.sort((a, b) => b.ref - a.ref).map((x) => x.key);
 }
 async function fillContracts() {
   if (!dex || !listed) return;
@@ -608,6 +629,7 @@ function liveSnapshot() {
   // Listed-tier coins come separately (/api/listed); the few ranked among the top 250 come with the snapshot.
   const extra = { listedCount: L.filter((c) => !c.tokenized && !c.unlisted).length, listedTop: L.filter((c) => !c.tokenized && !c.unlisted && c.rank != null && c.rank <= (config.topCoins || 250)).map(listedFull),
     tokenized: L.filter((c) => c.tokenized).map(listedFull) };
+  extra.fx = fx ? fx.get().rates : undefined; extra.trend = trending();
   if (!live) return { ...snap, ...extra };
   const coins = snap.coins.map(withLive);
   const xbtCoin = coins.find((c) => c.isXbt) || snap.xbt.coin;
@@ -620,7 +642,7 @@ function listedRow(c) {
     current_price: sig(c.current_price), market_cap: Math.round(c.market_cap), total_volume: c.total_volume != null ? Math.round(c.total_volume) : null,
     circulating_supply: sig(c.circulating_supply), total_supply: sig(c.total_supply), max_supply: sig(c.max_supply), fully_diluted_valuation: c.fully_diluted_valuation != null ? Math.round(c.fully_diluted_valuation) : null,
     price_change_percentage_1h_in_currency: sig(c.price_change_percentage_1h_in_currency, 4), price_change_percentage_24h_in_currency: sig(c.price_change_percentage_24h_in_currency, 4),
-    price_change_percentage_7d_in_currency: sig(c.price_change_percentage_7d_in_currency, 4), priceSource: c.priceSource, tokenized: c.tokenized || undefined, tRank: c.tRank, unlisted: c.unlisted || undefined, unlistedReasons: c.unlistedReasons };
+    price_change_percentage_7d_in_currency: sig(c.price_change_percentage_7d_in_currency, 4), priceSource: c.priceSource, tokenized: c.tokenized || undefined, tRank: c.tRank, unlisted: c.unlisted || undefined, unlistedReasons: c.unlistedReasons, venueWarning: c.venueWarning };
 }
 function listedFull(c) { const s = listed && listed.spark(c.id); return { ...listedRow(c), sparkline_in_7d: s ? { price: s.map((v) => sig(v, 6)) } : null }; }
 
@@ -840,7 +862,7 @@ function volumeCheck() {
     exchangesAnswering: `${v.exchangesOk} of ${v.exchangesTracked}`,
     byExchange: v.exchanges.map((e) => (e.ok ? { name: e.name, volume: Math.round(e.volume), pairs: e.pairs, leftOut: Math.round(e.leftOut || 0), via: e.via, warning: e.warning } : { name: e.name, error: e.error })),
     typicalCoinVsCoinGecko: ratios.length ? +ratios[Math.floor(ratios.length / 2)].toFixed(2) : null, top30: top,
-    dex: dex ? (() => { const d = dex.get(); return d ? { at: d.at, withKey: d.withKey, poolsUsed: d.poolsUsed, leftOutAsFake: d.skippedFake, unmatchedPools: d.unmatched, unmatchedVolume: Math.round(d.unmatchedUsd), calls: d.calls, addressBook: d.addressBook,
+    dex: dex ? (() => { const d = dex.get(); return d ? { at: d.at, withKey: d.withKey, poolsUsed: d.poolsUsed, leftOutAsFake: d.skippedFake, unmatchedPools: d.unmatched, unmatchedVolume: Math.round(d.unmatchedUsd), calls: d.calls, addressBook: d.addressBook, targeted: d.targeted,
       byNetwork: Object.fromEntries(Object.entries(d.byNetwork).map(([k, n]) => [k, { pools: n.pools, volume: Math.round(n.volume), error: n.error }])),
       topCoins: Object.entries(d.coins).sort((a, b) => b[1] - a[1]).slice(0, 25).map(([id, v]) => ({ id, dexVolume: Math.round(v) })) } : { error: dex.error() || 'first read not finished yet' }; })() : 'turned off',
     eachCoinShown: (snapshot.coins || []).reduce((m, c) => { if (!c.isXbt) m[c.volumeSource] = (m[c.volumeSource] || 0) + 1; return m; }, {}),
@@ -1005,10 +1027,12 @@ async function loop() {
       if (depth) { const runDepth = () => depth.run().catch((e) => console.error('Exchange check failed:', e.message)); setTimeout(runDepth, MOCK ? 15e3 : 3 * 60e3); setInterval(runDepth, (XC.sampleMinutes ?? 30) * 60e3).unref(); }
       if (volumeDays) { setTimeout(() => volumeDays.sample(), MOCK ? 30e3 : 10 * 60e3); setInterval(() => volumeDays.sample(), 60 * 60e3).unref(); }
       if (dex) {
-        const runDex = () => { dexBook(); return dex.run(); };
+        const runDex = () => { dexBook(); return dex.run().then((r) => { dex.runTargets(dexTargets()).catch(() => {}); return r; }); };
         setTimeout(runDex, MOCK ? 8e3 : 90e3); setInterval(() => runDex().catch(() => {}), 5 * 60e3).unref();
         setInterval(() => fillContracts().catch(() => {}), (MOCK ? 1 : 30) * 60e3).unref(); setTimeout(() => fillContracts().catch(() => {}), MOCK ? 20e3 : 5 * 60e3);
       }
+      if (fx) { setTimeout(() => fx.run().catch(() => {}), MOCK ? 2e3 : 15e3); setInterval(() => fx.run().catch(() => {}), 6 * 36e5).unref(); }
+      setTimeout(noteFirstSeen, MOCK ? 40e3 : 15 * 60e3); setInterval(noteFirstSeen, 30 * 60e3).unref();
       if (tokenCheck) { setTimeout(runTokenCheck, MOCK ? 35e3 : 6 * 60e3); setInterval(runTokenCheck, 6 * 36e5).unref(); }
       if (decRefresh) { setTimeout(() => decRefresh.run().catch((e) => console.log('Developer count failed:', e.message)), 10 * 60e3); setInterval(() => decRefresh.run().catch(() => {}), 24 * 36e5).unref(); }
       if (ownSupply) { const runSup = () => ownSupply.run((snapshot.coins || []).map((c) => c.id)).catch((e) => console.error('Own supply failed:', e.message)); setTimeout(runSup, MOCK ? 2e3 : 20e3); setInterval(runSup, (SUP.everyMinutes || 60) * 60e3).unref(); }
@@ -1097,14 +1121,20 @@ function ruleCheck(key, refVolume) {
   const share = shares.length ? shares.reduce((a, b) => a + b, 0) / shares.length : null;
   const reasons = [];
   if (volume < minV && !(refVolume >= minV)) reasons.push(`trades about $${Math.round(volume).toLocaleString('en-US')} a day (the minimum is $${minV.toLocaleString('en-US')})`);
+  // Too few venues: a warning on the coin's page (venueWarning), and a reason for removal only when
+  // rules.minVenuesEnforce is true (off since Jan 1, 2027: an exchange's own coin, or a coin traded where
+  // TrueCap doesn't read yet, can be real and busy).
+  let venueWarning;
   if (venues < minN) {
     const v = Math.floor(venues);
-    reasons.push(v < 1 ? `isn't traded with at least $${venueMin.toLocaleString('en-US')} a day on any exchange or DEX pool TrueCap reads (the minimum is ${minN} venues)`
+    venueWarning = v < 1 ? `TrueCap doesn't read any exchange or pool where this coin trades at least $${venueMin.toLocaleString('en-US')} a day, so its volume comes from other sites and TrueCap can't check it`
+      : `Almost all of its trading is on one exchange or pool, so its volume can't be checked against other markets`;
+    if (RULES.minVenuesEnforce) reasons.push(v < 1 ? `isn't traded with at least $${venueMin.toLocaleString('en-US')} a day on any exchange or DEX pool TrueCap reads (the minimum is ${minN} venues)`
       : `trades on only ${v} independent venue${v === 1 ? '' : 's'} with at least $${venueMin.toLocaleString('en-US')} a day (the minimum is ${minN})`);
   }
   const shareFail = share != null && share > maxShare;
   if (shareFail && RULES.maxShareEnforce) reasons.push(`${Math.round(share * 100)}% of its trading is on one venue (the maximum is ${Math.round(maxShare * 100)}%)`);
-  return { volume: Math.round(volume), venues: +venues.toFixed(1), share: share != null ? +share.toFixed(3) : null, reasons, shareFail, refVolume: refVolume ? Math.round(refVolume) : null };
+  return { volume: Math.round(volume), venues: +venues.toFixed(1), share: share != null ? +share.toFixed(3) : null, reasons, venueWarning, shareFail, refVolume: refVolume ? Math.round(refVolume) : null };
 }
 const median = (a) => { const b = a.filter((x) => x > 0).sort((x, y) => x - y); return b.length ? b[Math.floor((b.length - 1) / 2)] : null; };
 const refVolumeOf = (c) => (c.tier === 'listed' ? c.total_volume : median([c.cgVolume, c.cpVolume, c.cmcVolume]));
@@ -1139,6 +1169,7 @@ function applyListingRules(all) {
     } else delete rulesState.failingSince[c.id];
     c.unlisted = !!rulesState.failingSince[c.id] && now - rulesState.failingSince[c.id] >= grace;
     c.unlistedReasons = c.unlisted ? r.reasons : undefined;
+    c.venueWarning = r.venueWarning;
     if (c.unlisted) n++;
   }
   // A coin missing from this round (e.g. right after a restart, before CoinPaprika's list has loaded) keeps its record.
@@ -1155,7 +1186,7 @@ function listingPreview() {
   const byCap = (a, b) => b.marketCap - a.marketCap;
   return { daysRecorded: recordedDays().length, enforced: RULES.enforce !== false, rules: { minVolumeUsd: RULES.minVolumeUsd ?? 1e5, minVenues: RULES.minVenues ?? 2, venueMinUsd: RULES.venueMinUsd ?? 1e4, maxShare: RULES.maxShare ?? 0.9, maxShareCounted: !!RULES.maxShareEnforce, graceDays: RULES.graceDays ?? 7 },
     coins: rows.length, removed: rows.filter((r) => r.unlisted).sort(byCap), inGrace: rows.filter((r) => !r.unlisted && r.reasons.length).sort(byCap),
-    mostlyOneVenue: rows.filter((r) => !r.unlisted && r.shareFail).sort(byCap) };
+    mostlyOneVenue: rows.filter((r) => !r.unlisted && r.shareFail).sort(byCap), fewVenues: rows.filter((r) => !r.unlisted && r.venueWarning).sort(byCap) };
 }
 
 // ---------- data-source health (shown on the private stats page) ----------
@@ -1250,7 +1281,7 @@ function health() {
     for (const [id, f] of Object.entries(ownSupply.all())) {
       if (f.stable) { stables.push(f); continue; }
       // A failed read only matters once the last good figure is too old to use (6 hours, lib/own-supply.js).
-      const lastFailed = f.error && (!f.at || f.errorAt > f.at), failing = lastFailed && !(f.at && now - f.at < 6 * 36e5);
+      const lastFailed = f.error && (!f.at || f.errorAt > f.at), failing = lastFailed && !(f.at && now - f.at < (ownSupply.maxAge ? ownSupply.maxAge(id) : 6 * 36e5));
       add('Supply', nameOf(id) + (f.source ? ' (' + f.source.replace(/ and its issuance schedule| \(.*\)$/g, '') + ')' : ''), !failing, failing ? f.error : 'Updated ' + ago(f.at) + (lastFailed ? ` (the latest read failed: ${f.error}; still using this figure)` : ''), "Falls back to CoinPaprika's or CoinGecko's supply");
     }
     if (stables.length) { const newest = Math.max(...stables.map((f) => f.at || 0)); add('Supply', `Stablecoins (DefiLlama, ${stables.length} coins)`, now - newest < 3 * 36e5, 'Updated ' + ago(newest), "Falls back to CoinPaprika's or CoinGecko's supply"); }
@@ -1295,9 +1326,15 @@ function send(res, code, body, type = 'application/json') {
 // script can't slow the site for everyone else.
 const API = config.api || {};
 const apiHits = new Map(); // ip -> { start, n }
+// Paid keys (for a commercial API later): API_KEYS on the hosting service, as key=perMinute pairs separated
+// by commas (e.g. "k_abc123=600,k_def456=3000"). A request with a valid x-api-key header (or ?key=) gets its
+// key's own limit instead of the free one. No keys set = everyone gets the free limit.
+const API_KEYS = Object.fromEntries(String(process.env.API_KEYS || '').split(',').map((x) => x.trim().split('=')).filter((x) => x[0] && Number(x[1]) > 0).map(([k, n]) => [k, Number(n)]));
 function apiLimited(req) {
-  const ip = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
-  const now = Date.now(), per = API.perMinute ?? 60;
+  const u = new URL(req.url, 'http://x'), k = req.headers['x-api-key'] || u.searchParams.get('key');
+  const keyed = k && API_KEYS[k];
+  const ip = keyed ? 'key:' + k : String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
+  const now = Date.now(), per = keyed || (API.perMinute ?? 60);
   let h = apiHits.get(ip);
   if (!h || now - h.start > 60e3) { h = { start: now, n: 0 }; apiHits.set(ip, h); }
   if (apiHits.size > 20000) for (const [k, v] of apiHits) if (now - v.start > 60e3) apiHits.delete(k);
@@ -1330,7 +1367,7 @@ function v1Coins() {
   return out.sort((a, b) => (b.market_cap_usd || 0) - (a.market_cap_usd || 0));
 }
 function serveV1(req, res, url) {
-  if (apiLimited(req)) { res.setHeader('retry-after', '60'); return send(res, 429, { error: `Too many requests: up to ${API.perMinute ?? 60} a minute. Wait a minute and try again.` }); }
+  if (apiLimited(req)) { res.setHeader('retry-after', '60'); return send(res, 429, { error: `Too many requests: the free limit is ${API.perMinute ?? 60} a minute. Wait a minute and try again.` }); }
   if (snapshot.status !== 'ok') return send(res, 503, { error: 'TrueCap is starting up. Try again in a minute.' });
   const p = url.pathname.replace(/\/+$/, ''), q = url.searchParams;
   const wrap = (data) => ({ updated_at: new Date(snapshot.updatedAt || Date.now()).toISOString(), source: SITE_URL, data });
@@ -1357,9 +1394,192 @@ function serveV1(req, res, url) {
       markets: (x.markets || []).map((m) => ({ exchange: m.exchange, pair: m.pair, price_usd: num(m.priceUsd ?? m.last), volume_24h_usd: m.volumeUsd != null ? Math.round(m.volumeUsd) : null, counted_in_price: !m.excluded, url: m.url || null })) }));
   }
   if (p === '/api/v1/xbt/history') { const days = Math.min(35, Math.max(1, Number(q.get('days')) || 7)), since = Date.now() - days * 864e5; return send(res, 200, wrap(history.filter((h) => h.t >= since))); }
+  if (p === '/api/v1/fx') { const f = fx ? fx.get() : {}; return send(res, 200, wrap({ base: 'USD', date: f.date || null, source: f.source || null, rates: f.rates || {} })); }
+  if (p === '/api/v1/trending') return send(res, 200, wrap(trending()));
+  if (p === '/api/v1/categories') return send(res, 200, wrap(CATS.map((k) => { const x = catSummary(k.slug); return { slug: k.slug, name: k.name, coins: x.count, market_cap_usd: Math.round(x.cap), change_24h_pct: num(x.change, 4), volume_24h_usd: Math.round(x.vol), url: SITE_URL + '/category/' + k.slug }; })));
+  { const m = p.match(/^\/api\/v1\/categories\/([a-z0-9-]+)$/); if (m) { if (!CATS.some((k) => k.slug === m[1])) return send(res, 404, { error: 'No such category. See /api/v1/categories.' }); return send(res, 200, wrap(categoryRows(m[1]))); } }
+  if (p === '/api/v1/exchanges') { const e = exchangeRows(); return send(res, 200, wrap(e.rows.map((r) => ({ id: r.key, name: r.name, volume_24h_usd: r.left ? null : Math.round(r.volume), coins: r.coins, trading_vs_order_books: r.turnover, counted: !r.left, left_out_reason: r.left || null })))); }
   if (p === '/api/v1/decentralization') return send(res, 200, wrap(decentralizationLive()));
   if (p === '/api/v1/differences') return send(res, 200, wrap(differences()));
   return send(res, 404, { error: 'Unknown API address. See ' + SITE_URL + '/developers' });
+}
+
+// ---------- exchange rates (lib/fx.js): for showing prices in other currencies ----------
+const fx = process.argv.includes('--check') ? null : require('./lib/fx')({ fetchImpl, mock: MOCK, file: path.join(DATA_DIR, MOCK ? 'fx-mock.json' : 'fx.json') });
+
+// ---------- trending and newly listed (home page) ----------
+// Newly listed: the first time each coin appeared in TrueCap's list (DATA_DIR/first-seen.json). Coins already
+// there when this started (Jan 1, 2027) are marked "before" and never shown as new.
+// Trading surges: today's volume against the coin's average over the previous recorded days (at least 3).
+// Most viewed: coin pages with the most different visitors today and yesterday (lib/stats.js), shown once
+// enough people visit for it to mean something.
+const FIRST_FILE = path.join(DATA_DIR, MOCK ? 'first-seen-mock.json' : 'first-seen.json');
+let firstSeen = null;
+try { firstSeen = JSON.parse(fs.readFileSync(FIRST_FILE, 'utf8')); } catch { firstSeen = null; }
+function noteFirstSeen() {
+  const all = [...(snapshot.coins || []), ...(snapshot.listed || [])].filter((c) => !c.isXbt && !c.tokenized && !c.unlisted);
+  if (all.length < 100) return; // lists still loading
+  const baseline = !firstSeen;
+  if (baseline) firstSeen = { started: new Date().toISOString(), coins: {} };
+  let changed = baseline;
+  const now = new Date().toISOString();
+  for (const c of all) if (!firstSeen.coins[c.id]) { firstSeen.coins[c.id] = baseline ? 'before' : now; changed = true; }
+  if (changed) try { fs.writeFileSync(FIRST_FILE + '.tmp', JSON.stringify(firstSeen)); fs.renameSync(FIRST_FILE + '.tmp', FIRST_FILE); } catch { /* next time */ }
+}
+let trendCache = { at: 0, data: null };
+const trendRow = (c) => ({ id: c.isXbt ? 'xbt' : c.id, name: c.name, symbol: String(c.symbol || '').toUpperCase(), image: c.image, price: num(livePrice(c.id) || c.current_price), change24h: num(c.price_change_percentage_24h_in_currency ?? c.price_change_percentage_24h, 4), path: c.isXbt ? '/xbt' : '/coin/' + c.id });
+function trending() {
+  if (trendCache.data && Date.now() - trendCache.at < 10 * 60e3) return trendCache.data;
+  const all = [...(snapshot.coins || []), ...(snapshot.listed || [])].filter((c) => !c.tokenized && !c.unlisted);
+  const byId = Object.fromEntries(all.map((c) => [c.id, c])), byKey = Object.fromEntries(all.map((c) => [ruleKey(c), c]));
+  const out = { newly: [], surging: [], viewed: [] };
+  if (firstSeen) out.newly = Object.entries(firstSeen.coins).filter(([id, t]) => t !== 'before' && byId[id] && Date.now() - Date.parse(t) < 30 * 864e5)
+    .sort((a, b) => Date.parse(b[1]) - Date.parse(a[1])).slice(0, 5).map(([id, t]) => ({ ...trendRow(byId[id]), listedAt: t }));
+  const days = volumeDays ? volumeDays.last(8).filter((d) => d && d.samples > 0) : [];
+  if (days.length >= 4) {
+    const vol = (d, k) => { const x = d.coins[k]; return x ? Object.values(x.ex || {}).reduce((a, b) => a + b, 0) + (x.dex || 0) : 0; };
+    const rows = [];
+    for (const [k, c] of Object.entries(byKey)) {
+      const today = vol(days[0], k), prev = days.slice(1).map((d) => vol(d, k)).filter((v) => v > 0);
+      if (today < (config.trending && config.trending.minVolumeUsd || 1e6) || prev.length < 3) continue;
+      const avg = prev.reduce((a, b) => a + b, 0) / prev.length;
+      if (avg > 0 && today / avg >= 2) rows.push({ ...trendRow(c), volume: Math.round(today), vsAverage: +(today / avg).toFixed(1) });
+    }
+    out.surging = rows.sort((a, b) => b.vsAverage - a.vsAverage).slice(0, 5);
+  }
+  const v = stats.pageVisitors ? stats.pageVisitors(2) : {};
+  const viewed = Object.entries(v).filter(([p, n]) => /^coin-/.test(p) && n >= 3 && byId[p.slice(5)]).sort((a, b) => b[1] - a[1]);
+  if (viewed.length >= 5) out.viewed = viewed.slice(0, 5).map(([p, n]) => ({ ...trendRow(byId[p.slice(5)]), visitors: n }));
+  trendCache = { at: Date.now(), data: out };
+  return out;
+}
+
+// ---------- pages built from public/page.html (portfolio, categories, exchanges, converter) ----------
+let pageTpl = { at: 0, html: '' };
+function renderPage(res, { title, description, path: p, body, script = '', head = '', jsonld, foot = '' }) {
+  const fp = path.join(ROOT, 'public', 'page.html');
+  try { const m = fs.statSync(fp).mtimeMs; if (m !== pageTpl.at) pageTpl = { at: m, html: fs.readFileSync(fp, 'utf8') }; } catch { return send(res, 500, 'missing page template', 'text/plain'); }
+  let html = pageTpl.html.replaceAll('<!--TITLE-->', attr(title)).replaceAll('<!--DESC-->', attr(description)).replaceAll('<!--CANON-->', SITE_URL + p)
+    .replace('<!--BODY-->', body).replace('<!--SCRIPT-->', script).replace('<!--FOOT-->', foot)
+    .replace('<!--HEAD-->', head + (jsonld ? `<script type="application/ld+json">${JSON.stringify(jsonld).replace(/</g, '\\u003c')}</script>` : ''));
+  send(res, 200, html, 'text/html; charset=utf-8');
+}
+const money = (v, f = 'p') => { // server-side US dollar text, repainted in the visitor's currency by site.js
+  if (v == null || !isFinite(v)) return '—';
+  const a = Math.abs(v);
+  const t = f === 'c' ? '$' + (a >= 1e12 ? (v / 1e12).toFixed(2) + 'T' : a >= 1e9 ? (v / 1e9).toFixed(2) + 'B' : a >= 1e6 ? (v / 1e6).toFixed(2) + 'M' : a >= 1e3 ? (v / 1e3).toFixed(2) + 'K' : v.toFixed(2))
+    : f === 'b' ? '$' + Math.round(v).toLocaleString('en-US') : '$' + v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: a >= 1 ? 2 : a >= 0.01 ? 4 : 8 });
+  return `<span data-usd="${v}" data-f="${f}">${t}</span>`;
+};
+const pctHtml = (v) => (v == null || !isFinite(v) ? '<span class="muted">—</span>' : `<span class="${v >= 0 ? 'up' : 'down'}">${v >= 0 ? '+' : ''}${Number(v).toFixed(2)}%</span>`);
+const listedNow = () => v1Coins(); // every listed coin, live prices, biggest first (the API's shape)
+
+function servePortfolio(res) {
+  fs.readFile(path.join(ROOT, 'public', 'tpl', 'portfolio.html'), 'utf8', (err, t) => {
+    if (err) return send(res, 404, 'not found', 'text/plain');
+    const [body, script] = t.split('<!--SPLIT-->');
+    renderPage(res, { title: 'Crypto portfolio tracker, free and private | TrueCap', description: 'Track your crypto holdings, profit and loss, and set price alerts at TrueCap\'s prices. No account: everything stays in your browser.', path: '/portfolio', body, script });
+  });
+}
+
+// Categories
+const { CATS, buildCategories } = require('./lib/categories');
+let catCache = { at: 0, map: null, info: null };
+// Rebuilt every 10 minutes: coin-info.json's labels, plus coins with their own blockchain (decentralization
+// scores), stablecoins (DefiLlama's list, through the supply check) and each token's main chain (contract check).
+function categoryMap() {
+  const info = coinInfoFile();
+  if (catCache.map && catCache.info === info && Date.now() - catCache.at < 10 * 60e3) return catCache.map;
+  const dec = decentralization(), home = {}, stable = [];
+  if (tokenCheck) for (const [id, r] of Object.entries(tokenCheck.all())) if (r.chain) home[id] = r.chain;
+  if (ownSupply) for (const [id, f] of Object.entries(ownSupply.all())) if (f.stable) stable.push(id);
+  catCache = { info, at: Date.now(), map: buildCategories(info, { ownChain: Object.keys((dec && dec.coins) || {}), stable, home }) };
+  return catCache.map;
+}
+function categoryRows(slug) {
+  const ids = categoryMap().get(slug) || new Set();
+  return listedNow().filter((c) => ids.has(c.id) || (c.id === 'xbt' && ids.has((config.xbt && config.xbt.id) || 'bitcoin-blake2b')));
+}
+function catSummary(slug) {
+  const rows = categoryRows(slug), cap = rows.reduce((t, c) => t + (c.market_cap_usd || 0), 0);
+  const prev = rows.reduce((t, c) => t + (c.market_cap_usd && c.change_24h_pct != null ? c.market_cap_usd / (1 + c.change_24h_pct / 100) : c.market_cap_usd || 0), 0);
+  return { count: rows.length, cap, change: prev ? ((cap - prev) / prev) * 100 : null, vol: rows.reduce((t, c) => t + (c.volume_24h_usd || 0), 0), top: rows.slice(0, 3) };
+}
+const coinTable = (rows) => `<div class="tw"><table><thead><tr><th>#</th><th class="l">Coin</th><th>Price</th><th>24h</th><th>7d</th><th>Market cap</th><th>Volume (24h)</th><th title="TrueCap decentralization score">Decentr.</th></tr></thead><tbody>${rows.map((c, i) => `<tr><td>${i + 1}</td><td class="l"><a href="${attr(c.url.replace(SITE_URL, ''))}"><b>${attr(c.name)}</b> <small>${attr(c.symbol)}</small></a></td><td>${money(c.price_usd)}</td><td>${pctHtml(c.change_24h_pct)}</td><td>${pctHtml(c.change_7d_pct)}</td><td>${money(c.market_cap_usd, 'c')}</td><td>${money(c.volume_24h_usd, 'c')}</td><td>${c.decentralization_score ?? '<span class="muted">—</span>'}</td></tr>`).join('')}</tbody></table></div>`;
+function serveCategories(res) {
+  const list = CATS.map((k) => ({ k, s: catSummary(k.slug) })).filter((x) => x.s.count >= 3).sort((a, b) => b.s.cap - a.s.cap);
+  const body = `<h1>Crypto categories</h1><p class="lead">Coins grouped by what they do, with each group's total market cap. A coin can be in more than one group. Groups come from TrueCap's own description of each coin.</p>
+  <div class="tw"><table><thead><tr><th class="l">Category</th><th>Coins</th><th>Market cap</th><th>24h</th><th>Volume (24h)</th><th class="l">Biggest</th></tr></thead><tbody>${list.map(({ k, s }) => `<tr><td class="l"><a href="/category/${k.slug}"><b>${attr(k.name)}</b></a></td><td>${s.count}</td><td>${money(s.cap, 'c')}</td><td>${pctHtml(s.change)}</td><td>${money(s.vol, 'c')}</td><td class="l src">${s.top.map((c) => attr(c.name)).join(', ')}</td></tr>`).join('')}</tbody></table></div>`;
+  renderPage(res, { title: 'Crypto categories by market cap: DeFi, AI, meme coins and more | TrueCap', description: `${list.length} crypto categories ranked by market cap, including DeFi, Layer 1s, stablecoins, AI and meme coins, at TrueCap's prices.`, path: '/categories', body });
+}
+function serveCategory(res, slug) {
+  const k = CATS.find((c) => c.slug === slug);
+  if (!k) return send(res, 404, 'No such category', 'text/plain');
+  const rows = categoryRows(slug), s = catSummary(slug);
+  const body = `<p class="muted" style="margin-top:24px"><a href="/categories">Categories</a> ›</p><h1 style="margin-top:4px">${attr(k.name)}</h1><p class="lead">${attr(k.about)}</p>
+  <div><div class="card"><span class="muted">Market cap</span><b>${money(s.cap, 'c')}</b></div><div class="card"><span class="muted">24h</span><b>${pctHtml(s.change)}</b></div><div class="card"><span class="muted">Coins</span><b>${s.count}</b></div></div>
+  ${coinTable(rows)}<p class="muted" style="font-size:13px">See something in the wrong group? Use "Suggest a correction" on the coin's page.</p>`;
+  renderPage(res, { title: `${k.name}: prices and market caps | TrueCap`, description: `${s.count} ${k.name.toLowerCase()} coins by market cap. ${k.about}`, path: '/category/' + slug, body,
+    jsonld: { '@context': 'https://schema.org', '@type': 'ItemList', name: k.name, itemListElement: rows.slice(0, 50).map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.name, url: c.url })) } });
+}
+
+// Exchanges: TrueCap's own volume count per exchange, with the exchange check's verdict. Referral links
+// (config.referrals) are off until switched on; when on, they're marked as sponsored links.
+const REF = config.referrals || {};
+function exchangeRows() {
+  const v = volume && volume.get(), rep = depth && depth.report(), skips = volumeSkips();
+  const chk = Object.fromEntries(((rep && rep.exchanges) || []).map((e) => [e.key, e]));
+  const coinsOn = {};
+  for (const m of Object.values((v && v.coinExchanges) || {})) for (const [k, usd] of Object.entries(m)) if (usd >= 1000) coinsOn[k] = (coinsOn[k] || 0) + 1;
+  const rows = ((v && v.exchanges) || []).map((e) => ({ key: e.key, name: e.name, ok: e.ok, volume: e.volume || 0, coins: coinsOn[e.key] || 0, turnover: chk[e.key] ? chk[e.key].turnoverVsTypical : null, left: skips[e.key] || e.leftOutOfCount || null }));
+  const total = rows.reduce((t, r) => t + (r.left ? 0 : r.volume), 0);
+  return { rows: rows.sort((a, b) => (a.left || !a.ok ? 1 : 0) - (b.left || !b.ok ? 1 : 0) || b.volume - a.volume), total, at: v && v.at };
+}
+function serveExchanges(res) {
+  const { rows, total } = exchangeRows();
+  const link = (r) => { const u = REF.enabled && REF.exchanges && REF.exchanges[r.key]; return u ? `<a href="${attr(u)}" rel="sponsored noopener" target="_blank"><b>${attr(r.name)}</b></a> <span class="sponsor">(referral link)</span>` : `<b>${attr(r.name)}</b>`; };
+  const verdict = (r) => !r.ok ? '<span class="muted">Data not loading right now</span>' : r.left ? `<span class="down">Left out</span> <small class="muted">${attr(String(r.left).replace(/^left out by hand: /, ''))}</small>` : r.turnover == null ? '<span class="muted">Not checked yet</span>' : r.turnover <= 2 ? '<span class="up">Looks normal</span>' : r.turnover <= 5 ? '<span>Higher than typical</span>' : '<span class="down">Looks inflated</span>';
+  const body = `<h1>Crypto exchanges ranked by real volume</h1><p class="lead">The exchanges TrueCap reads, ranked by the trading TrueCap counts on them in the last 24 hours. Every 30 minutes TrueCap compares each exchange's reported trading with the orders actually waiting on its books. An exchange reporting far more trading than its books could support (more than 5 times the typical exchange) is left out of TrueCap's volume and prices.</p>
+  <div class="tw"><table><thead><tr><th>#</th><th class="l">Exchange</th><th>Volume counted (24h)</th><th>Share</th><th>Coins traded</th><th title="Reported 24h trading per dollar of orders near the price, compared with the typical exchange (1 = typical)">Trading vs order books</th><th class="l">Verdict</th></tr></thead><tbody>${rows.map((r, i) => `<tr><td>${i + 1}</td><td class="l">${link(r)}</td><td>${r.left ? '<span class="muted">not counted</span>' : money(r.volume, 'c')}</td><td>${!r.left && total ? ((r.volume / total) * 100).toFixed(1) + '%' : '—'}</td><td>${r.coins || '—'}</td><td>${r.turnover != null ? r.turnover + '×' : '—'}</td><td class="l src">${verdict(r)}</td></tr>`).join('')}</tbody></table></div>
+  <h2>How to read this</h2><ul><li><b>Volume counted</b> is TrueCap's own count from each exchange's full price list, in US dollars, for the coins TrueCap lists.</li><li><b>Trading vs order books</b>: 1× means the exchange reports about as much trading per dollar of waiting orders as the typical exchange; 5× or more is what inflated volume usually looks like.</li><li>Decentralized exchanges (Uniswap, THORChain, Hyperliquid and others) are counted separately, pool by pool. See <a href="/how-it-works">how it works</a>.</li></ul>`;
+  renderPage(res, { title: 'Crypto exchanges ranked by real trading volume | TrueCap', description: 'Crypto exchanges ranked by the trading volume TrueCap can verify, with a check of reported volume against each exchange\'s order books.', path: '/exchanges', body,
+    foot: REF.enabled ? ' · Some exchange links are referral links: TrueCap may earn a fee if you sign up. It never affects rankings or data.' : '' });
+}
+
+// Converter: /convert (pick any two) and /convert/<coin>-to-<currency> pages for search engines.
+function convFind(slug) {
+  const all = listedNow();
+  return all.find((c) => c.id === slug) || all.find((c) => c.symbol.toLowerCase() === slug) || null;
+}
+function serveConvert(res, pair) {
+  const fxs = fx ? fx.get().rates : {};
+  let coin = null, cur = 'USD', amount = 1;
+  if (pair) {
+    const m = pair.toLowerCase().match(/^([a-z0-9-]+?)-to-([a-z]{3})$/);
+    if (!m) return send(res, 404, 'Use /convert/<coin>-to-<currency>, for example /convert/xbt-to-usd', 'text/plain');
+    coin = convFind(m[1]); cur = m[2].toUpperCase();
+    if (!coin || (cur !== 'USD' && !fxs[cur])) return send(res, 404, 'Unknown coin or currency', 'text/plain');
+  }
+  const rate = cur === 'USD' ? 1 : fxs[cur];
+  const coins = listedNow().slice(0, 1000);
+  const answer = coin ? `<p class="big" style="font-size:22px;margin:6px 0 18px"><b>1 ${attr(coin.symbol)} = ${(coin.price_usd * rate).toLocaleString('en-US', { minimumFractionDigits: coin.price_usd * rate >= 1 ? 2 : 0, maximumFractionDigits: coin.price_usd * rate >= 1 ? 2 : 8 })} ${cur}</b> <span class="muted" style="font-size:14px">(${pctHtml(coin.change_24h_pct)} in 24h)</span></p>` : '';
+  const title = coin ? `${coin.symbol} to ${cur}: convert ${coin.name} to ${cur} | TrueCap` : 'Crypto converter: convert any coin to dollars, euros and more | TrueCap';
+  const curOpts = ['USD', ...Object.keys(fxs).sort()];
+  const body = `<h1>${coin ? `Convert ${attr(coin.name)} (${attr(coin.symbol)}) to ${cur}` : 'Crypto converter'}</h1>${answer}
+  <div class="box" id="conv"><div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+    <input class="f" id="c-amt" type="number" step="any" value="${amount}" style="width:140px">
+    <select class="f" id="c-from">${coins.map((c) => `<option value="${attr(c.id)}"${coin && c.id === coin.id ? ' selected' : ''}>${attr(c.name)} (${attr(c.symbol)})</option>`).join('')}</select>
+    <button class="btn" id="c-swap" type="button" title="Swap">⇄</button>
+    <select class="f" id="c-to"><optgroup label="Currencies">${curOpts.map((c) => `<option value="fiat:${c}"${c === cur ? ' selected' : ''}>${c}</option>`).join('')}</optgroup><optgroup label="Coins">${coins.slice(0, 300).map((c) => `<option value="${attr(c.id)}">${attr(c.name)} (${attr(c.symbol)})</option>`).join('')}</optgroup></select>
+  </div><p id="c-out" style="font-size:20px;margin:14px 0 0"></p><p class="muted" style="font-size:13px;margin:6px 0 0">Coin prices: TrueCap's live prices. Currency rates: the European Central Bank's daily reference rates${fx && fx.get().date ? ` (${fx.get().date})` : ''}.</p></div>
+  ${coin ? `<h2>${attr(coin.symbol)} to ${cur} at a glance</h2><div class="tw"><table><thead><tr><th class="l">${attr(coin.symbol)}</th><th>${cur}</th></tr></thead><tbody>${[0.01, 0.1, 1, 5, 10, 50, 100, 1000].map((n) => `<tr><td class="l">${n} ${attr(coin.symbol)}</td><td>${(n * coin.price_usd * rate).toLocaleString('en-US', { minimumFractionDigits: n * coin.price_usd * rate >= 1 ? 2 : 0, maximumFractionDigits: n * coin.price_usd * rate >= 1 ? 2 : 8 })} ${cur}</td></tr>`).join('')}</tbody></table></div><p><a href="${attr(coin.url.replace(SITE_URL, ''))}">${attr(coin.name)} price, chart and details →</a></p>` : ''}
+  <h2>Popular conversions</h2><p>${['xbt', 'ethereum', 'monero', 'solana', 'ripple', 'dogecoin', 'litecoin', 'cardano'].map((id) => coins.find((c) => c.id === id)).filter(Boolean).flatMap((c) => ['usd', 'eur'].map((k) => `<a href="/convert/${c.id}-to-${k}">${attr(c.symbol)} to ${k.toUpperCase()}</a>`)).join(' · ')}</p>`;
+  const script = `<script>(function(){const P=${JSON.stringify(Object.fromEntries(coins.map((c) => [c.id, [c.symbol, c.price_usd]])))};const F=${JSON.stringify({ USD: 1, ...fxs })};const $=(s)=>document.querySelector(s);
+  function val(v){if(v.startsWith('fiat:')){const k=v.slice(5);return [k,1/F[k]]}const c=P[v];return c?[c[0],c[1]]:[v,null]}
+  function calc(){const a=Number($('#c-amt').value)||0,f=val($('#c-from').value),t=val($('#c-to').value);if(!f[1]||!t[1]){$('#c-out').textContent='';return}const r=a*f[1]/t[1];$('#c-out').innerHTML='<b>'+a.toLocaleString('en-US')+' '+f[0]+' = '+r.toLocaleString('en-US',{maximumFractionDigits:r>=1?4:10})+' '+t[0]+'</b>'}
+  ['#c-amt','#c-from','#c-to'].forEach((s)=>$(s).addEventListener('input',calc));
+  $('#c-swap').onclick=()=>{const f=$('#c-from'),t=$('#c-to');const fv=f.value,tv=t.value;if(tv.startsWith('fiat:')){const o=[...f.options].find((x)=>x.value===tv);if(!o)f.insertAdjacentHTML('beforeend','<option value="'+tv+'">'+tv.slice(5)+'</option>')}if(![...t.options].some((x)=>x.value===fv))t.insertAdjacentHTML('beforeend','<option value="'+fv+'">'+P[fv][0]+'</option>');f.value=tv;t.value=fv;calc()};calc()})();</script>`;
+  renderPage(res, { title, description: coin ? `Convert ${coin.name} (${coin.symbol}) to ${cur} at TrueCap's live price: 1 ${coin.symbol} = ${(coin.price_usd * rate).toLocaleString('en-US', { maximumFractionDigits: 8 })} ${cur}.` : 'Convert any cryptocurrency to US dollars, euros, pounds and 20 other currencies, or to another coin, at TrueCap\'s live prices.', path: pair ? '/convert/' + pair.toLowerCase() : '/convert', body, script });
 }
 
 // ---------- per-coin detail (fetched from CoinGecko only when a coin page is opened) ----------
@@ -1799,7 +2019,7 @@ function decSummary(c) {
 }
 
 // "Where the big sites differ": coins whose supply or volume on CoinGecko / CoinMarketCap differs most from
-// TrueCap's own figures (supply read from the blockchain or the issuer; volume counted from 28 exchanges'
+// TrueCap's own figures (supply read from the blockchain or the issuer; volume counted from 39 exchanges'
 // price lists plus decentralized exchanges). Public, for /differences.
 let diffCache = { at: 0, data: null };
 function differences() {
@@ -1965,9 +2185,11 @@ function servePage(res, pathname) {
     body: `<h1>Today's Cryptocurrency Prices by Market Cap</h1><p>${attr(d)}</p><ol>${top.map((c) => `<li><a href="${c.isXbt ? '/xbt' : '/coin/' + attr(c.id)}">${attr(c.name)} (${attr(String(c.symbol).toUpperCase())})</a>: ${fmtUsd(c.current_price)}</li>`).join('')}</ol>` }), 'text/html; charset=utf-8');
 }
 // Every page address for search engines: the list, XBT, and every coin.
+// Converter pages for search engines: the top 100 coins (and XBT) to USD, EUR and GBP.
+function convertPaths() { return listedNow().slice(0, 100).flatMap((c) => ['usd', 'eur', 'gbp'].map((k) => `/convert/${c.id}-to-${k}`)); }
 function sitemap() {
   const day = new Date().toISOString().slice(0, 10);
-  const urls = ['/', '/xbt', '/how-it-works', '/differences', '/decentralization', '/developers', ...allListedCoins().filter((c) => !c.isXbt).map((c) => '/coin/' + c.id)];
+  const urls = ['/', '/xbt', '/how-it-works', '/differences', '/decentralization', '/developers', '/portfolio', '/categories', '/exchanges', '/convert', ...CATS.map((k) => '/category/' + k.slug), ...convertPaths(), ...allListedCoins().filter((c) => !c.isXbt).map((c) => '/coin/' + c.id)];
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `<url><loc>${SITE_URL}${attr(u)}</loc><lastmod>${day}</lastmod><changefreq>${u === '/' ? 'hourly' : 'daily'}</changefreq></url>`).join('\n')}\n</urlset>\n`;
 }
 
@@ -1976,6 +2198,13 @@ function serve() {
     const url = new URL(req.url, 'http://x');
     if (url.pathname === '/' || url.pathname === '/index.html' || url.pathname === '/xbt' || url.pathname.startsWith('/coin/')) return servePage(res, url.pathname === '/index.html' ? '/' : url.pathname);
     if (url.pathname === '/how-it-works') return fs.readFile(path.join(ROOT, 'public', 'how-it-works.html'), (err, buf) => send(res, err ? 404 : 200, err ? 'not found' : buf, 'text/html; charset=utf-8'));
+    { const m = url.pathname.match(/^\/api\/coin-categories\/([a-z0-9._-]+)$/i); if (m) { const out = []; for (const k of CATS) if ((categoryMap().get(k.slug) || new Set()).has(m[1])) out.push({ slug: k.slug, name: k.name }); return send(res, 200, out); } }
+    if (url.pathname === '/portfolio') return servePortfolio(res);
+    if (url.pathname === '/categories') return serveCategories(res);
+    { const m = url.pathname.match(/^\/category\/([a-z0-9-]+)\/?$/); if (m) return serveCategory(res, m[1]); }
+    if (url.pathname === '/exchanges') return serveExchanges(res);
+    if (url.pathname === '/convert' || url.pathname === '/convert/') return serveConvert(res, null);
+    { const m = url.pathname.match(/^\/convert\/([a-z0-9-]+)\/?$/i); if (m) return serveConvert(res, m[1]); }
     if (url.pathname === '/developers') return fs.readFile(path.join(ROOT, 'public', 'developers.html'), (err, buf) => send(res, err ? 404 : 200, err ? 'not found' : buf, 'text/html; charset=utf-8'));
     if (url.pathname === '/differences') return fs.readFile(path.join(ROOT, 'public', 'differences.html'), (err, buf) => send(res, err ? 404 : 200, err ? 'not found' : buf, 'text/html; charset=utf-8'));
     if (url.pathname === '/api/differences') return send(res, 200, differences());
