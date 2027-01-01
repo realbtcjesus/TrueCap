@@ -1,5 +1,5 @@
 <h1>Portfolio</h1>
-<p class="lead">Track what you hold, at TrueCap's prices. Your holdings and alerts stay in this browser only: nothing is sent to TrueCap, and there's no account. Use <b>Back up</b> to save a copy or move it to another device.</p>
+<p class="lead" id="p-lead">Track what you hold, at TrueCap's prices. Your holdings and alerts stay in this browser only: nothing is sent to TrueCap. <a href="/account"><u>Sign in</u></a> (no password, just a code by email) to keep them on any device, or use <b>Back up</b> to save a copy.</p>
 
 <div class="cards" id="totals">
   <div class="card"><div class="muted">Total value</div><b id="t-val">—</b></div>
@@ -59,7 +59,7 @@
   let H = LS.get('truecap.portfolio', []); // [{ id, amount, costUsd|null, at }]
   // Watched addresses: [{ chain: 'xbt'|'bitcoin', address, label }], balances kept for this visit only.
   let W = LS.get('truecap.addresses', []);
-  const saveW = () => LS.set('truecap.addresses', W);
+  const saveW = () => { LS.set('truecap.addresses', W); TC.push(); };
   const BAL = {}; // chain:address -> { coins, at, error, via }
   const EXPLORERS = {
     xbt: ['https://mempool.kilombino.com', 'https://mempool.maveth.ca', 'https://mempool.lazarus-xbt.xyz', 'https://mempool.guide'],
@@ -82,7 +82,7 @@
     BAL[k] = { ...(BAL[k] || {}), error: "Couldn't reach the explorers", at: Date.now() };
   }
   async function loadBalances() { await Promise.all(W.map(balanceOf)); render(); }
-  const save = () => LS.set('truecap.portfolio', H);
+  const save = () => { LS.set('truecap.portfolio', H); TC.push(); };
   const label = (c) => `${c.name} (${c.symbol})`;
   function findCoin(text) {
     const t = String(text || '').trim().toLowerCase(); if (!t) return null;
@@ -92,6 +92,7 @@
   const signed = (usd) => usd == null ? '—' : `<span class="${usd >= 0 ? 'up' : 'down'}">${usd >= 0 ? '+' : '−'}${TC.money(Math.abs(usd))}</span>`;
   function curLabels() { const c = TC.code(); $('#f-cur').textContent = c; $('#a-cur').textContent = c; }
 
+  function acctNote() { const el = $('#p-lead'); if (el && TC.me) el.innerHTML = `Track what you hold, at TrueCap's prices. Signed in as <b>${esc(TC.me.email)}</b>: your portfolio and alerts are saved to your account${TC.me.prefs && TC.me.prefs.syncAddresses ? ', with your watched addresses' : ' (watched addresses stay in this browser; change that on your <a href="/account"><u>account page</u></a>)'}.`; }
   function render() {
     curLabels();
     const agg = {};
@@ -178,6 +179,7 @@
   $('#b-clear').onclick = () => { if (confirm('Delete your whole portfolio from this browser?')) { H = []; save(); render(); } };
   document.addEventListener('tc:cur', render);
   document.addEventListener('tc:alerts', renderAlerts);
+  document.addEventListener('tc:account', () => { H = LS.get('truecap.portfolio', []); W = LS.get('truecap.addresses', []); acctNote(); loadBalances(); render(); });
   // Links from coin pages: /portfolio?add=<id> and /portfolio?alert=<id>#alerts
   const q = new URLSearchParams(location.search);
   TC.loadFx().then(loadPrices).then(() => {

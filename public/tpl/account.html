@@ -1,0 +1,71 @@
+<div id="signedout" hidden>
+<h1>Sign in</h1>
+<p class="lead">No password: TrueCap emails you a 6-digit code. Signing in keeps your portfolio and price alerts on any device.</p>
+<div class="box" style="max-width:460px">
+  <form id="f-email">
+    <label for="a-email" style="display:block;font-weight:600;margin-bottom:6px">Your email</label>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><input class="f" id="a-email" type="email" autocomplete="email" required style="flex:1;min-width:220px"><button class="btn pri" type="submit" id="b-send">Email me a code</button></div>
+  </form>
+  <form id="f-code" hidden style="margin-top:14px">
+    <label for="a-code" style="display:block;font-weight:600;margin-bottom:6px">Enter the code we sent to <span id="a-sentto"></span></label>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><input class="f" id="a-code" inputmode="numeric" autocomplete="one-time-code" maxlength="8" required style="width:150px;font-size:20px;letter-spacing:4px"><button class="btn pri" type="submit">Sign in</button></div>
+    <p class="muted" style="font-size:13px;margin:8px 0 0">It can take a minute to arrive; check your spam folder too. <button type="button" class="btn" id="b-again" style="padding:2px 8px;font-size:12px">Send a new code</button></p>
+  </form>
+  <p id="a-msg" style="margin:10px 0 0" hidden></p>
+</div>
+<p class="muted" style="font-size:13px">TrueCap only uses your email to send sign-in codes (and the weekly email, if you ask for it). It's never sold or shared.</p>
+</div>
+
+<div id="signedin" hidden>
+<h1>Your account</h1>
+<p class="lead">Signed in as <b id="a-who"></b>.</p>
+<div class="box">
+  <b>Settings</b>
+  <div style="margin-top:10px"><label><input type="checkbox" id="p-addr"> Save my watched XBT/SPM addresses to my account too</label>
+    <p class="muted" style="font-size:13px;margin:4px 0 0 24px">Off: addresses stay in this browser only and TrueCap never sees them. On: they're kept with your account so they show up on your other devices.</p></div>
+  <div style="margin-top:10px"><label><input type="checkbox" id="p-weekly"> Send me TrueCap's weekly email</label>
+    <p class="muted" style="font-size:13px;margin:4px 0 0 24px">XBT's week, decentralization changes and trading surges. Starting soon; unsubscribe anytime.</p></div>
+</div>
+<p><a class="btn pri" href="/portfolio">Go to your portfolio</a> <button class="btn" id="b-out">Sign out</button></p>
+<h2>Delete your account</h2>
+<p class="muted">Removes your email, portfolio and alerts from TrueCap's server. What's saved in this browser stays until you clear it.</p>
+<p><button class="btn" id="b-del">Delete my account</button></p>
+</div>
+<!--SPLIT-->
+<script>
+(function () {
+  const $ = (s) => document.querySelector(s);
+  const msg = (t, bad) => { const m = $('#a-msg'); m.hidden = !t; m.textContent = t || ''; m.className = bad ? 'down' : 'muted'; };
+  let email = '';
+  function show() {
+    const me = TC.me;
+    $('#signedout').hidden = !!me; $('#signedin').hidden = !me;
+    if (me) { $('#a-who').textContent = me.email; $('#p-addr').checked = !!(me.prefs && me.prefs.syncAddresses); $('#p-weekly').checked = !!(me.prefs && me.prefs.weekly); }
+  }
+  async function sendCode() {
+    email = $('#a-email').value.trim(); if (!email) return;
+    $('#b-send').disabled = true; msg('Sending…');
+    const r = await TC.api('POST', '/api/auth/request', { email });
+    $('#b-send').disabled = false;
+    if (!r.ok) return msg(r.j.error || 'Something went wrong. Please try again.', true);
+    $('#a-sentto').textContent = email; $('#f-code').hidden = false; msg(''); $('#a-code').focus();
+  }
+  $('#f-email').onsubmit = (e) => { e.preventDefault(); sendCode(); };
+  $('#b-again').onclick = sendCode;
+  $('#f-code').onsubmit = async (e) => {
+    e.preventDefault();
+    const r = await TC.api('POST', '/api/auth/verify', { email, code: $('#a-code').value });
+    if (!r.ok) return msg(r.j.error || "That code didn't work.", true);
+    await TC.loadMe();
+    location.href = new URLSearchParams(location.search).get('next') || '/portfolio';
+  };
+  $('#p-addr').onchange = (e) => TC.setPrefs({ syncAddresses: e.target.checked });
+  $('#p-weekly').onchange = (e) => TC.setPrefs({ weekly: e.target.checked });
+  $('#b-out').onclick = () => TC.signOut();
+  $('#b-del').onclick = async () => {
+    if (!confirm('Delete your TrueCap account? This removes your email, portfolio and alerts from the server.')) return;
+    await TC.api('DELETE', '/api/me'); TC.me = null; location.href = '/account';
+  };
+  TC.ready.then(show);
+})();
+</script>
