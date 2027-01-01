@@ -248,6 +248,41 @@ function decMovers(days = 30) {
   return { since: base, changes: changes.slice(0, 30) };
 }
 
+// Accounts: sign in with a one-time email code (lib/accounts.js). Emails go through Resend (RESEND_API_KEY).
+const accounts = config.accounts && config.accounts.enabled === false ? null : require('./lib/accounts')({
+  file: path.join(DATA_DIR, MOCK ? 'accounts-mock.json' : 'accounts.json'), resendKey: process.env.RESEND_API_KEY || '', mock: MOCK,
+  from: (config.accounts && config.accounts.from) || 'TrueCap <login@truecap.net>', siteName: config.siteName || 'TrueCap', siteUrl: (config.siteUrl || 'https://truecap.net').replace(/\/$/, ''), fetchImpl,
+});
+const SESSION_COOKIE = 'tc_session';
+const sessionOf = (req) => { const m = String(req.headers.cookie || '').match(/(?:^|;\s*)tc_session=([A-Za-z0-9_-]+)/); return m ? m[1] : null; };
+// Account requests change things, so they must come from TrueCap's own pages (custom header + JSON).
+const fromOurPage = (req) => req.headers['x-tc'] === '1';
+function readJsonBody(req, max, cb) {
+  let body = '', over = false;
+  req.on('data', (c) => { body += c; if (body.length > max) { over = true; req.destroy(); } });
+  req.on('end', () => { if (over) return cb(null, 413); let j; try { j = JSON.parse(body || '{}'); } catch { return cb(null, 400); } cb(j); });
+}
+function serveAccountApi(req, res, url) {
+  if (!accounts) return send(res, 503, { ok: false, error: 'Accounts are turned off.' });
+  const p = url.pathname, tok = sessionOf(req);
+  const secure = String(req.headers['x-forwarded-proto'] || '').includes('https') || SITE_URL.startsWith('https') && !/localhost|127\.0\.0\.1/.test(String(req.headers.host || ''));
+  const cookie = (v, age) => `${SESSION_COOKIE}=${v}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${age}${secure ? '; Secure' : ''}`;
+  if (p === '/api/me' && req.method === 'GET') { const m = accounts.me(tok); res.setHeader('cache-control', 'no-store'); return m ? send(res, 200, m) : send(res, 401, { signedIn: false }); }
+  if (req.method !== 'GET' && !fromOurPage(req)) return send(res, 403, { ok: false, error: 'Not allowed.' });
+  if (p === '/api/auth/request' && req.method === 'POST') return readJsonBody(req, 2048, async (j, bad) => { if (!j) return send(res, bad, { ok: false }); const r = await accounts.request(j.email, clientIp(req)); send(res, r.ok ? 200 : r.status, r.ok ? { ok: true } : { ok: false, error: r.error }); });
+  if (p === '/api/auth/verify' && req.method === 'POST') return readJsonBody(req, 2048, (j, bad) => {
+    if (!j) return send(res, bad, { ok: false });
+    const r = accounts.verify(j.email, j.code);
+    if (!r.ok) return send(res, r.status, { ok: false, error: r.error });
+    res.setHeader('set-cookie', cookie(r.token, accounts.sessionDays * 86400));
+    send(res, 200, { ok: true, email: r.email, isNew: r.isNew });
+  });
+  if (p === '/api/auth/logout' && req.method === 'POST') { accounts.logout(tok); res.setHeader('set-cookie', cookie('', 0)); return send(res, 200, { ok: true }); }
+  if (p === '/api/me/data' && req.method === 'PUT') return readJsonBody(req, 256 * 1024, (j, bad) => { if (!j) return send(res, bad, { ok: false }); const r = accounts.setData(tok, j); send(res, r.ok ? 200 : r.status, r.ok ? { ok: true } : { ok: false, error: r.error }); });
+  if (p === '/api/me' && req.method === 'DELETE') { const ok = accounts.remove(tok); res.setHeader('set-cookie', cookie('', 0)); return send(res, ok ? 200 : 401, { ok }); }
+  return send(res, 404, { ok: false });
+}
+
 // Corrections sent by visitors from coin pages (lib/corrections.js), read on the private stats page.
 const corrections = config.corrections && config.corrections.enabled === false ? null
   : require('./lib/corrections')({ file: path.join(DATA_DIR, MOCK ? 'corrections-mock.json' : 'corrections.json'), cfg: config.corrections || {} });
@@ -1316,6 +1351,7 @@ function health() {
   // Data checks: numbers that look wrong even though every source answered (the kind of problem that
   // excluded NonKYC on Dec 31, 2026). Shown with the sources, so a lasting one turns the box red.
   for (const c of dataChecks(now)) add('Data checks', c.name, c.ok, c.detail, c.matters);
+  if (accounts) { const a = accounts.counts(); add('Accounts', 'Sign-in emails (Resend)', a.emailReady, a.emailReady ? `${a.accounts} account${a.accounts === 1 ? '' : 's'}, ${a.active30d} active in 30 days, ${a.weekly} want the weekly email` : 'RESEND_API_KEY is not set in Render', 'Nobody can sign in'); }
 
   // Track how long each has been broken
   for (const r of rows) {
@@ -1496,6 +1532,13 @@ const money = (v, f = 'p') => { // server-side US dollar text, repainted in the 
 const pctHtml = (v) => (v == null || !isFinite(v) ? '<span class="muted">—</span>' : `<span class="${v >= 0 ? 'up' : 'down'}">${v >= 0 ? '+' : ''}${Number(v).toFixed(2)}%</span>`);
 const listedNow = () => v1Coins(); // every listed coin, live prices, biggest first (the API's shape)
 
+function serveAccountPage(res) {
+  fs.readFile(path.join(ROOT, 'public', 'tpl', 'account.html'), 'utf8', (err, t) => {
+    if (err) return send(res, 404, 'not found', 'text/plain');
+    const [body, script] = t.split('<!--SPLIT-->');
+    renderPage(res, { title: 'Sign in | TrueCap', description: 'Sign in to TrueCap with a one-time code sent to your email. No password.', path: '/account', body, script, head: '<meta name="robots" content="noindex">' });
+  });
+}
 function servePortfolio(res) {
   fs.readFile(path.join(ROOT, 'public', 'tpl', 'portfolio.html'), 'utf8', (err, t) => {
     if (err) return send(res, 404, 'not found', 'text/plain');
@@ -2255,6 +2298,8 @@ function serve() {
     if (url.pathname === '/api/decentralization/history') { const id = url.searchParams.get('id') || ''; return send(res, 200, { id, points: Object.keys(decHist).sort().filter((k) => decHist[k][id] != null).map((k) => [k, decHist[k][id]]) }); }
     if (url.pathname === '/decentralization') return serveDecPage(res);
     if (url.pathname === '/sitemap.xml') return send(res, 200, sitemap(), 'application/xml; charset=utf-8');
+    if (url.pathname === '/api/me' || url.pathname === '/api/me/data' || url.pathname.startsWith('/api/auth/')) return serveAccountApi(req, res, url);
+    if (url.pathname === '/account') return serveAccountPage(res);
     if (url.pathname === '/api/hit' && req.method === 'POST') {
       let body = '';
       req.on('data', (c) => { body += c; if (body.length > 2048) req.destroy(); });
