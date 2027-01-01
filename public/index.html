@@ -49,9 +49,12 @@ header.top .wrap{display:flex;align-items:center;gap:24px;height:62px}
 .logo i{display:grid;place-items:center;width:28px;height:28px;border-radius:7px;background:#111827;color:var(--accent);font-style:normal;font-size:15px}
 .logo span{color:var(--accent-ink)}
 nav.main{display:flex;gap:15px;font-weight:600;color:var(--muted);font-size:14.5px;white-space:nowrap}
+.acctlink{font-size:13px;font-weight:600;padding:7px 10px;border:1px solid var(--line);border-radius:9px;background:var(--bg2);white-space:nowrap;flex:none}
+@media (max-width:560px){.acctlink{padding:6px 8px;font-size:0}.acctlink::before{content:'\1F464';font-size:15px}}
+@media (max-width:1320px){header.top .wrap{flex-wrap:wrap;height:auto!important;padding-top:8px;padding-bottom:8px}nav.main{order:5;width:100%;overflow-x:auto;gap:16px;font-size:14px;padding:2px 0 4px;-webkit-overflow-scrolling:touch}}
 .cursel{font:inherit;font-size:13px;height:36px;padding:0 6px;border:1px solid var(--line);border-radius:9px;background:var(--bg2);color:var(--fg);flex:none}
 .trend{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin:0 0 22px}
-@media (max-width:560px){.search input{width:96px;padding:8px 9px}.cursel{height:34px;font-size:12px;padding:0 2px}.themebtn{width:34px;height:34px}header.top .wrap{gap:7px!important}}
+@media (max-width:560px){.search input{width:88px!important;padding:8px 9px!important}.cursel{height:34px;font-size:12px;padding:0 2px}.themebtn{width:34px;height:34px}header.top .wrap{gap:7px!important}}
 .coinact{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}
 .coinact a{font-size:13px;font-weight:600;padding:6px 11px;border:1px solid var(--line);border-radius:9px;background:var(--bg2)}
 .coinact a:hover{border-color:var(--accent)}
@@ -268,6 +271,7 @@ td.c-star,th.c-star{width:28px;padding-right:0}
   <a class="logo" href="/"><i id="sitelogo">T</i><b id="sitename">True<span>Cap</span></b></a>
   <nav class="main"><a href="/" id="nav-home" class="on">Cryptocurrencies</a><a href="/xbt" id="nav-xbt">XBT</a><a href="/portfolio">Portfolio</a><a href="/categories">Categories</a><a href="/exchanges">Exchanges</a><a href="/decentralization">Decentralization</a><a href="/convert">Converter</a></nav>
   <div class="search"><input id="q" placeholder="Search coin" autocomplete="off"></div>
+  <a href="/account" class="acctlink" data-account-link title="Sign in to keep your portfolio and alerts on any device">Sign in</a>
   <select id="cur" class="cursel" aria-label="Currency" title="Show prices in"><option>USD</option></select>
   <button id="theme" class="themebtn" type="button"></button>
 </div></header>

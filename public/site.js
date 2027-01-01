@@ -47,12 +47,52 @@
   // The current page's link in the header.
   if (!window.TC_NO_PICKER) document.querySelectorAll('header nav a').forEach((a) => { const p = a.getAttribute('href'); if (p !== '/' && location.pathname.startsWith(p)) a.classList.add('on'); });
 
+  // ---------- account (optional): keeps the portfolio and alerts on TrueCap's server ----------
+  // Signed out: everything stays in this browser only. Signed in: the portfolio, alerts and settings are
+  // saved to the account (watched addresses only if the person ticks "Save watched addresses too").
+  TC.me = null;
+  const api = (method, url, body) => fetch(url, { method, credentials: 'same-origin', headers: { 'content-type': 'application/json', 'x-tc': '1' }, body: body ? JSON.stringify(body) : undefined }).then(async (r) => ({ ok: r.ok, status: r.status, j: await r.json().catch(() => ({})) }));
+  TC.api = api;
+  const key = (kind, x) => kind === 'addresses' ? x.chain + ':' + x.address : JSON.stringify(x);
+  const union = (kind, a, b) => { const seen = new Set((a || []).map((x) => key(kind, x))); return [...(a || []), ...(b || []).filter((x) => x && !seen.has(key(kind, x)))]; };
+  let pushTimer = null;
+  TC.push = function () {
+    if (!TC.me) return;
+    clearTimeout(pushTimer);
+    pushTimer = setTimeout(() => {
+      const prefs = TC.me.prefs || {};
+      const data = { portfolio: LS.get('truecap.portfolio', []), alerts: LS.get('truecap.alerts', []) };
+      if (prefs.syncAddresses) data.addresses = LS.get('truecap.addresses', []);
+      api('PUT', '/api/me/data', { data, prefs });
+    }, 800);
+  };
+  TC.setPrefs = function (p) { if (!TC.me) return; TC.me.prefs = { ...(TC.me.prefs || {}), ...p }; TC.push(); };
+  TC.signOut = () => api('POST', '/api/auth/logout').then(() => { TC.me = null; location.href = '/account'; });
+  TC.loadMe = function () {
+    return fetch('/api/me', { credentials: 'same-origin' }).then((r) => (r.ok ? r.json() : null)).catch(() => null).then((me) => {
+      TC.me = me;
+      if (me) {
+        // Combine what's on the account with anything added in this browser while signed out.
+        const d = me.data || {};
+        const p = union('portfolio', d.portfolio, LS.get('truecap.portfolio', []));
+        const a = union('alerts', d.alerts, LS.get('truecap.alerts', []));
+        LS.set('truecap.portfolio', p); LS.set('truecap.alerts', a);
+        if (me.prefs && me.prefs.syncAddresses) LS.set('truecap.addresses', union('addresses', d.addresses, LS.get('truecap.addresses', [])));
+        if (p.length !== (d.portfolio || []).length || a.length !== (d.alerts || []).length) TC.push();
+      }
+      document.querySelectorAll('[data-account-link]').forEach((el) => { el.textContent = me ? 'Account' : 'Sign in'; el.title = me ? me.email : 'Sign in to keep your portfolio and alerts on any device'; });
+      document.dispatchEvent(new CustomEvent('tc:account'));
+      return me;
+    });
+  };
+  TC.ready = TC.loadMe();
+
   // ---------- price alerts ----------
   // Each alert: { id, name, symbol, dir: 'above'|'below', price (US dollars), made }.
   // Checked every minute while any TrueCap page is open. A browser notification if allowed, otherwise a
   // banner on the page. An alert that fires is switched off (kept in the list, marked when).
   TC.alerts = () => LS.get('truecap.alerts', []);
-  TC.saveAlerts = (a) => LS.set('truecap.alerts', a);
+  TC.saveAlerts = (a) => { LS.set('truecap.alerts', a); TC.push(); };
   function banner(text) {
     let b = document.getElementById('tc-alert-banner');
     if (!b) { b = document.createElement('div'); b.id = 'tc-alert-banner'; b.style.cssText = 'position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:9999;background:#111827;color:#fff;padding:12px 16px;border-radius:12px;font:14px/1.4 system-ui,sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.3);max-width:92vw'; document.body.appendChild(b); }
