@@ -16,6 +16,7 @@
     sma: [{ on: false, period: 50, color: '#14b8a6' }],
     bb: { on: false, period: 20, mult: 2, color: '#8b5cf6' },
     volume: { on: true },
+    vwap: { on: false, color: '#ec4899' },
     rsi: { on: false, period: 14 },
     macd: { on: false, fast: 12, slow: 26, signal: 9 },
   };
@@ -51,6 +52,18 @@
       const sd = Math.sqrt(v / n); up.push(mid[i] + mult * sd); lo.push(mid[i] - mult * sd);
     }
     return { mid, up, lo };
+  }
+  // VWAP: the average price weighted by volume, restarting each UTC day (the usual "session" VWAP) for
+  // candles under a day, and each calendar month for daily and weekly candles. Needs volume on the candles.
+  function vwap(d, stepMs) {
+    const out = new Array(d.length).fill(null); let pv = 0, vv = 0, key = null;
+    const keyOf = (t) => { const x = new Date(t); return stepMs < 864e5 ? x.toISOString().slice(0, 10) : x.toISOString().slice(0, 7); };
+    for (let i = 0; i < d.length; i++) {
+      const k = keyOf(d[i].t); if (k !== key) { key = k; pv = 0; vv = 0; }
+      const v = d[i].v; if (!(v > 0)) { out[i] = vv > 0 ? pv / vv : null; continue; }
+      pv += ((d[i].h + d[i].l + d[i].c) / 3) * v; vv += v; out[i] = pv / vv;
+    }
+    return out;
   }
   function rsi(vals, n) {
     const out = new Array(vals.length).fill(null); if (vals.length <= n) return out;
@@ -160,6 +173,7 @@
       this.host = host; this.opts = opts; host._xchart = this;
       this.ind = Object.assign(JSON.parse(JSON.stringify(DEFAULT_IND)), store.get('xbtcap.ind', {}));
       this.type = store.get('xbtcap.ctype', 'candles');
+      this.log = store.get('xbtcap.log', false); // logarithmic price scale
       // The candle size last picked on any chart, if this chart has it.
       const saved = store.get('xbtcap.tf', null);
       this.tf = opts.timeframes.some((t) => t.id === saved) ? saved : opts.timeframe;
@@ -180,6 +194,7 @@
           <div class="xc-grp" data-g="tf">${o.timeframes.map((t) => `<button data-tf="${t.id}" title="${t.title || t.label + ' candles'}">${t.label}</button>`).join('')}</div>
           <div class="xc-grp" data-g="type"><button data-type="candles" title="Candlesticks">Candles</button><button data-type="line" title="Line">Line</button></div>
           <button data-act="ind" title="Indicators">ƒx Indicators</button>
+          <button data-act="log" title="Logarithmic price scale: equal percentage moves look the same size">Log</button>
           <span class="xc-sp"></span>
           <div class="xc-grp" data-g="tool">
             <button data-tool="cursor" title="Select / move (Esc)">↖</button>
@@ -205,6 +220,7 @@
         if (b.dataset.tf) { store.set('xbtcap.tf', b.dataset.tf); this.loadTf(b.dataset.tf); }
         else if (b.dataset.type) { this.type = b.dataset.type; store.set('xbtcap.ctype', this.type); this.syncBar(); this.draw(); }
         else if (b.dataset.tool) { this.tool = b.dataset.tool; this.pending = null; this.syncBar(); this.draw(); }
+        else if (b.dataset.act === 'log') { this.log = !this.log; store.set('xbtcap.log', this.log); this.syncBar(); this.draw(); }
         else if (b.dataset.act === 'magnet') { this.magnet = !this.magnet; store.set('xbtcap.magnet', this.magnet); this.syncBar(); }
         else if (b.dataset.act === 'clear') { if (this.drawings.length) { this.drawings = []; this.sel = -1; this.saveDrawings(); this.draw(); } }
         else if (b.dataset.act === 'ind') this.togglePanel();
@@ -277,6 +293,7 @@
       q('[data-type]').forEach((b) => b.classList.toggle('on', b.dataset.type === this.type));
       q('[data-tool]').forEach((b) => b.classList.toggle('on', b.dataset.tool === this.tool));
       q('[data-act=magnet]').forEach((b) => b.classList.toggle('on', this.magnet));
+      q('[data-act=log]').forEach((b) => b.classList.toggle('on', this.log));
       this.cv.style.cursor = this.tool === 'cursor' ? 'default' : 'crosshair';
     }
 
@@ -340,6 +357,7 @@
         bb: I.bb.on ? bollinger(c, Math.max(2, I.bb.period | 0), +I.bb.mult || 2) : null,
         rsi: I.rsi.on ? rsi(c, Math.max(2, I.rsi.period | 0)) : null,
         macd: I.macd.on ? macd(c, I.macd.fast | 0 || 12, I.macd.slow | 0 || 26, I.macd.signal | 0 || 9) : null,
+        vwap: I.vwap && I.vwap.on && this.data.some((k) => k.v > 0) ? vwap(this.data, this.step || 36e5) : null,
       };
     }
 
@@ -411,8 +429,26 @@
       const a = Math.floor(i), f = i - a;
       return d[a].t + f * (d[a + 1].t - d[a].t);
     }
-    y(p) { const m = this.panes.main; return m.top + ((this.hi - p) / (this.hi - this.lo)) * m.h; }
-    priceAt(py) { const m = this.panes.main; return this.hi - ((py - m.top) / m.h) * (this.hi - this.lo); }
+    // Price <-> height. On a log scale, equal percentage moves take equal height.
+    useLog() { return this.log && this.lo > 0; }
+    y(p) {
+      const m = this.panes.main;
+      if (this.useLog()) { const L = Math.log(this.hi), l = Math.log(this.lo); return m.top + ((L - Math.log(Math.max(p, 1e-12))) / (L - l)) * m.h; }
+      return m.top + ((this.hi - p) / (this.hi - this.lo)) * m.h;
+    }
+    priceAt(py) {
+      const m = this.panes.main;
+      if (this.useLog()) { const L = Math.log(this.hi), l = Math.log(this.lo); return Math.exp(L - ((py - m.top) / m.h) * (L - l)); }
+      return this.hi - ((py - m.top) / m.h) * (this.hi - this.lo);
+    }
+    // Price lines for the grid and the price axis.
+    priceTicks() {
+      if (!this.useLog()) { const st = niceStep(this.hi - this.lo, 6), out = []; for (let p = Math.ceil(this.lo / st) * st; p < this.hi; p += st) out.push(p); return out; }
+      // log: about 6 lines spaced evenly by percentage, rounded to 2 significant digits
+      const out = [], l = Math.log(this.lo), L = Math.log(this.hi);
+      for (let i = 1; i < 7; i++) { const p = Math.exp(l + ((L - l) * i) / 7), k = Math.pow(10, Math.floor(Math.log10(p)) - 1); const r = Math.round(p / k) * k; if (!out.includes(r)) out.push(r); }
+      return out;
+    }
 
     // ---------- drawing ----------
     draw() {
@@ -441,15 +477,17 @@
         if (this.calc.bb) { consider(this.calc.bb.up[i]); consider(this.calc.bb.lo[i]); }
       }
       if (!isFinite(hi)) { hi = d[d.length - 1].c * 1.01; lo = d[d.length - 1].c * 0.99; }
-      const pad = (hi - lo) * 0.08 || hi * 0.01; this.hi = hi + pad; this.lo = lo - pad;
+      if (this.calc.vwap) for (let i = i0; i <= i1; i++) consider(this.calc.vwap[i]);
+      if (this.log && lo > 0) { const r = Math.log(hi / lo) * 0.08 || 0.01; this.hi = hi * Math.exp(r); this.lo = lo / Math.exp(r); }
+      else { const pad = (hi - lo) * 0.08 || hi * 0.01; this.hi = hi + pad; this.lo = lo - pad; }
 
       const m = this.panes.main;
       ctx.save(); ctx.beginPath(); ctx.rect(0, 0, this.plotW, this.timeY); ctx.clip();
 
       // grid
       ctx.strokeStyle = C.line; ctx.lineWidth = 1; ctx.font = '11px system-ui, sans-serif';
-      const pStep = niceStep(this.hi - this.lo, 6);
-      for (let p = Math.ceil(this.lo / pStep) * pStep; p < this.hi; p += pStep) {
+      const ticks = this.priceTicks();
+      for (const p of ticks) {
         const yy = Math.round(this.y(p)) + 0.5; ctx.beginPath(); ctx.moveTo(0, yy); ctx.lineTo(this.plotW, yy); ctx.stroke();
       }
       const every = Math.max(1, Math.round((this.W < 500 ? 90 : 110) / this.barW));
@@ -495,6 +533,7 @@
 
       this.calc.sma.forEach((s, j) => s && this.line(s, i0, i1, this.ind.sma[j].color, 1.5));
       this.calc.ema.forEach((s, j) => s && this.line(s, i0, i1, this.ind.ema[j].color, 1.5));
+      if (this.calc.vwap) this.line(this.calc.vwap, i0, i1, this.ind.vwap.color, 1.5);
 
       // drawings
       this.drawDrawings();
@@ -508,7 +547,7 @@
       ctx.fillStyle = C.bg; ctx.fillRect(this.plotW, 0, this.axisW, this.H); ctx.fillRect(0, this.timeY, this.W, this.H - this.timeY);
       ctx.strokeStyle = C.line; ctx.beginPath(); ctx.moveTo(this.plotW + 0.5, 0); ctx.lineTo(this.plotW + 0.5, this.H); ctx.moveTo(0, this.timeY + 0.5); ctx.lineTo(this.W, this.timeY + 0.5); ctx.stroke();
       ctx.fillStyle = C.muted; ctx.textBaseline = 'middle';
-      for (let p = Math.ceil(this.lo / pStep) * pStep; p < this.hi; p += pStep) {
+      for (const p of ticks) {
         const yy = this.y(p); if (yy < m.top + 6 || yy > m.top + m.h - 4) continue;
         ctx.fillText(fmtPrice(p), this.plotW + 8, yy);
       }
@@ -651,6 +690,7 @@
       this.ind.ema.forEach((e, j) => this.calc.ema[j] && ov.push(`<span style="color:${e.color}">EMA ${e.period} <b>${fmtPrice(this.calc.ema[j][i])}</b></span>`));
       this.ind.sma.forEach((e, j) => this.calc.sma[j] && ov.push(`<span style="color:${e.color}">SMA ${e.period} <b>${fmtPrice(this.calc.sma[j][i])}</b></span>`));
       if (this.calc.bb) ov.push(`<span style="color:${this.ind.bb.color}">BB ${this.ind.bb.period} ${this.ind.bb.mult} <b>${fmtPrice(this.calc.bb.up[i])}</b> / <b>${fmtPrice(this.calc.bb.lo[i])}</b></span>`);
+      if (this.calc.vwap) ov.push(`<span style="color:${this.ind.vwap.color}">VWAP <b>${fmtPrice(this.calc.vwap[i])}</b></span>`);
       if (this.calc.rsi) ov.push(`RSI <b>${this.calc.rsi[i] == null ? '—' : this.calc.rsi[i].toFixed(1)}</b>`);
       if (this.calc.macd) ov.push(`MACD <b>${this.calc.macd.line[i] == null ? '—' : fmtPrice(this.calc.macd.line[i])}</b>`);
       if (ov.length) parts.push(ov.join(' &nbsp;'));
@@ -813,6 +853,8 @@
           <input type="number" min="2" max="500" data-k="bb.period" value="${I.bb.period}">
           <input type="number" min="0.5" max="5" step="0.5" data-k="bb.mult" value="${I.bb.mult}">
           <input type="color" data-k="bb.color" value="${I.bb.color}"></div>
+        ${this.hasVol ? `<h4>VWAP</h4><div class="xc-row"><input type="checkbox" data-k="vwap.on" ${I.vwap && I.vwap.on ? 'checked' : ''}><label title="Volume-weighted average price; restarts each day (each month on daily candles)">VWAP</label>
+          <input type="color" data-k="vwap.color" value="${(I.vwap && I.vwap.color) || '#ec4899'}"></div>` : ''}
         <h4>Panels</h4>
         ${this.hasVol ? `<div class="xc-row"><input type="checkbox" data-k="volume.on" ${I.volume.on ? 'checked' : ''}><label>Volume</label></div>` : ''}
         <div class="xc-row"><input type="checkbox" data-k="rsi.on" ${I.rsi.on ? 'checked' : ''}><label>RSI length</label>
