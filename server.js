@@ -160,7 +160,7 @@ function volumeSkips() {
 // Single markets left out (since Jan 1, 2027): an exchange can look normal overall but report one coin's
 // trading far out of line with its order book for that coin (e.g. Bitrue's BTC/USDT: about 250 times its
 // order book a day, against about 40 for the typical exchange). Any exchange-coin pair reporting more than
-// suspectPairTurnover (default 5) times the typical exchange's turnover for that coin, with at least
+// suspectPairTurnover (default 10) times the typical exchange's turnover for that coin, with at least
 // $5 million a day, is left out of the volume count; the rest of the exchange still counts.
 // { exchange key: { coin symbol: reason } }
 function pairSkips() {
@@ -173,7 +173,7 @@ function pairSkips() {
       const typ = r.typicalTurnover && r.typicalTurnover[b];
       if (!typ || row.turnover == null || !row.complete || !(row.reportedUsd >= 5e6)) continue;
       const x = row.turnover / typ;
-      if (x > (VOL.suspectPairTurnover || 5)) (out[e.key] = out[e.key] || {})[b] = `${b} reports ${x.toFixed(1)}× the typical exchange's trading per dollar of orders`;
+      if (x > (VOL.suspectPairTurnover || 10)) (out[e.key] = out[e.key] || {})[b] = `${b} reports ${x.toFixed(1)}× the typical exchange's trading per dollar of orders`;
     }
   } catch { /* no report yet */ }
   return out;
@@ -1351,6 +1351,7 @@ function health() {
   // Data checks: numbers that look wrong even though every source answered (the kind of problem that
   // excluded NonKYC on Dec 31, 2026). Shown with the sources, so a lasting one turns the box red.
   for (const c of dataChecks(now)) add('Data checks', c.name, c.ok, c.detail, c.matters);
+  { const st = nostr.status(); add('Growth', 'Nostr posts', st.ok, st.detail, 'Daily XBT posts on Nostr are not going out'); }
   if (accounts) { const a = accounts.counts(); add('Accounts', 'Sign-in emails (Resend)', a.emailReady, a.emailReady ? `${a.accounts} account${a.accounts === 1 ? '' : 's'}, ${a.active30d} active in 30 days, ${a.weekly} want the weekly email` : 'RESEND_API_KEY is not set in Render', 'Nobody can sign in'); }
 
   // Track how long each has been broken
@@ -1602,14 +1603,14 @@ function exchangeRows() {
 }
 function serveExchanges(res) {
   const { rows, total } = exchangeRows();
-  const link = (r) => { const u = REF.enabled && REF.exchanges && REF.exchanges[r.key]; return u ? `<a href="${attr(u)}" rel="sponsored noopener" target="_blank"><b>${attr(r.name)}</b></a> <span class="sponsor">(referral link)</span>` : `<b>${attr(r.name)}</b>`; };
+  const link = (r) => { const f = !r.left && growth.referral(r.key); return f ? `<a href="${attr(f.url)}" rel="sponsored noopener" target="_blank"><b>${attr(r.name)}</b></a> <small class="muted">(referral link)</small>${f.perk ? `<br><small>${attr(f.perk)}</small>` : ''}` : `<b>${attr(r.name)}</b>`; }; // never for an exchange the check leaves out
   const ps = pairSkips(); const verdict = (r) => (ps[r.key] && !r.left ? `<small class="down">${Object.keys(ps[r.key]).join(', ')} left out (inflated)</small> ` : '') + verdict0(r);
   const verdict0 = (r) => !r.ok ? '<span class="muted">Data not loading right now</span>' : r.left ? `<span class="down">Left out</span> <small class="muted">${attr(String(r.left).replace(/^left out by hand: /, ''))}</small>` : r.turnover == null ? '<span class="muted">Not checked yet</span>' : r.turnover <= 2 ? '<span class="up">Looks normal</span>' : r.turnover <= 5 ? '<span>Higher than typical</span>' : '<span class="down">Looks inflated</span>';
   const body = `<h1>Crypto exchanges ranked by real volume</h1><p class="lead">The exchanges TrueCap reads, ranked by the trading TrueCap counts on them in the last 24 hours. Every 30 minutes TrueCap compares each exchange's reported trading with the orders actually waiting on its books. An exchange reporting far more trading than its books could support (more than 5 times the typical exchange) is left out of TrueCap's volume and prices. The same test runs on each coin: a single market far out of line (for example one exchange's BTC/USDT) is left out on its own, and the rest of that exchange still counts.</p>
   <div class="tw"><table><thead><tr><th>#</th><th class="l">Exchange</th><th>Volume counted (24h)</th><th>Share</th><th>Coins traded</th><th title="Reported 24h trading per dollar of orders near the price, compared with the typical exchange (1 = typical)">Trading vs order books</th><th class="l">Verdict</th></tr></thead><tbody>${rows.map((r, i) => `<tr><td>${i + 1}</td><td class="l">${link(r)}</td><td>${r.left ? '<span class="muted">not counted</span>' : money(r.volume, 'c')}</td><td>${!r.left && total ? ((r.volume / total) * 100).toFixed(1) + '%' : '—'}</td><td>${r.coins || '—'}</td><td>${r.turnover != null ? r.turnover + '×' : '—'}</td><td class="l src">${verdict(r)}</td></tr>`).join('')}</tbody></table></div>
   <h2>How to read this</h2><ul><li><b>Volume counted</b> is TrueCap's own count from each exchange's full price list, in US dollars, for the coins TrueCap lists.</li><li><b>Trading vs order books</b>: 1× means the exchange reports about as much trading per dollar of waiting orders as the typical exchange; 5× or more is what inflated volume usually looks like.</li><li>Decentralized exchanges (Uniswap, THORChain, Hyperliquid and others) are counted separately, pool by pool. See <a href="/how-it-works">how it works</a>.</li></ul>`;
   renderPage(res, { title: 'Crypto exchanges ranked by real trading volume | TrueCap', description: 'Crypto exchanges ranked by the trading volume TrueCap can verify, with a check of reported volume against each exchange\'s order books.', path: '/exchanges', body,
-    foot: REF.enabled ? ' · Some exchange links are referral links: TrueCap may earn a fee if you sign up. It never affects rankings or data.' : '' });
+    foot: REF.enabled ? ' · Some exchange links are referral links: TrueCap may earn a fee if you sign up. They never affect rankings or data, and exchanges the check leaves out never get one.' : '' });
 }
 
 // Converter: /convert (pick any two) and /convert/<coin>-to-<currency> pages for search engines.
@@ -2221,6 +2222,7 @@ function suggestedPosts() {
   const s0 = (df.supply || [])[0];
   if (s0) { const o = s0.others.reduce((m, q) => (!m || Math.abs(q.diffPct) > Math.abs(m.diffPct) ? q : m), null);
     out.push({ kind: 'Supply difference', text: `${o.site} shows ${Math.abs(o.diffPct).toFixed(1)}% ${o.diffPct > 0 ? 'more' : 'less'} ${s0.name} (${s0.symbol}) in circulation than ${config.siteName || 'TrueCap'} reads from ${s0.source || 'the blockchain'}. That moves its market cap by about $${(s0.worstGapUsd / 1e6).toFixed(0)}M. More: ${site}/differences` }); }
+  { const t = growth.reportPost(); if (t) out.push({ kind: 'Fake volume report', text: t }); }
   const vt = df.volumeTotals || {};
   if (vt.CoinMarketCap && vt.CoinMarketCap.ours > 0) out.push({ kind: 'Volume', text: `For the same coins, CoinMarketCap reports ${(vt.CoinMarketCap.theirs / vt.CoinMarketCap.ours).toFixed(1)}× the trading volume ${config.siteName || 'TrueCap'} counts. We leave out exchanges whose reported volume doesn't match their order books. ${site}/differences` });
   return out;
@@ -2270,9 +2272,23 @@ function servePage(res, pathname) {
 // Every page address for search engines: the list, XBT, and every coin.
 // Converter pages for search engines: the top 100 coins (and XBT) to USD, EUR and GBP.
 function convertPaths() { return listedNow().slice(0, 100).flatMap((c) => ['usd', 'eur', 'gbp'].map((k) => `/convert/${c.id}-to-${k}`)); }
+// Where to buy, how-to-buy pages, comparisons and the fake volume report (lib/growth.js).
+const growth = require('./lib/growth')({ config, SITE_URL, DATA_DIR, MOCK, renderPage, send, money, pctHtml, attr: (v) => attr(v),
+  xbtSnapshot: () => liveSnapshot().xbt, findCoin: (id) => findAnyCoin(id), volume: () => volume && volume.get(), ruleKey: (c) => ruleKey(c),
+  volumeSkips: () => volumeSkips(), pairSkips: () => pairSkips(), exchangeNames: () => exchangeList.names, dexVolume: () => dexVolume(),
+  convFind: (s) => convFind(s), listedNow: () => listedNow(), decentralization: () => decentralization(), coinInfo: (id) => coinInfoFile()[id],
+  coinCats: (id) => CATS.filter((k) => (categoryMap().get(k.slug) || new Set()).has(id)).map((k) => k.name),
+  isStable: (id) => (categoryMap().get('stablecoins') || new Set()).has(id), isPow: (id) => (categoryMap().get('proof-of-work') || new Set()).has(id),
+  depthReport: () => depth && depth.report() });
+
+// Nostr account: XBT's daily numbers and the monthly fake volume report (lib/nostr.js).
+const nostr = require('./lib/nostr')({ config, DATA_DIR, MOCK, siteUrl: SITE_URL,
+  dailyText: () => { const p = suggestedPosts().find((x) => x.kind === 'Daily XBT update'); return p && p.text; },
+  monthlyText: () => growth.reportPost() });
+
 function sitemap() {
   const day = new Date().toISOString().slice(0, 10);
-  const urls = ['/', '/xbt', '/how-it-works', '/differences', '/decentralization', '/developers', '/portfolio', '/categories', '/exchanges', '/convert', ...CATS.map((k) => '/category/' + k.slug), ...convertPaths(), ...allListedCoins().filter((c) => !c.isXbt).map((c) => '/coin/' + c.id)];
+  const urls = ['/', '/xbt', '/how-it-works', '/differences', '/decentralization', '/developers', '/portfolio', '/categories', '/exchanges', '/convert', '/compare', '/volume-report', ...growth.months().map((k) => '/volume-report/' + k), ...growth.popularPairs().map((p) => '/compare/' + p), '/how-to-buy/xbt', ...listedNow().filter((r) => r.id !== 'xbt' && (r.rank || 1e9) <= 300).map((r) => '/how-to-buy/' + growth.slugOf(r)), ...CATS.map((k) => '/category/' + k.slug), ...convertPaths(), ...allListedCoins().filter((c) => !c.isXbt).map((c) => '/coin/' + c.id)];
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `<url><loc>${SITE_URL}${attr(u)}</loc><lastmod>${day}</lastmod><changefreq>${u === '/' ? 'hourly' : 'daily'}</changefreq></url>`).join('\n')}\n</urlset>\n`;
 }
 
@@ -2286,6 +2302,12 @@ function serve() {
     if (url.pathname === '/categories') return serveCategories(res);
     { const m = url.pathname.match(/^\/category\/([a-z0-9-]+)\/?$/); if (m) return serveCategory(res, m[1]); }
     if (url.pathname === '/exchanges') return serveExchanges(res);
+    { const m = url.pathname.match(/^\/how-to-buy\/([a-z0-9._-]+)\/?$/i); if (m) return growth.serveHowToBuy(res, m[1]); }
+    if (url.pathname === '/compare' || url.pathname === '/compare/') return growth.serveCompare(res, null);
+    { const m = url.pathname.match(/^\/compare\/([a-z0-9._-]+)\/?$/i); if (m) return growth.serveCompare(res, m[1]); }
+    if (url.pathname === '/volume-report' || url.pathname === '/volume-report/') return growth.serveVolumeReport(res, null);
+    { const m = url.pathname.match(/^\/volume-report\/(\d{4}-\d{2})\/?$/); if (m) return growth.serveVolumeReport(res, m[1]); }
+    { const m = url.pathname.match(/^\/api\/where-to-buy\/([a-z0-9._-]+)$/i); if (m) return send(res, 200, growth.whereToBuy(m[1])); }
     if (url.pathname === '/convert' || url.pathname === '/convert/') return serveConvert(res, null);
     { const m = url.pathname.match(/^\/convert\/([a-z0-9-]+)\/?$/i); if (m) return serveConvert(res, m[1]); }
     if (url.pathname === '/developers') return fs.readFile(path.join(ROOT, 'public', 'developers.html'), (err, buf) => send(res, err ? 404 : 200, err ? 'not found' : buf, 'text/html; charset=utf-8'));
