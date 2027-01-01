@@ -23,6 +23,18 @@
 <div class="tw"><table id="ptable"><thead><tr><th class="l">Coin</th><th>Price</th><th>24h</th><th>Holdings</th><th>Value</th><th>Share</th><th>Paid</th><th>Profit / loss</th><th></th></tr></thead><tbody><tr><td colspan="9" class="l muted">Loading…</td></tr></tbody></table></div>
 <p style="margin-top:12px"><button class="btn" id="b-export">Back up</button> <label class="btn" style="cursor:pointer">Restore<input type="file" id="b-import" accept="application/json" hidden></label> <button class="btn" id="b-clear">Clear all</button></p>
 
+<h2 id="addresses">Watched addresses</h2>
+<p class="muted">Add an XBT or SPM address and its balance counts in your portfolio automatically. Balances are looked up straight from your browser on public block explorers (for XBT: mempool.kilombino.com and others; for SPM: mempool.space), so TrueCap never sees your addresses. Coins held before the fork at block 961,632 exist on both chains, so an old address can be worth adding on both.</p>
+<div class="box">
+  <form id="addrform" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+    <select class="f" id="w-chain"><option value="xbt">XBT</option><option value="bitcoin">SPM</option></select>
+    <input class="f" id="w-addr" placeholder="Address (bc1…, 1…, 3…)" autocomplete="off" spellcheck="false" style="min-width:300px;flex:1" required>
+    <input class="f" id="w-label" placeholder="Name (optional)" style="width:160px">
+    <button class="btn pri" type="submit">Watch</button>
+  </form>
+</div>
+<div class="tw"><table id="wtable"><thead><tr><th class="l">Address</th><th class="l">Chain</th><th>Balance</th><th>Value</th><th class="l">Checked</th><th></th></tr></thead><tbody></tbody></table></div>
+
 <h2 id="alerts">Price alerts</h2>
 <p class="muted">TrueCap checks your alerts every minute while any TrueCap page is open in this browser, and shows a notification when a coin crosses your price. (Alerts that work with the site closed, by email or phone, may come later.)</p>
 <div class="box">
@@ -45,6 +57,31 @@
   const $ = (s) => document.querySelector(s);
   let COINS = [], byId = {}, prices = {};
   let H = LS.get('truecap.portfolio', []); // [{ id, amount, costUsd|null, at }]
+  // Watched addresses: [{ chain: 'xbt'|'bitcoin', address, label }], balances kept for this visit only.
+  let W = LS.get('truecap.addresses', []);
+  const saveW = () => LS.set('truecap.addresses', W);
+  const BAL = {}; // chain:address -> { coins, at, error, via }
+  const EXPLORERS = {
+    xbt: ['https://mempool.kilombino.com', 'https://mempool.maveth.ca', 'https://mempool.lazarus-xbt.xyz', 'https://mempool.guide'],
+    bitcoin: ['https://mempool.space', 'https://blockstream.info'],
+  };
+  const CHAIN = { xbt: 'XBT', bitcoin: 'SPM' };
+  const ADDR_RE = /^(bc1[02-9ac-hj-np-z]{11,71}|[13][1-9A-HJ-NP-Za-km-z]{25,34})$/i;
+  async function balanceOf(w) {
+    const k = w.chain + ':' + w.address;
+    for (const base of EXPLORERS[w.chain]) {
+      try {
+        const r = await fetch(`${base}/api/address/${encodeURIComponent(w.address)}`, { signal: AbortSignal.timeout(15000) });
+        if (!r.ok) throw new Error(String(r.status));
+        const j = await r.json(), c = j.chain_stats || {}, m = j.mempool_stats || {};
+        const sats = (c.funded_txo_sum - c.spent_txo_sum) + ((m.funded_txo_sum || 0) - (m.spent_txo_sum || 0));
+        BAL[k] = { coins: sats / 1e8, at: Date.now(), via: base.replace(/^https:\/\//, '') };
+        return;
+      } catch { /* try the next explorer */ }
+    }
+    BAL[k] = { ...(BAL[k] || {}), error: "Couldn't reach the explorers", at: Date.now() };
+  }
+  async function loadBalances() { await Promise.all(W.map(balanceOf)); render(); }
   const save = () => LS.set('truecap.portfolio', H);
   const label = (c) => `${c.name} (${c.symbol})`;
   function findCoin(text) {
@@ -59,6 +96,8 @@
     curLabels();
     const agg = {};
     for (const h of H) { const a = agg[h.id] || (agg[h.id] = { id: h.id, amount: 0, cost: 0, costKnown: true }); a.amount += h.amount; if (h.costUsd == null) a.costKnown = false; else a.cost += h.costUsd; }
+    for (const w of W) { const b = BAL[w.chain + ':' + w.address]; if (!b || !(b.coins > 0)) continue; const a = agg[w.chain] || (agg[w.chain] = { id: w.chain, amount: 0, cost: 0, costKnown: true }); a.amount += b.coins; a.costKnown = false; }
+    renderW();
     const rows = Object.values(agg).map((a) => { const c = byId[a.id] || { id: a.id, name: a.id, symbol: '' }; const p = c.price_usd; return { ...a, c, value: p != null ? p * a.amount : null, prev: p != null && c.change_24h_pct != null ? (p / (1 + c.change_24h_pct / 100)) * a.amount : null }; })
       .sort((x, y) => (y.value || 0) - (x.value || 0));
     const total = rows.reduce((t, r) => t + (r.value || 0), 0), prev = rows.reduce((t, r) => t + (r.prev ?? r.value ?? 0), 0);
@@ -75,6 +114,15 @@
       : `<tr><td colspan="9" class="l muted">Nothing here yet. Add a coin above.</td></tr>`;
     tb.querySelectorAll('[data-del]').forEach((b) => b.onclick = () => { if (!confirm('Remove all of this coin from your portfolio?')) return; H = H.filter((h) => h.id !== b.dataset.del); save(); render(); });
     renderAlerts();
+  }
+  function renderW() {
+    const tb = $('#wtable tbody'); if (!tb) return;
+    tb.innerHTML = W.length ? W.map((w, i) => { const b = BAL[w.chain + ':' + w.address], c = byId[w.chain];
+      return `<tr><td class="l"><b>${esc(w.label || '')}</b> <small class="muted" title="${esc(w.address)}">${esc(w.address.slice(0, 10))}…${esc(w.address.slice(-6))}</small></td><td class="l">${CHAIN[w.chain]}</td>
+      <td>${b && b.coins != null ? b.coins.toLocaleString('en-US', { maximumFractionDigits: 8 }) : b && b.error ? '<span class="down">—</span>' : 'Checking…'}</td><td>${b && b.coins != null && c ? TC.money(b.coins * c.price_usd) : '—'}</td>
+      <td class="l"><small class="muted">${b ? (b.error ? esc(b.error) : 'via ' + esc(b.via)) : ''}</small></td><td><button class="btn" data-wdel="${i}" style="padding:3px 8px" title="Stop watching">×</button></td></tr>`; }).join('')
+      : `<tr><td colspan="6" class="l muted">No addresses yet.</td></tr>`;
+    tb.querySelectorAll('[data-wdel]').forEach((b) => b.onclick = () => { W.splice(+b.dataset.wdel, 1); saveW(); render(); });
   }
   function renderAlerts() {
     const list = TC.alerts(), tb = $('#atable tbody');
@@ -101,6 +149,14 @@
     H.push({ id: c.id, amount: amt, costUsd: paid, at: Date.now() }); save();
     e.target.reset(); render();
   };
+  $('#addrform').onsubmit = (e) => {
+    e.preventDefault();
+    const address = $('#w-addr').value.trim(), chain = $('#w-chain').value;
+    if (!ADDR_RE.test(address)) { alert("That doesn't look like a valid address."); return; }
+    if (W.some((w) => w.chain === chain && w.address === address)) { alert("You're already watching that address."); return; }
+    const w = { chain, address, label: $('#w-label').value.trim() }; W.push(w); saveW(); e.target.reset(); render();
+    balanceOf(w).then(render);
+  };
   $('#alertform').onsubmit = (e) => {
     e.preventDefault();
     const c = findCoin($('#a-coin').value); if (!c) { alert('Pick a coin from the list.'); return; }
@@ -112,11 +168,11 @@
   $('#a-coin').oninput = () => { const c = findCoin($('#a-coin').value); $('#a-now').textContent = c ? `${c.name} is at ${TC.money(c.price_usd)} now.` : ''; };
   $('#a-notify').onclick = () => Notification.requestPermission().then(renderAlerts);
   $('#b-export').onclick = () => {
-    const blob = new Blob([JSON.stringify({ truecap: 1, portfolio: H, alerts: TC.alerts() }, null, 1)], { type: 'application/json' });
+    const blob = new Blob([JSON.stringify({ truecap: 1, portfolio: H, alerts: TC.alerts(), addresses: W }, null, 1)], { type: 'application/json' });
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'truecap-portfolio.json'; a.click();
   };
   $('#b-import').onchange = async (e) => {
-    try { const j = JSON.parse(await e.target.files[0].text()); if (!Array.isArray(j.portfolio)) throw 0; if (!confirm('Replace this portfolio with the backup?')) return; H = j.portfolio.filter((h) => h && h.id && h.amount > 0); save(); if (Array.isArray(j.alerts)) TC.saveAlerts(j.alerts); render(); }
+    try { const j = JSON.parse(await e.target.files[0].text()); if (!Array.isArray(j.portfolio)) throw 0; if (!confirm('Replace this portfolio with the backup?')) return; H = j.portfolio.filter((h) => h && h.id && h.amount > 0); save(); if (Array.isArray(j.alerts)) TC.saveAlerts(j.alerts); if (Array.isArray(j.addresses)) { W = j.addresses.filter((w) => w && EXPLORERS[w.chain] && ADDR_RE.test(w.address)); saveW(); loadBalances(); } render(); }
     catch { alert("That file isn't a TrueCap backup."); }
   };
   $('#b-clear').onclick = () => { if (confirm('Delete your whole portfolio from this browser?')) { H = []; save(); render(); } };
@@ -125,10 +181,12 @@
   // Links from coin pages: /portfolio?add=<id> and /portfolio?alert=<id>#alerts
   const q = new URLSearchParams(location.search);
   TC.loadFx().then(loadPrices).then(() => {
+    loadBalances();
     const add = q.get('add') && byId[q.get('add')], al = q.get('alert') && byId[q.get('alert')];
     if (add) { $('#f-coin').value = label(add); $('#f-amt').focus(); }
     if (al) { $('#a-coin').value = label(al); $('#a-coin').oninput(); $('#a-price').focus(); }
   });
   setInterval(loadPrices, 60e3);
+  setInterval(loadBalances, 5 * 60e3);
 })();
 </script>
