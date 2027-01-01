@@ -53,12 +53,13 @@ p code,li code,td code{background:var(--bg2);border:1px solid var(--line);border
 .get{display:inline-block;background:#16a34a;color:#fff;border-radius:5px;font-size:11px;font-weight:800;padding:1px 6px;margin-right:6px;vertical-align:2px}
 .try{font-size:13px;font-weight:600}
 td,th{white-space:normal;text-align:left}
+nav{flex-wrap:wrap;row-gap:4px}header .wrap{flex-wrap:wrap;height:auto;min-height:62px}
 </style>
 </head>
 <body>
 <header><div class="wrap">
   <a class="logo" href="/"><i>T</i><b>True<span>Cap</span></b></a>
-  <nav><a href="/">Cryptocurrencies</a><a href="/xbt">XBT</a><a href="/decentralization">Decentralization</a><a href="/differences">Differences</a><a href="/how-it-works">How it works</a></nav>
+  <nav><a href="/">Cryptocurrencies</a><a href="/xbt">XBT</a><a href="/portfolio">Portfolio</a><a href="/categories">Categories</a><a href="/exchanges">Exchanges</a><a href="/decentralization">Decentralization</a><a href="/differences">Differences</a><a href="/how-it-works">How it works</a></nav>
 </div></header>
 <main class="wrap">
 <h1>TrueCap API for developers</h1>
@@ -78,7 +79,7 @@ td,th{white-space:normal;text-align:left}
 <h2>What makes these numbers different</h2>
 <ul>
 <li><b>Supply from the blockchains and issuers</b> where TrueCap can read it, not from what projects report. Each coin says where its supply came from (<code>sources.supply</code>).</li>
-<li><b>Volume counted by TrueCap</b> from 28 exchanges and the big decentralized exchanges. Exchanges whose volume looks inflated next to their order books are left out automatically. See <a href="/how-it-works">how it works</a>.</li>
+<li><b>Volume counted by TrueCap</b> from 39 exchanges and the big decentralized exchanges. Exchanges whose volume looks inflated next to their order books are left out automatically. See <a href="/how-it-works">how it works</a>.</li>
 <li><b>Prices blended</b> from every tracked exchange, weighted by real volume.</li>
 <li><b>XBT (Bitcoin BLAKE2b) at its full on-chain supply</b>, priced from every XBT market.</li>
 <li><b>A decentralization score</b> for each scored coin, with the reasons and sources behind it.</li>
@@ -154,6 +155,33 @@ td,th{white-space:normal;text-align:left}
 <p>The coins whose supply or volume on CoinGecko and CoinMarketCap differs most from what TrueCap reads. See <a href="/differences">the Differences page</a>.</p>
 <p class="try"><a href="/api/v1/differences" target="_blank" rel="noopener">Try it →</a></p>
 </div>
+
+<div class="ep">
+<h3><span class="get">GET</span><code>/api/v1/categories</code> and <code>/api/v1/categories/{slug}</code></h3>
+<p>Every category with its coin count, total market cap, 24-hour change and volume; or every coin in one category (same shape as <code>/api/v1/coins</code>). See <a href="/categories">the categories</a>.</p>
+<p class="try"><a href="/api/v1/categories" target="_blank" rel="noopener">Try it →</a></p>
+</div>
+
+<div class="ep">
+<h3><span class="get">GET</span><code>/api/v1/exchanges</code></h3>
+<p>Every exchange TrueCap reads: the 24-hour volume TrueCap counts there, how many coins trade there, its trading compared with its order books (1 = typical), and whether it's counted or left out (with the reason). See <a href="/exchanges">the ranking</a>.</p>
+<p class="try"><a href="/api/v1/exchanges" target="_blank" rel="noopener">Try it →</a></p>
+</div>
+
+<div class="ep">
+<h3><span class="get">GET</span><code>/api/v1/trending</code></h3>
+<p>Coins with trading surges (volume against their usual), the most viewed coins on TrueCap, and newly listed coins.</p>
+<p class="try"><a href="/api/v1/trending" target="_blank" rel="noopener">Try it →</a></p>
+</div>
+
+<div class="ep">
+<h3><span class="get">GET</span><code>/api/v1/fx</code></h3>
+<p>The exchange rates TrueCap uses to show prices in other currencies: US dollars to 21 currencies, from the European Central Bank's daily reference rates.</p>
+<p class="try"><a href="/api/v1/fx" target="_blank" rel="noopener">Try it →</a></p>
+</div>
+
+<h2>Need more?</h2>
+<p>If your project needs more than 60 requests a minute, use <b>Suggest a correction</b> on any page to get in touch. Higher limits may be offered later.</p>
 
 <h2>Examples</h2>
 <h3>In a web page (JavaScript)</h3>

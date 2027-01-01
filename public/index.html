@@ -48,7 +48,16 @@ header.top .wrap{display:flex;align-items:center;gap:24px;height:62px}
 .logo{display:flex;align-items:center;gap:9px;font-weight:800;font-size:19px;letter-spacing:-.02em}
 .logo i{display:grid;place-items:center;width:28px;height:28px;border-radius:7px;background:#111827;color:var(--accent);font-style:normal;font-size:15px}
 .logo span{color:var(--accent-ink)}
-nav.main{display:flex;gap:18px;font-weight:600;color:var(--muted)}
+nav.main{display:flex;gap:15px;font-weight:600;color:var(--muted);font-size:14.5px;white-space:nowrap}
+.cursel{font:inherit;font-size:13px;height:36px;padding:0 6px;border:1px solid var(--line);border-radius:9px;background:var(--bg2);color:var(--fg);flex:none}
+.trend{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin:0 0 22px}
+@media (max-width:560px){.search input{width:96px;padding:8px 9px}.cursel{height:34px;font-size:12px;padding:0 2px}.themebtn{width:34px;height:34px}header.top .wrap{gap:7px!important}}
+.coinact{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}
+.coinact a{font-size:13px;font-weight:600;padding:6px 11px;border:1px solid var(--line);border-radius:9px;background:var(--bg2)}
+.coinact a:hover{border-color:var(--accent)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}
+.chips a{font-size:12px;padding:3px 9px;border-radius:99px;background:var(--bg2);border:1px solid var(--line);color:var(--muted)}
+.chips a:hover{color:var(--fg)}
 nav.main a.on,nav.main a:hover{color:var(--fg)}
 .search{margin-left:auto}
 .search input{background:var(--bg2);border:1px solid var(--line);color:var(--fg);border-radius:9px;padding:8px 12px;width:240px;font:inherit}
@@ -200,7 +209,7 @@ td.c-star,th.c-star{width:28px;padding-right:0}
 .mv-note{color:var(--muted);font-size:12px;margin:6px 2px 0}
 .mobchg{display:none;font-size:12px;margin-top:2px}
 .nm{display:inline}
-@media (max-width:1000px){.cards{grid-template-columns:repeat(2,1fr)}.dgrid{grid-template-columns:minmax(0,1fr)}nav.main{display:none}.search input{width:160px}}
+@media (max-width:1000px){.cards{grid-template-columns:repeat(2,1fr)}.dgrid{grid-template-columns:minmax(0,1fr)}header.top .wrap{flex-wrap:wrap;height:auto!important;padding-top:8px;padding-bottom:8px}nav.main{order:5;width:100%;overflow-x:auto;gap:16px;font-size:14px;padding:2px 0 4px;-webkit-overflow-scrolling:touch}.search input{width:160px}}
 @media (max-width:760px){
   .wrap{padding:0 12px}
   body{font-size:13.5px}
@@ -257,14 +266,17 @@ td.c-star,th.c-star{width:28px;padding-right:0}
 <div class="ticker"><div class="wrap" id="ticker">Loading…</div></div>
 <header class="top"><div class="wrap">
   <a class="logo" href="/"><i id="sitelogo">T</i><b id="sitename">True<span>Cap</span></b></a>
-  <nav class="main"><a href="/" id="nav-home" class="on">Cryptocurrencies</a><a href="/xbt" id="nav-xbt">XBT</a><a href="/decentralization">Decentralization</a><a href="/differences">Differences</a><a href="/how-it-works">How it works</a></nav>
+  <nav class="main"><a href="/" id="nav-home" class="on">Cryptocurrencies</a><a href="/xbt" id="nav-xbt">XBT</a><a href="/portfolio">Portfolio</a><a href="/categories">Categories</a><a href="/exchanges">Exchanges</a><a href="/decentralization">Decentralization</a><a href="/convert">Converter</a></nav>
   <div class="search"><input id="q" placeholder="Search coin" autocomplete="off"></div>
+  <select id="cur" class="cursel" aria-label="Currency" title="Show prices in"><option>USD</option></select>
   <button id="theme" class="themebtn" type="button"></button>
 </div></header>
 <main class="wrap" id="app"><div class="empty">Loading market data…</div></main>
 <footer><div class="wrap" id="foot"></div></footer>
 
 <script src="/chart.js"></script>
+<script>window.TC_NO_PICKER = true;</script>
+<script src="/site.js"></script>
 <script>
 const $ = (s, el = document) => el.querySelector(s);
 const LS = { get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
@@ -362,12 +374,27 @@ function volTitle(g) {
   return [`All trading in the last 24 hours on ${b.exchanges.length} exchanges${b.dex ? ' and decentralized exchanges (DEXs)' : ''}, each trade counted once:`, '',
     ...b.exchanges.map((e) => line(e.name, e.volume)), ...(b.dex ? [line('DEXs (DefiLlama)', b.dex)] : []), ...(b.xbt ? [line('XBT markets', b.xbt)] : [])].join('\n');
 }
+// Money is kept in US dollars everywhere and turned into the visitor's currency only when shown
+// (rates: S.fx, the European Central Bank's daily rates; the choice: localStorage truecap.cur, shared with site.js).
+const CUR_SYM = { USD: '$', EUR: '€', GBP: '£', JPY: '¥', CNY: 'CN¥', KRW: '₩', INR: '₹', BRL: 'R$', MXN: 'MX$', CAD: 'CA$', AUD: 'A$', NZD: 'NZ$', HKD: 'HK$', SGD: 'S$', CHF: 'CHF ', SEK: 'SEK ', PLN: 'zł ', TRY: '₺', ZAR: 'R ', THB: '฿', IDR: 'Rp ', PHP: '₱' };
+let CUR = LS.get('truecap.cur', 'USD');
+const curCode = () => (CUR !== 'USD' && S && S.fx && S.fx[CUR] ? CUR : 'USD');
+const curRate = () => (curCode() === 'USD' ? 1 : S.fx[CUR]);
+const curSym = () => CUR_SYM[curCode()] || curCode() + ' ';
 function usd(v, opts = {}) {
   if (v == null || !isFinite(v)) return '—';
+  v *= curRate();
   const a = Math.abs(v);
   let d = a >= 1000 ? 2 : a >= 1 ? 2 : a >= 0.01 ? 4 : 8;
-  if (opts.compact) return '$' + compact(v);
-  return '$' + v.toLocaleString('en-US', { minimumFractionDigits: Math.min(d, 2), maximumFractionDigits: d });
+  if (opts.compact) return curSym() + compact(v);
+  return curSym() + v.toLocaleString('en-US', { minimumFractionDigits: Math.min(d, 2), maximumFractionDigits: d });
+}
+function fillCur() {
+  const sel = $('#cur'); if (!sel || !S || !S.fx) return;
+  const list = ['USD', ...Object.keys(S.fx).sort()];
+  if (sel.options.length !== list.length) sel.innerHTML = list.map((c) => `<option value="${c}">${c}</option>`).join('');
+  sel.value = curCode();
+  sel.onchange = () => { CUR = sel.value; LS.set('truecap.cur', CUR); route(); };
 }
 function compact(v) {
   const a = Math.abs(v);
@@ -377,7 +404,7 @@ function compact(v) {
   if (a >= 1e3) return (v / 1e3).toFixed(2) + 'K';
   return v.toFixed(2);
 }
-const big = (v) => (v == null ? '—' : '$' + Math.round(v).toLocaleString('en-US'));
+const big = (v) => (v == null ? '—' : curSym() + Math.round(v * curRate()).toLocaleString('en-US'));
 const num = (v, d = 0) => (v == null ? '—' : v.toLocaleString('en-US', { maximumFractionDigits: d }));
 function pct(v) {
   if (v == null || !isFinite(v)) return '<span class="muted">—</span>';
@@ -414,6 +441,7 @@ function siteNameHtml(n) { // highlight a trailing "Cap" (True<Cap>) or what fol
 }
 function renderChrome() {
   const g = S.global;
+  fillCur();
   if (S.siteName) {
     $('#sitename').innerHTML = siteNameHtml(S.siteName);
     $('#sitelogo').textContent = S.siteName.charAt(0).toUpperCase();
@@ -427,7 +455,7 @@ function renderChrome() {
     <span>Dominance: <b>${esc(g.btcLabel || 'BTC')} ${g.btcDominance?.toFixed(1)}%</b> · <b>ETH ${g.ethDominance?.toFixed(1)}%</b> · <b>XBT ${g.xbtDominance?.toFixed(2)}%</b></span>
     <span style="margin-left:auto">Updated <b>${ago(S.updatedAt)}</b></span>`;
   const site = esc(S.siteName || 'TrueCap'), gv = S.global || {};
-  $('#foot').innerHTML = `${site} lists ${num(S.coins.length + (S.listedCount || 0))} coins by market cap. The top ${S.coins.length} get live prices blended from every exchange ${site} tracks, weighted by volume (instant trades from Kraken, Coinbase, Gate.io, Binance and Bybit, and the other exchanges' price lists every couple of minutes; exchanges with inflated volume are left out; otherwise CoinPaprika's or CoinMarketCap's, then CoinGecko's), with % changes and charts from ${site}'s own price history where it has one, and supply from ${site}'s own sources where it has them, otherwise the figure at least two of CoinGecko, CoinPaprika and CoinMarketCap agree on, checked against each token's total supply on its blockchain.${S.listedCount ? ` The others come from CoinPaprika's list of the top 2,000, priced by ${site} from the exchanges it reads where they trade them, with supply from CoinPaprika.` : ''} ${gv.volumeSource === 'TrueCap' ? `Total volume is ${site}'s own count across ${gv.volumeExchanges} exchanges plus DEXs; each coin's volume is ${site}'s own count (those exchanges plus decentralized-exchange pools from <a href="https://dexpaprika.com" target="_blank" rel="noopener">DexPaprika</a>, and the exchanges built into THORChain, Hyperliquid and Osmosis) where it covers the coin, otherwise the middle of CoinGecko's, CoinPaprika's and CoinMarketCap's figures.` : 'Volume comes from CoinGecko.'} XBT is computed from its exchanges and on-chain supply. <a href="/how-it-works"><u>How TrueCap works</u></a> · <a href="/developers"><u>Free API for developers</u></a>
+  $('#foot').innerHTML = `${site} lists ${num(S.coins.length + (S.listedCount || 0))} coins by market cap. The top ${S.coins.length} get live prices blended from every exchange ${site} tracks, weighted by volume (instant trades from Kraken, Coinbase, Gate.io, Binance and Bybit, and the other exchanges' price lists every couple of minutes; exchanges with inflated volume are left out; otherwise CoinPaprika's or CoinMarketCap's, then CoinGecko's), with % changes and charts from ${site}'s own price history where it has one, and supply from ${site}'s own sources where it has them, otherwise the figure at least two of CoinGecko, CoinPaprika and CoinMarketCap agree on, checked against each token's total supply on its blockchain.${S.listedCount ? ` The others come from CoinPaprika's list of the top 2,000, priced by ${site} from the exchanges it reads where they trade them, with supply from CoinPaprika.` : ''} ${gv.volumeSource === 'TrueCap' ? `Total volume is ${site}'s own count across ${gv.volumeExchanges} exchanges plus DEXs; each coin's volume is ${site}'s own count (those exchanges plus decentralized-exchange pools from <a href="https://dexpaprika.com" target="_blank" rel="noopener">DexPaprika</a>, and the exchanges built into THORChain, Hyperliquid and Osmosis) where it covers the coin, otherwise the middle of CoinGecko's, CoinPaprika's and CoinMarketCap's figures.` : 'Volume comes from CoinGecko.'} XBT is computed from its exchanges and on-chain supply. <a href="/how-it-works"><u>How TrueCap works</u></a> · <a href="/differences"><u>Where the big sites differ</u></a> · <a href="/portfolio"><u>Portfolio</u></a> · <a href="/categories"><u>Categories</u></a> · <a href="/exchanges"><u>Exchanges</u></a> · <a href="/convert"><u>Converter</u></a> · <a href="/developers"><u>Free API for developers</u></a>
     Market cap = price × supply. Prices are not financial advice. JSON: <a href="/api/v1/coins/markets"><u>/api/v1/coins/markets</u></a> · <a href="/api/xbt"><u>/api/xbt</u></a> · <a href="/api/v1/supply/xbt"><u>/api/v1/supply/xbt</u></a>`;
   const P = S.xbt && S.xbt.resources && S.xbt.resources.partner;
   if (P) $('#foot').insertAdjacentHTML('afterbegin', `<div class="foot-partner">More on XBT: news, guides, tools and data at <a href="${esc(P.url)}" target="_blank" rel="noopener"><b>${esc(P.name)}</b> ↗</a></div>`);
@@ -487,7 +515,7 @@ function renderMovers() {
     const old = before[r.dataset.id], c = S.coins.find((k) => k.id === r.dataset.id), now = r.querySelector('.mv-p');
     if (old && c && old !== now.textContent) {
       const was = Number(old.replace(/[^0-9.]/g, ''));
-      flash(now, c.current_price > was ? 'up' : 'down');
+      flash(now, c.current_price * curRate() > was ? 'up' : 'down');
     }
   });
 }
@@ -549,7 +577,7 @@ function renderList() {
       <div class="card"><div class="k">${esc(g.btcLabel || 'BTC')} Dominance</div><div class="v">${g.btcDominance?.toFixed(2)}%</div><div class="s muted">ETH ${g.ethDominance?.toFixed(2)}%</div></div>
       <a class="card" id="xbtcard" href="/xbt" style="border-color:var(--accent)"><div class="k">XBT</div><div class="v">${usd(x.current_price)}</div><div class="s">Cap ${usd(x.market_cap, { compact: true })} · rank #${x.rank}</div></a>
     </div>
-    ${view === 'all' && !query ? moversHtml() : ''}
+    ${view === 'all' && !query ? moversHtml() + trendHtml() : ''}
     <div class="views">
       <button data-view="all" class="${view === 'all' ? 'on' : ''}">All coins</button>
       <button data-view="watch" class="${view === 'watch' ? 'on' : ''}">★ Watchlist <span class="cnt" id="wcount">${watch.size}</span></button>
@@ -739,6 +767,7 @@ async function renderXbt() {
         <div class="dname">${avatar(c)} ${esc(c.name)} <small>${esc(c.symbol.toUpperCase())}</small> <span class="tag ghost">#${X.rank}</span> ${starBtn(c.id, true)}</div>
         <div class="dprice"><span id="dprice" data-id="${esc(c.id)}">${usd(c.current_price)}</span>${liveBadge(c.id)}</div>
         <div><span id="dchg">${pct(c.price_change_percentage_24h_in_currency)}</span> <span class="muted" style="color:var(--muted)">(24h)</span></div>
+        ${coinActions(c)}
         <div class="stats">
           <div class="card"><div class="k">Market cap</div><div class="v" id="dcap">${big(c.market_cap)}</div><div class="s" style="color:var(--muted)">price × ${sp.marketCapSupply === 'max' ? 'max' : 'total mined'} supply</div></div>
           <div class="card"><div class="k">Fully diluted (21M)</div><div class="v">${big(c.fully_diluted_valuation)}</div></div>
@@ -788,6 +817,7 @@ async function renderXbt() {
     key: 'xbt', hasVolume: true, timeframe: '1h', timeframes: CANDLE_SIZES,
     load: (tf) => loadCandles(c.id, tf),
   });
+  fillCats(c); chartCurNote();
   if (!DEC) fillDec(c); else decHistory(c.id);
   syncLive();
 }
@@ -849,6 +879,27 @@ const fmtDate = (iso) => {
   return new Date(iso).toLocaleDateString([], { year: 'numeric', month: 'short', day: 'numeric', ...(dayOnly ? { timeZone: 'UTC' } : {}) });
 };
 const LINK_NAMES = { twitter: 'X (Twitter)', x: 'X (Twitter)', reddit: 'Reddit', source_code: 'Source code', github: 'GitHub', telegram: 'Telegram', discord: 'Discord', whitepaper: 'Whitepaper', docs: 'Docs' };
+// Portfolio, alert and converter links under a coin's price, and its categories (filled in after loading).
+function coinActions(c) {
+  const id = c.isXbt ? 'xbt' : c.id;
+  return `<div class="coinact"><a href="/portfolio?add=${encodeURIComponent(id)}">＋ Add to portfolio</a><a href="/portfolio?alert=${encodeURIComponent(id)}#alerts">🔔 Price alert</a><a href="/convert/${encodeURIComponent(id)}-to-${curCode().toLowerCase()}">⇄ Convert</a></div><div class="chips" id="cats" data-id="${esc(c.id)}"></div>`;
+}
+function fillCats(c) {
+  fetch('/api/coin-categories/' + encodeURIComponent(c.id)).then((r) => r.json()).then((list) => {
+    const el = $('#cats'); if (!el || el.dataset.id !== c.id || !Array.isArray(list)) return;
+    el.innerHTML = list.map((k) => `<a href="/category/${esc(k.slug)}">${esc(k.name)}</a>`).join('');
+  }).catch(() => {});
+}
+// Trending (trading surges), most viewed and newly listed coins (server: trending()).
+function trendHtml() {
+  const t = S.trend; if (!t) return '';
+  const row = (c, right) => `<div class="mv-row" data-id="${esc(c.id)}" data-href="${esc(c.path)}"><a class="mv-name rowlink" href="${esc(c.path)}">${avatar({ ...c, id: c.id, symbol: c.symbol || '' })}<span class="nm1">${esc(c.name)}</span> <small>${esc(c.symbol)}</small></a><span class="mv-p">${usd(c.price)}</span><span class="mv-c">${right}</span></div>`;
+  const cards = [];
+  if (t.surging && t.surging.length) cards.push(`<div class="card mv"><div class="k" title="Trading volume today compared with the coin's average over the previous days">🔥 Trading surges</div>${t.surging.map((c) => row(c, `<span class="up">${c.vsAverage}× usual</span>`)).join('')}</div>`);
+  if (t.viewed && t.viewed.length) cards.push(`<div class="card mv"><div class="k" title="Coin pages with the most different visitors on ${esc(S.siteName || 'TrueCap')} today and yesterday">👀 Most viewed</div>${t.viewed.map((c) => row(c, pct(c.change24h))).join('')}</div>`);
+  if (t.newly && t.newly.length) cards.push(`<div class="card mv"><div class="k" title="Coins that joined ${esc(S.siteName || 'TrueCap')}'s list in the last 30 days">🆕 Newly listed</div>${t.newly.map((c) => row(c, `<small class="muted">${new Date(c.listedAt).toLocaleDateString([], { month: 'short', day: 'numeric' })}</small>`)).join('')}</div>`);
+  return cards.length ? `<div class="trend">${cards.join('')}</div>` : '';
+}
 function renderCoin(id) {
   const c = findCoin(id);
   if (!c) {
@@ -866,6 +917,7 @@ function renderCoin(id) {
     <div class="dgrid"><div>
       <div class="dname">${avatar(c)} ${esc(c.name)} <small>${esc(c.symbol.toUpperCase())}</small> <span class="tag ghost">${c.rank ? '#' + c.rank : c.unlisted ? 'Not listed' : 'Tokenized asset'}</span> ${starBtn(c.id, true)}</div>
       <div class="dprice"><span id="dprice" data-id="${esc(c.id)}">${usd(c.current_price)}</span>${liveBadge(c.id)}</div><div><span id="dchg">${pct(c.price_change_percentage_24h_in_currency)}</span> <span style="color:var(--muted)">(24h)</span></div>
+      ${coinActions(c)}
       <div class="stats">
         <div class="card"><div class="k">Market cap</div><div class="v" id="dcap">${big(c.market_cap)}</div></div>
         <div class="card"><div class="k">Fully diluted</div><div class="v">${big(c.fully_diluted_valuation)}</div></div>
@@ -877,6 +929,7 @@ function renderCoin(id) {
       </div>
       ${isListed ? `<p style="color:var(--muted);font-size:12px;margin:8px 2px 0">${c.priceSource === 'TrueCap' ? `Price: ${esc(S.siteName || 'TrueCap')}'s average across the exchanges it reads (updated every 2 minutes).` : 'Price: CoinPaprika\'s (updated every 10 minutes).'} Market cap, supply and volume: CoinPaprika.</p>` : ''}
       ${c.unlisted ? `<p class="note" style="border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:12px 0 0">Not listed on ${esc(S.siteName || 'TrueCap')}: it ${esc((c.unlistedReasons || []).join(', and it '))}. Its figures are still shown here. <a href="/how-it-works#listing"><u>How TrueCap lists coins</u></a></p>` : ''}
+      ${!c.unlisted && c.venueWarning ? `<p class="note" style="border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:12px 0 0">⚠ ${esc(c.venueWarning)}. <a href="/how-it-works#listing"><u>How TrueCap lists coins</u></a></p>` : ''}
       ${!isListed && !c.isXbt ? `<p style="color:var(--muted);font-size:12px;margin:8px 2px 0">${srcLine(c)}</p>` : ''}
       ${c.supplySource === 'TrueCap' ? `<p style="color:var(--muted);font-size:12px;margin:8px 2px 0">Circulating supply is ${esc(S.siteName || 'TrueCap')}'s own figure, from ${esc(c.ownSupplySource)}${c.cgCirculating ? ` (CoinGecko's: ${num(c.cgCirculating)})` : ''}.</p>` : ''}
       <div id="extra"><div class="note" style="color:var(--muted)">Loading more details…</div></div>
@@ -892,9 +945,12 @@ function renderCoin(id) {
     load: (tf) => loadCandles(c.id, tf),
   });
   loadCoinDetail(c);
+  fillCats(c); chartCurNote();
   if (!DEC) fillDec(c); else decHistory(c.id);
   syncLive();
 }
+// Charts are drawn in US dollars; say so when another currency is chosen.
+function chartCurNote() { const el = $('#xchart'); if (el && curCode() !== 'USD') el.insertAdjacentHTML('beforebegin', `<p style="color:var(--muted);font-size:12px;margin:6px 0">Chart in US dollars.</p>`); }
 async function loadCoinDetail(c) {
   const id = c.id;
   let d;
