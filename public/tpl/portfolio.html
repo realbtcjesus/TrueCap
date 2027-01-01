@@ -1,0 +1,134 @@
+<h1>Portfolio</h1>
+<p class="lead">Track what you hold, at TrueCap's prices. Your holdings and alerts stay in this browser only: nothing is sent to TrueCap, and there's no account. Use <b>Back up</b> to save a copy or move it to another device.</p>
+
+<div class="cards" id="totals">
+  <div class="card"><div class="muted">Total value</div><b id="t-val">—</b></div>
+  <div class="card"><div class="muted">Change in 24h</div><b id="t-24h">—</b></div>
+  <div class="card"><div class="muted">Profit / loss</div><b id="t-pl">—</b><small class="muted" id="t-pl-note"></small></div>
+</div>
+
+<div class="box" id="addbox">
+  <b>Add a holding</b>
+  <form id="addform" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px">
+    <input class="f" id="f-coin" list="coinlist" placeholder="Coin (name or ticker)" autocomplete="off" style="min-width:210px" required>
+    <datalist id="coinlist"></datalist>
+    <input class="f" id="f-amt" type="number" step="any" min="0" placeholder="Amount" style="width:130px" required>
+    <input class="f" id="f-cost" type="number" step="any" min="0" placeholder="Total paid (optional)" style="width:170px">
+    <span class="muted" id="f-cur" style="font-size:13px"></span>
+    <button class="btn pri" type="submit">Add</button>
+  </form>
+  <p class="muted" style="font-size:13px;margin:8px 0 0">"Total paid" is what the whole amount cost you, in the currency shown. Add the same coin again for each purchase.</p>
+</div>
+
+<div class="tw"><table id="ptable"><thead><tr><th class="l">Coin</th><th>Price</th><th>24h</th><th>Holdings</th><th>Value</th><th>Share</th><th>Paid</th><th>Profit / loss</th><th></th></tr></thead><tbody><tr><td colspan="9" class="l muted">Loading…</td></tr></tbody></table></div>
+<p style="margin-top:12px"><button class="btn" id="b-export">Back up</button> <label class="btn" style="cursor:pointer">Restore<input type="file" id="b-import" accept="application/json" hidden></label> <button class="btn" id="b-clear">Clear all</button></p>
+
+<h2 id="alerts">Price alerts</h2>
+<p class="muted">TrueCap checks your alerts every minute while any TrueCap page is open in this browser, and shows a notification when a coin crosses your price. (Alerts that work with the site closed, by email or phone, may come later.)</p>
+<div class="box">
+  <form id="alertform" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+    <input class="f" id="a-coin" list="coinlist" placeholder="Coin" autocomplete="off" style="min-width:210px" required>
+    <select class="f" id="a-dir"><option value="above">rises above</option><option value="below">falls below</option></select>
+    <input class="f" id="a-price" type="number" step="any" min="0" placeholder="Price" style="width:140px" required>
+    <span class="muted" id="a-cur" style="font-size:13px"></span>
+    <button class="btn pri" type="submit">Set alert</button>
+    <button class="btn" type="button" id="a-notify">Allow notifications</button>
+  </form>
+  <p class="muted" id="a-now" style="font-size:13px;margin:8px 0 0"></p>
+</div>
+<div class="tw"><table id="atable"><thead><tr><th class="l">Coin</th><th class="l">Alert</th><th>Price now</th><th class="l">Status</th><th></th></tr></thead><tbody></tbody></table></div>
+<!--SPLIT-->
+<script>
+(function () {
+  const { LS } = TC;
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const $ = (s) => document.querySelector(s);
+  let COINS = [], byId = {}, prices = {};
+  let H = LS.get('truecap.portfolio', []); // [{ id, amount, costUsd|null, at }]
+  const save = () => LS.set('truecap.portfolio', H);
+  const label = (c) => `${c.name} (${c.symbol})`;
+  function findCoin(text) {
+    const t = String(text || '').trim().toLowerCase(); if (!t) return null;
+    return COINS.find((c) => label(c).toLowerCase() === t) || COINS.find((c) => c.symbol.toLowerCase() === t) || COINS.find((c) => c.name.toLowerCase() === t) || COINS.find((c) => c.id === t) || null;
+  }
+  const pctH = (v) => v == null ? '<span class="muted">—</span>' : `<span class="${v >= 0 ? 'up' : 'down'}">${v >= 0 ? '+' : ''}${v.toFixed(2)}%</span>`;
+  const signed = (usd) => usd == null ? '—' : `<span class="${usd >= 0 ? 'up' : 'down'}">${usd >= 0 ? '+' : '−'}${TC.money(Math.abs(usd))}</span>`;
+  function curLabels() { const c = TC.code(); $('#f-cur').textContent = c; $('#a-cur').textContent = c; }
+
+  function render() {
+    curLabels();
+    const agg = {};
+    for (const h of H) { const a = agg[h.id] || (agg[h.id] = { id: h.id, amount: 0, cost: 0, costKnown: true }); a.amount += h.amount; if (h.costUsd == null) a.costKnown = false; else a.cost += h.costUsd; }
+    const rows = Object.values(agg).map((a) => { const c = byId[a.id] || { id: a.id, name: a.id, symbol: '' }; const p = c.price_usd; return { ...a, c, value: p != null ? p * a.amount : null, prev: p != null && c.change_24h_pct != null ? (p / (1 + c.change_24h_pct / 100)) * a.amount : null }; })
+      .sort((x, y) => (y.value || 0) - (x.value || 0));
+    const total = rows.reduce((t, r) => t + (r.value || 0), 0), prev = rows.reduce((t, r) => t + (r.prev ?? r.value ?? 0), 0);
+    const withCost = rows.filter((r) => r.costKnown && r.value != null), cost = withCost.reduce((t, r) => t + r.cost, 0), valC = withCost.reduce((t, r) => t + r.value, 0);
+    $('#t-val').textContent = TC.money(total);
+    $('#t-24h').innerHTML = rows.length ? `${signed(total - prev)} ${pctH(prev ? ((total - prev) / prev) * 100 : null)}` : '—';
+    $('#t-pl').innerHTML = withCost.length ? `${signed(valC - cost)} ${pctH(cost ? ((valC - cost) / cost) * 100 : null)}` : '—';
+    $('#t-pl-note').textContent = withCost.length < rows.length ? ` (only holdings with "Total paid")` : '';
+    const tb = $('#ptable tbody');
+    tb.innerHTML = rows.length ? rows.map((r) => `<tr><td class="l"><a href="${r.c.url ? r.c.url.replace(/^https?:\/\/[^/]+/, '') : '#'}"><b>${esc(r.c.name)}</b> <small>${esc(r.c.symbol)}</small></a></td>
+      <td>${TC.money(r.c.price_usd)}</td><td>${pctH(r.c.change_24h_pct)}</td><td>${r.amount.toLocaleString('en-US', { maximumFractionDigits: 8 })}</td><td><b>${TC.money(r.value)}</b></td>
+      <td>${total && r.value != null ? ((r.value / total) * 100).toFixed(1) + '%' : '—'}</td><td>${r.costKnown ? TC.money(r.cost) : '—'}</td><td>${r.costKnown && r.value != null ? signed(r.value - r.cost) : '—'}</td>
+      <td><button class="btn" data-del="${esc(r.id)}" title="Remove this coin" style="padding:3px 8px">×</button></td></tr>`).join('')
+      : `<tr><td colspan="9" class="l muted">Nothing here yet. Add a coin above.</td></tr>`;
+    tb.querySelectorAll('[data-del]').forEach((b) => b.onclick = () => { if (!confirm('Remove all of this coin from your portfolio?')) return; H = H.filter((h) => h.id !== b.dataset.del); save(); render(); });
+    renderAlerts();
+  }
+  function renderAlerts() {
+    const list = TC.alerts(), tb = $('#atable tbody');
+    tb.innerHTML = list.length ? list.map((a, i) => `<tr><td class="l"><b>${esc(a.name)}</b> <small>${esc(a.symbol)}</small></td><td class="l">${a.dir === 'above' ? 'Rises above' : 'Falls below'} ${TC.money(a.price)}</td>
+      <td>${TC.money(byId[a.id] ? byId[a.id].price_usd : null)}</td><td class="l">${a.fired ? `<span class="up">Reached</span> <small class="muted">${new Date(a.fired).toLocaleString()}</small>` : 'Waiting'}</td>
+      <td><button class="btn" data-adel="${i}" style="padding:3px 8px" title="Delete">×</button></td></tr>`).join('') : `<tr><td colspan="5" class="l muted">No alerts yet.</td></tr>`;
+    tb.querySelectorAll('[data-adel]').forEach((b) => b.onclick = () => { const l = TC.alerts(); l.splice(+b.dataset.adel, 1); TC.saveAlerts(l); renderAlerts(); });
+    const n = $('#a-notify');
+    if (!('Notification' in window)) n.hidden = true; else if (Notification.permission === 'granted') { n.textContent = 'Notifications on'; n.disabled = true; }
+  }
+  async function loadPrices() {
+    try {
+      const j = await fetch('/api/v1/coins?limit=1000').then((r) => r.json());
+      COINS = j.data || []; byId = Object.fromEntries(COINS.map((c) => [c.id, c]));
+      $('#coinlist').innerHTML = COINS.map((c) => `<option value="${esc(label(c))}">`).join('');
+    } catch { /* keep the last prices */ }
+    render();
+  }
+  $('#addform').onsubmit = (e) => {
+    e.preventDefault();
+    const c = findCoin($('#f-coin').value); if (!c) { alert('Pick a coin from the list.'); return; }
+    const amt = Number($('#f-amt').value); if (!(amt > 0)) return;
+    const paid = $('#f-cost').value === '' ? null : Number($('#f-cost').value) / TC.rate();
+    H.push({ id: c.id, amount: amt, costUsd: paid, at: Date.now() }); save();
+    e.target.reset(); render();
+  };
+  $('#alertform').onsubmit = (e) => {
+    e.preventDefault();
+    const c = findCoin($('#a-coin').value); if (!c) { alert('Pick a coin from the list.'); return; }
+    const p = Number($('#a-price').value) / TC.rate(); if (!(p > 0)) return;
+    const l = TC.alerts(); l.push({ id: c.id, name: c.name, symbol: c.symbol, dir: $('#a-dir').value, price: p, made: Date.now() }); TC.saveAlerts(l);
+    e.target.reset(); renderAlerts();
+    if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission().then(renderAlerts);
+  };
+  $('#a-coin').oninput = () => { const c = findCoin($('#a-coin').value); $('#a-now').textContent = c ? `${c.name} is at ${TC.money(c.price_usd)} now.` : ''; };
+  $('#a-notify').onclick = () => Notification.requestPermission().then(renderAlerts);
+  $('#b-export').onclick = () => {
+    const blob = new Blob([JSON.stringify({ truecap: 1, portfolio: H, alerts: TC.alerts() }, null, 1)], { type: 'application/json' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'truecap-portfolio.json'; a.click();
+  };
+  $('#b-import').onchange = async (e) => {
+    try { const j = JSON.parse(await e.target.files[0].text()); if (!Array.isArray(j.portfolio)) throw 0; if (!confirm('Replace this portfolio with the backup?')) return; H = j.portfolio.filter((h) => h && h.id && h.amount > 0); save(); if (Array.isArray(j.alerts)) TC.saveAlerts(j.alerts); render(); }
+    catch { alert("That file isn't a TrueCap backup."); }
+  };
+  $('#b-clear').onclick = () => { if (confirm('Delete your whole portfolio from this browser?')) { H = []; save(); render(); } };
+  document.addEventListener('tc:cur', render);
+  document.addEventListener('tc:alerts', renderAlerts);
+  // Links from coin pages: /portfolio?add=<id> and /portfolio?alert=<id>#alerts
+  const q = new URLSearchParams(location.search);
+  TC.loadFx().then(loadPrices).then(() => {
+    const add = q.get('add') && byId[q.get('add')], al = q.get('alert') && byId[q.get('alert')];
+    if (add) { $('#f-coin').value = label(add); $('#f-amt').focus(); }
+    if (al) { $('#a-coin').value = label(al); $('#a-coin').oninput(); $('#a-price').focus(); }
+  });
+  setInterval(loadPrices, 60e3);
+})();
+</script>
