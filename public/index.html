@@ -890,14 +890,13 @@ function fillCats(c) {
     el.innerHTML = list.map((k) => `<a href="/category/${esc(k.slug)}">${esc(k.name)}</a>`).join('');
   }).catch(() => {});
 }
-// Trending (trading surges), most viewed and newly listed coins (server: trending()).
+// Trending (trading surges) and most viewed coins (server: trending()).
 function trendHtml() {
   const t = S.trend; if (!t) return '';
   const row = (c, right) => `<div class="mv-row" data-id="${esc(c.id)}" data-href="${esc(c.path)}"><a class="mv-name rowlink" href="${esc(c.path)}">${avatar({ ...c, id: c.id, symbol: c.symbol || '' })}<span class="nm1">${esc(c.name)}</span> <small>${esc(c.symbol)}</small></a><span class="mv-p">${usd(c.price)}</span><span class="mv-c">${right}</span></div>`;
   const cards = [];
   if (t.surging && t.surging.length) cards.push(`<div class="card mv"><div class="k" title="Trading volume today compared with the coin's average over the previous days">🔥 Trading surges</div>${t.surging.map((c) => row(c, `<span class="up">${c.vsAverage}× usual</span>`)).join('')}</div>`);
   if (t.viewed && t.viewed.length) cards.push(`<div class="card mv"><div class="k" title="Coin pages with the most different visitors on ${esc(S.siteName || 'TrueCap')} today and yesterday">👀 Most viewed</div>${t.viewed.map((c) => row(c, pct(c.change24h))).join('')}</div>`);
-  if (t.newly && t.newly.length) cards.push(`<div class="card mv"><div class="k" title="Coins that joined ${esc(S.siteName || 'TrueCap')}'s list in the last 30 days">🆕 Newly listed</div>${t.newly.map((c) => row(c, `<small class="muted">${new Date(c.listedAt).toLocaleDateString([], { month: 'short', day: 'numeric' })}</small>`)).join('')}</div>`);
   return cards.length ? `<div class="trend">${cards.join('')}</div>` : '';
 }
 function renderCoin(id) {
