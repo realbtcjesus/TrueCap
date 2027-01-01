@@ -257,7 +257,7 @@ td.c-star,th.c-star{width:28px;padding-right:0}
 <div class="ticker"><div class="wrap" id="ticker">Loading…</div></div>
 <header class="top"><div class="wrap">
   <a class="logo" href="/"><i id="sitelogo">T</i><b id="sitename">True<span>Cap</span></b></a>
-  <nav class="main"><a href="/" id="nav-home" class="on">Cryptocurrencies</a><a href="/xbt" id="nav-xbt">XBT</a><a href="/differences">Differences</a><a href="/how-it-works">How it works</a></nav>
+  <nav class="main"><a href="/" id="nav-home" class="on">Cryptocurrencies</a><a href="/xbt" id="nav-xbt">XBT</a><a href="/decentralization">Decentralization</a><a href="/differences">Differences</a><a href="/how-it-works">How it works</a></nav>
   <div class="search"><input id="q" placeholder="Search coin" autocomplete="off"></div>
   <button id="theme" class="themebtn" type="button"></button>
 </div></header>
@@ -427,7 +427,7 @@ function renderChrome() {
     <span>Dominance: <b>${esc(g.btcLabel || 'BTC')} ${g.btcDominance?.toFixed(1)}%</b> · <b>ETH ${g.ethDominance?.toFixed(1)}%</b> · <b>XBT ${g.xbtDominance?.toFixed(2)}%</b></span>
     <span style="margin-left:auto">Updated <b>${ago(S.updatedAt)}</b></span>`;
   const site = esc(S.siteName || 'TrueCap'), gv = S.global || {};
-  $('#foot').innerHTML = `${site} lists ${num(S.coins.length + (S.listedCount || 0))} coins by market cap. The top ${S.coins.length} get live prices from Kraken, Coinbase, Gate.io, Binance and Bybit trades where those exchanges list them (otherwise ${site}'s average from the price lists of the exchanges it reads, then CoinPaprika's or CoinMarketCap's, then CoinGecko's), with % changes and charts from ${site}'s own price history where it has one, and supply from ${site}'s own sources where it has them, otherwise the figure at least two of CoinGecko, CoinPaprika and CoinMarketCap agree on, checked against each token's total supply on its blockchain.${S.listedCount ? ` The others come from CoinPaprika's list of the top 2,000, priced by ${site} from the exchanges it reads where they trade them, with supply from CoinPaprika.` : ''} ${gv.volumeSource === 'TrueCap' ? `Total volume is ${site}'s own count across ${gv.volumeExchanges} exchanges plus DEXs; each coin's volume is ${site}'s own count (those exchanges plus decentralized-exchange pools, from <a href="https://dexpaprika.com" target="_blank" rel="noopener">DexPaprika</a>) where it covers the coin, otherwise the middle of CoinGecko's, CoinPaprika's and CoinMarketCap's figures.` : 'Volume comes from CoinGecko.'} XBT is computed from its exchanges and on-chain supply. <a href="/how-it-works"><u>How TrueCap works</u></a>
+  $('#foot').innerHTML = `${site} lists ${num(S.coins.length + (S.listedCount || 0))} coins by market cap. The top ${S.coins.length} get live prices blended from every exchange ${site} tracks, weighted by volume (instant trades from Kraken, Coinbase, Gate.io, Binance and Bybit, and the other exchanges' price lists every couple of minutes; exchanges with inflated volume are left out; otherwise CoinPaprika's or CoinMarketCap's, then CoinGecko's), with % changes and charts from ${site}'s own price history where it has one, and supply from ${site}'s own sources where it has them, otherwise the figure at least two of CoinGecko, CoinPaprika and CoinMarketCap agree on, checked against each token's total supply on its blockchain.${S.listedCount ? ` The others come from CoinPaprika's list of the top 2,000, priced by ${site} from the exchanges it reads where they trade them, with supply from CoinPaprika.` : ''} ${gv.volumeSource === 'TrueCap' ? `Total volume is ${site}'s own count across ${gv.volumeExchanges} exchanges plus DEXs; each coin's volume is ${site}'s own count (those exchanges plus decentralized-exchange pools from <a href="https://dexpaprika.com" target="_blank" rel="noopener">DexPaprika</a>, and the exchanges built into THORChain, Hyperliquid and Osmosis) where it covers the coin, otherwise the middle of CoinGecko's, CoinPaprika's and CoinMarketCap's figures.` : 'Volume comes from CoinGecko.'} XBT is computed from its exchanges and on-chain supply. <a href="/how-it-works"><u>How TrueCap works</u></a>
     Market cap = price × supply. Prices are not financial advice. JSON: <a href="/api/v1/coins/markets"><u>/api/v1/coins/markets</u></a> · <a href="/api/xbt"><u>/api/xbt</u></a> · <a href="/api/v1/supply/xbt"><u>/api/v1/supply/xbt</u></a>`;
   const P = S.xbt && S.xbt.resources && S.xbt.resources.partner;
   if (P) $('#foot').insertAdjacentHTML('afterbegin', `<div class="foot-partner">More on XBT: news, guides, tools and data at <a href="${esc(P.url)}" target="_blank" rel="noopener"><b>${esc(P.name)}</b> ↗</a></div>`);
@@ -455,7 +455,7 @@ function autoTok(c) {
   else if (powers.length) control = `An admin can ${list}`;
   else control = a.roles ? 'No mint, freeze, pause or upgrade functions found, but the contract has admin roles' : 'No mint, freeze, pause or upgrade functions found in the contract';
   const note = `Read automatically from the token's contract on ${a.chain}${when ? ' on ' + when : ''}.${a.otherChains ? ` Copies on ${a.otherChains} other blockchain${a.otherChains === 1 ? '' : 's'} may have different controls.` : ''} Automatic checks look for the standard function names, so a control with an unusual name can be missed.`;
-  const link = { Ethereum: 'https://etherscan.io/token/', 'BNB Chain': 'https://bscscan.com/token/', Base: 'https://basescan.org/token/', Arbitrum: 'https://arbiscan.io/token/', Polygon: 'https://polygonscan.com/token/', Avalanche: 'https://snowtrace.io/token/', 'OP Mainnet': 'https://optimistic.etherscan.io/token/', Solana: 'https://solscan.io/token/' }[a.chain];
+  const link = { Ethereum: 'https://etherscan.io/token/', 'BNB Chain': 'https://bscscan.com/token/', Base: 'https://basescan.org/token/', Arbitrum: 'https://arbiscan.io/token/', Polygon: 'https://polygonscan.com/token/', Avalanche: 'https://snowtrace.io/token/', 'OP Mainnet': 'https://optimistic.etherscan.io/token/', Solana: 'https://solscan.io/token/', Tron: 'https://tronscan.org/#/token20/' }[a.chain];
   return { auto: true, control, note, sources: link && a.address ? [['The contract on ' + a.chain, link + a.address]] : [] };
 }
 function loadDec() {
@@ -660,6 +660,25 @@ function openFix(topic) {
     } catch (x) { err.textContent = x.message; err.hidden = false; btn.disabled = false; btn.textContent = 'Send'; }
   };
 }
+// "Add this badge to your site": shows the badge and the code to paste.
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-embed]'); if (!b) return;
+  e.preventDefault();
+  const id = b.dataset.embed, base = location.origin, c = findCoin(id) || { name: id };
+  const code = `<a href="${base}/coin/${id}"><img src="${base}/badge/${id}.svg" alt="${c.name} decentralization score on TrueCap"></a>`;
+  const md = `[![${c.name} decentralization score](${base}/badge/${id}.svg)](${base}/coin/${id})`;
+  const widget = `<iframe src="${base}/widget/${id}" width="360" height="130" style="border:0" title="${c.name} price on TrueCap"></iframe>`;
+  const bg = document.createElement('div'); bg.className = 'fixbg';
+  bg.innerHTML = `<div class="fixbox" role="dialog" aria-modal="true"><h3>Add this to your site</h3><p class="k">Free to use. The badge and widget update by themselves.</p>
+    <p><img src="/badge/${esc(id)}.svg" alt=""></p>
+    <label>Badge (HTML)</label><textarea readonly rows="3">${esc(code)}</textarea>
+    <label>Badge (Markdown, for GitHub)</label><textarea readonly rows="2">${esc(md)}</textarea>
+    <label>Live price widget (HTML)</label><textarea readonly rows="2">${esc(widget)}</textarea>
+    <div class="row"><button type="button" class="go">Close</button></div></div>`;
+  document.body.appendChild(bg);
+  bg.querySelectorAll('textarea').forEach((t) => t.addEventListener('focus', () => t.select()));
+  bg.querySelector('.go').onclick = () => bg.remove(); bg.addEventListener('click', (ev) => { if (ev.target === bg) bg.remove(); });
+});
 document.addEventListener('click', (e) => { const b = e.target.closest('[data-fix]'); if (b) { e.preventDefault(); openFix(b.dataset.fix); } });
 function decHtml(c) {
   if (!DEC) return '<div id="dec"></div>';
@@ -679,14 +698,26 @@ function decHtml(c) {
   return `<div id="dec" class="dec">
     <h3>Decentralization <span><span class="tot">${d.total}</span><span style="color:var(--muted);font-weight:500"> / 100</span></span></h3>
     <p style="margin:0 0 2px;font-weight:600">${place === 1 ? 'Highest' : '#' + place} of ${n} coins scored so far</p>
-    <p style="margin:0 0 6px;color:var(--muted);font-size:12px">How hard it is for any one group to control this coin. Information only: it doesn't affect whether a coin is listed. Researched ${fmtDate(d.checked || DEC.asOf)}${d.devRepos ? '; the developer count updates itself every month' : ''}.</p>
+    <p style="margin:0 0 6px;color:var(--muted);font-size:12px">How hard it is for any one group to control this coin. Information only: it doesn't affect whether a coin is listed. Researched ${fmtDate(d.checked || DEC.asOf)}${d.devRepos ? '; the developer count updates itself every month' : ''}.</p><div class="dechist" data-id="${esc(c.id)}"></div>
     ${order.map((k) => `<div class="dec-row"><div class="dec-top"><span>${esc(DEC.labels[k])} <small>(${DEC.weights[k]}%)</small></span><span style="text-align:right">${d.scores[k]}</span></div>
       <div class="dec-bar"><i style="width:${d.scores[k]}%"></i></div><p>${esc(d.notes[k])}</p></div>`).join('')}
     <details style="margin-top:8px"><summary style="cursor:pointer;font-size:12px"><u>Sources</u></summary><ul>${srcs.map(([t, u]) => `<li><a href="${esc(u)}" target="_blank" rel="noopener"><u>${esc(t)}</u></a> <span style="color:var(--muted)">${esc(host(u))}</span></li>`).join('')}</ul></details>
-    <p style="margin:8px 0 0;font-size:12px"><a href="/how-it-works#decentralization"><u>How the score works</u></a> · <button class="linkbtn" data-fix="Decentralization score">Suggest a correction</button> · <a href="/?sort=dec" onclick="sortKey='dec';sortDir=-1;page=1;view='all';go('/');return false"><u>Compare all scored coins</u></a></p>
+    <p style="margin:8px 0 0;font-size:12px"><a href="/how-it-works#decentralization"><u>How the score works</u></a> · <button class="linkbtn" data-fix="Decentralization score">Suggest a correction</button> · <button class="linkbtn" data-embed="${esc(c.id)}">Add this badge to your site</button> · <a href="/?sort=dec" onclick="sortKey='dec';sortDir=-1;page=1;view='all';go('/');return false"><u>Compare all scored coins</u></a></p>
   </div>`;
 }
-function fillDec(c) { loadDec().then(() => { const el = $('#dec'); if (el && pageKeyMatches(c)) el.outerHTML = decHtml(c); }); }
+function fillDec(c) { loadDec().then(() => { const el = $('#dec'); if (el && pageKeyMatches(c)) { el.outerHTML = decHtml(c); decHistory(c.id); } }); }
+// The score over time (recorded daily since Dec 31, 2026): a small line once there are two or more days.
+async function decHistory(id) {
+  const box = document.querySelector('.dechist[data-id="' + CSS.escape(id) + '"]'); if (!box) return;
+  let h; try { h = await fetch('/api/decentralization/history?id=' + encodeURIComponent(id)).then((r) => r.json()); } catch { return; }
+  const pts = (h.points || []);
+  const uniq = new Set(pts.map((p) => p[1]));
+  if (pts.length < 2) return;
+  if (uniq.size < 2) { box.innerHTML = `<p style="margin:0 0 6px;color:var(--muted);font-size:12px">Unchanged at ${pts[0][1]} since ${esc(fmtDate(pts[0][0]))}.</p>`; return; }
+  const W = 260, H = 44, lo = Math.min(...pts.map((p) => p[1])) - 2, hi = Math.max(...pts.map((p) => p[1])) + 2;
+  const xy = pts.map((p, i) => [i / (pts.length - 1) * W, H - (p[1] - lo) / (hi - lo) * H]);
+  box.innerHTML = `<div style="margin:0 0 8px;font-size:12px;color:var(--muted)">Score since ${esc(fmtDate(pts[0][0]))}: ${pts[0][1]} → <b style="color:var(--fg)">${pts[pts.length - 1][1]}</b><br><svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="display:block;margin-top:4px"><polyline fill="none" stroke="var(--fg)" stroke-width="1.5" points="${xy.map((q) => q.map((n) => n.toFixed(1)).join(',')).join(' ')}"/></svg></div>`;
+}
 const pageKeyMatches = (c) => { const h = pageKey(); return c.isXbt ? h === 'xbt' : h === 'coin-' + c.id; };
 
 // ---------- XBT detail ----------
@@ -756,7 +787,7 @@ async function renderXbt() {
     key: 'xbt', hasVolume: true, timeframe: '1h', timeframes: CANDLE_SIZES,
     load: (tf) => loadCandles(c.id, tf),
   });
-  if (!DEC) fillDec(c);
+  if (!DEC) fillDec(c); else decHistory(c.id);
   syncLive();
 }
 
@@ -860,7 +891,7 @@ function renderCoin(id) {
     load: (tf) => loadCandles(c.id, tf),
   });
   loadCoinDetail(c);
-  if (!DEC) fillDec(c);
+  if (!DEC) fillDec(c); else decHistory(c.id);
   syncLive();
 }
 async function loadCoinDetail(c) {
