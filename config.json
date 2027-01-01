@@ -62,10 +62,7 @@
     "listMinVolumeUsd": 10000,
     "maxSharePct": 40,
     "suspectTurnover": 5,
-    "listExclude": [
-      "Pionex",
-      "WEEX"
-    ]
+    "listExclude": []
   },
   "independence": {
     "_note": "TrueCap's own numbers. ownNumbers: prices from the live exchange streams, and 1h/24h/7d changes, 7-day sparklines and 24h high/low from TrueCap's own price history (kept in the data folder under coin-history). CoinGecko's figures fill in where TrueCap doesn't have them yet. checkAgainstCoinGecko: while CoinGecko updates every minute, show CoinGecko's figure if TrueCap's is far off, and list the difference at /api/selfcheck (same password as the stats page). Turn it off once CoinGecko only updates hourly.",

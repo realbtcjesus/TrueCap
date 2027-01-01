@@ -9348,6 +9348,1361 @@
     "Infrastructure"
    ],
    "from": "the project's public information and CoinPaprika"
+  },
+  "vcnt-vicicoin": {
+   "about": "VCNT is the token of the Vici ecosystem on Base, which presents it as a payment and rewards coin for gaming and entertainment apps.",
+   "checked": "2027-01-01",
+   "website": "https://vicicoin.io",
+   "categories": [
+    "Gaming",
+    "Payments",
+    "Base"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "tibbir-ribbita-by-virtuals": {
+   "about": "TIBBIR (Ribbita) is an AI-agent token launched through Virtuals Protocol on Base, built around a frog character that posts and trades.",
+   "checked": "2027-01-01",
+   "website": "https://ribbitcap.com",
+   "categories": [
+    "AI agents",
+    "Base"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "awe-awe-network": {
+   "about": "AWE is the token of AWE Network (formerly STP Network), which builds tools for 'autonomous worlds': online environments run by AI agents. It trades mainly on Base and Ethereum.",
+   "checked": "2027-01-01",
+   "website": "https://www.awenetwork.ai",
+   "categories": [
+    "AI",
+    "Base"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "tag-tagger": {
+   "about": "TAG is the token of Tagger, a platform on BNB Chain that pays people to label data used to train AI.",
+   "checked": "2027-01-01",
+   "website": "https://www.tagger.pro",
+   "categories": [
+    "AI",
+    "Data",
+    "BNB Chain"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "b-buildon": {
+   "about": "B (BUILDon) is a community token on BNB Chain built around the 'build on BNB' slogan. It is traded mostly as a meme-style coin.",
+   "checked": "2027-01-01",
+   "website": "https://buildon.online",
+   "categories": [
+    "Meme",
+    "BNB Chain"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "nila-mindwavedao": {
+   "about": "MindWaveDAO (NILA) is a small token on BNB Chain. Beyond that, we couldn't confirm enough about the project from independent sources to describe it; treat its own claims with care.",
+   "checked": "2027-01-01",
+   "website": "https://www.mindwavedao.com",
+   "categories": [
+    "DAO",
+    "BNB Chain"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "mmt-memusic": {
+   "about": "MeMusic (MMT) is a small token on BNB Chain. Beyond that, we couldn't confirm enough about the project from independent sources to describe it; treat its own claims with care.",
+   "checked": "2027-01-01",
+   "website": "https://www.memusic.io",
+   "categories": [
+    "Music",
+    "BNB Chain"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "ab-ab": {
+   "about": "AB (formerly Newton) is the coin of AB Core, a blockchain run by a small set of approved validators (proof of authority). The project rebranded from Newton in 2024.",
+   "checked": "2027-01-01",
+   "website": "https://ab.org",
+   "categories": [
+    "Layer 1",
+    "Payments"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "agt-alaya-governance-token": {
+   "about": "AGT is the token of Alaya AI, a platform on BNB Chain that collects and labels data for training AI, paying contributors in tokens.",
+   "checked": "2027-01-01",
+   "website": "https://www.aialaya.io",
+   "categories": [
+    "AI",
+    "Data",
+    "BNB Chain"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "river-river": {
+   "about": "RIVER is the token of River (formerly Satoshi Protocol), which issues satUSD, a dollar stablecoin backed by crypto deposits that works across several blockchains.",
+   "checked": "2027-01-01",
+   "website": "https://river.inc",
+   "categories": [
+    "DeFi",
+    "Stablecoins"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "cashcat-cash-cat": {
+   "about": "Cash Cat (CASHCAT) is a meme token on Robinhood Chain. It has no product or cash flow behind it; its price rests on attention and trading.",
+   "checked": "2027-01-01",
+   "website": "https://cashcattoken.xyz",
+   "categories": [
+    "Meme",
+    "Robinhood Chain"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "mcat-marscat": {
+   "about": "MarsCat (MCAT) is a meme token on BNB Chain. It has no product or cash flow behind it; its price rests on attention and trading.",
+   "checked": "2027-01-01",
+   "website": "https://marscat.io",
+   "categories": [
+    "Meme",
+    "BNB Chain"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "wkc-wiki-cat": {
+   "about": "WIKI CAT (WKC) is a meme token on BNB Chain. It has no product or cash flow behind it; its price rests on attention and trading.",
+   "checked": "2027-01-01",
+   "website": "https://wikicatcoin.com",
+   "categories": [
+    "Meme",
+    "BNB Chain"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "ultima-ultimaecosystem": {
+   "about": "ULTIMA is the token of the Ultima ecosystem, a set of apps (including Ultima Farm and a payment card) that pays users to hold and lock the token. Rewards of this kind depend on new buyers; treat them with care.",
+   "checked": "2027-01-01",
+   "website": "https://ultimafarm.com/en",
+   "categories": [
+    "BNB Chain"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "-niu-lai": {
+   "about": "牛来 (Niu Lai) (牛来) is a meme token on BNB Chain, launched on the flap.sh token launcher. It has no product or cash flow behind it; its price rests on attention and trading.",
+   "checked": "2027-01-01",
+   "categories": [
+    "Meme",
+    "BNB Chain"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "xpin-xpin-network": {
+   "about": "XPIN Network (XPIN) is a small token on BNB Chain. Beyond that, we couldn't confirm enough about the project from independent sources to describe it; treat its own claims with care.",
+   "checked": "2027-01-01",
+   "website": "https://www.xpin.network",
+   "categories": [
+    "DePIN",
+    "BNB Chain"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "fight-fight2": {
+   "about": "FIGHT is the token of FIGHT.ID, a fan and identity platform for combat sports on Solana.",
+   "checked": "2027-01-01",
+   "website": "https://fight.id",
+   "categories": [
+    "Sports",
+    "Fan token",
+    "Solana"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "coai-chainopera-ai": {
+   "about": "COAI is the token of ChainOpera AI, a platform for building and running AI agents whose users and contributors share ownership, on BNB Chain.",
+   "checked": "2027-01-01",
+   "categories": [
+    "AI agents",
+    "BNB Chain"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "unp1-unipoly-coin": {
+   "about": "Unipoly Coin (UNP) is a small token on Ethereum. Beyond that, we couldn't confirm enough about the project from independent sources to describe it; treat its own claims with care.",
+   "checked": "2027-01-01",
+   "website": "https://unipolycoin.com",
+   "categories": [
+    "Ethereum"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "gohome-gohome": {
+   "about": "GOHOME (GOHOME) is a meme token on Solana. It has no product or cash flow behind it; its price rests on attention and trading.",
+   "checked": "2027-01-01",
+   "website": "https://gohometoken.com",
+   "categories": [
+    "Meme",
+    "Solana"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "velvet-velvet": {
+   "about": "VELVET is the token of Velvet Capital, an app for building and managing crypto portfolios and trading strategies, with AI tools, on Base and BNB Chain.",
+   "checked": "2027-01-01",
+   "categories": [
+    "DeFi",
+    "Asset management"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "bas-bnb-attestation-service": {
+   "about": "BAS is the token of BNB Attestation Service, a system on BNB Chain for recording signed statements ('attestations') about wallets and people, such as identity checks.",
+   "checked": "2027-01-01",
+   "website": "https://www.bnbattest.io",
+   "categories": [
+    "Identity",
+    "Infrastructure",
+    "BNB Chain"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "opg-opengradient": {
+   "about": "OPG is the token of OpenGradient, a network for running AI models with results that can be checked on a blockchain.",
+   "checked": "2027-01-01",
+   "website": "https://www.opengradient.ai",
+   "categories": [
+    "AI",
+    "Infrastructure"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "gwei-ethgas-1": {
+   "about": "GWEI is the token of ETHGas, a marketplace where Ethereum block space and fast transaction confirmations are bought and sold in advance.",
+   "checked": "2027-01-01",
+   "website": "https://www.ethgas.com",
+   "categories": [
+    "Infrastructure",
+    "Ethereum"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "take-overtake": {
+   "about": "TAKE is the token of OVERTAKE, a marketplace on Sui for trading game accounts and in-game items between players, with payments held until delivery.",
+   "checked": "2027-01-01",
+   "website": "https://overtake.world",
+   "categories": [
+    "Gaming",
+    "Marketplace",
+    "Sui"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "idol-meet48": {
+   "about": "IDOL is the token of MEET48, an entertainment platform that mixes AI and virtual pop 'idols' with fan voting and content, on BNB Chain.",
+   "checked": "2027-01-01",
+   "website": "https://www.meet48.com",
+   "categories": [
+    "Entertainment",
+    "AI",
+    "BNB Chain"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "nex-nexus": {
+   "about": "NEX is the token of Nexus, a project building a zero-knowledge virtual machine and its own blockchain for computations that can be proven correct.",
+   "checked": "2027-01-01",
+   "website": "https://nexus.xyz",
+   "categories": [
+    "Zero-knowledge",
+    "Layer 1"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "o-o1exchange": {
+   "about": "o1.exchange (O) is a small token on Base. Beyond that, we couldn't confirm enough about the project from independent sources to describe it; treat its own claims with care.",
+   "checked": "2027-01-01",
+   "website": "https://o1.exchange",
+   "categories": [
+    "Trading",
+    "Base"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "aria-ariaai": {
+   "about": "Aria.AI (ARIA) is a small token on BNB Chain. Beyond that, we couldn't confirm enough about the project from independent sources to describe it; treat its own claims with care.",
+   "checked": "2027-01-01",
+   "website": "https://playariagame.com",
+   "categories": [
+    "AI",
+    "Gaming",
+    "BNB Chain"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "collect-collect-on-fanable": {
+   "about": "COLLECT is the token of Fanable, a marketplace for physical collectibles (such as trading cards and comics) stored in a vault and traded as digital tokens.",
+   "checked": "2027-01-01",
+   "website": "https://collectfoundation.xyz",
+   "categories": [
+    "Collectibles",
+    "Real-world assets"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "power-power-protocol": {
+   "about": "POWER is the token of Power Protocol, a rewards and loyalty layer for games. It trades on Ronin, Ethereum and BNB Chain.",
+   "checked": "2027-01-01",
+   "website": "https://powerprotocol.xyz/en",
+   "categories": [
+    "Gaming"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "re-re": {
+   "about": "RE is the token of Re, a platform that brings reinsurance (insurance for insurance companies) on-chain and issues the reUSD and reUSDe yield tokens.",
+   "checked": "2027-01-01",
+   "website": "https://re.xyz",
+   "categories": [
+    "Real-world assets",
+    "DeFi"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "ip-story": {
+   "about": "This entry is Story (IP), a blockchain for registering, licensing and tracking intellectual property such as artwork, characters and AI training data. CoinPaprika now lists it as 'Data Network (DATA)'; we're checking whether the project has renamed.",
+   "checked": "2027-01-01",
+   "website": "https://www.story.foundation",
+   "categories": [
+    "Layer 1",
+    "Intellectual property"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "bless-bless": {
+   "about": "BLESS is the token of Bless Network, which pools spare computing power from ordinary devices, such as browsers and phones, to run apps.",
+   "checked": "2027-01-01",
+   "website": "https://bless.network",
+   "categories": [
+    "DePIN",
+    "Computing"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "elsa-heyelsa": {
+   "about": "ELSA is the token of HeyElsa, an AI assistant that carries out crypto trades and transfers from plain-language requests, built mainly on Base.",
+   "checked": "2027-01-01",
+   "website": "https://app.heyelsa.ai",
+   "categories": [
+    "AI agents",
+    "Base"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "mvl-mass-vehicle-ledger": {
+   "about": "MVL is the token of MVL, the company behind the TADA ride-hailing app in Southeast Asia, which uses it for driver and rider rewards and vehicle data.",
+   "checked": "2027-01-01",
+   "website": "http://mvlchain.io",
+   "launched": "2018",
+   "categories": [
+    "Mobility",
+    "DePIN"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "srx-storx": {
+   "about": "SRX is the token of StorX, a decentralized cloud storage network on the XDC blockchain where people rent out spare disk space.",
+   "checked": "2027-01-01",
+   "website": "https://storx.tech",
+   "categories": [
+    "Storage",
+    "DePIN",
+    "XDC"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "bfc-bifrost": {
+   "about": "BFC is the coin of Bifrost Network, a blockchain from a South Korean team that connects other blockchains and lets apps work across them.",
+   "checked": "2027-01-01",
+   "website": "https://www.bifrostnetwork.com",
+   "categories": [
+    "Interoperability",
+    "Layer 1"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "alch-alchemist-ai": {
+   "about": "ALCH is the token of Alchemist AI, a Solana app that builds simple AI apps and tools from text descriptions, with no coding.",
+   "checked": "2027-01-01",
+   "website": "https://www.alchemistai.app",
+   "categories": [
+    "AI",
+    "Solana"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "avantis": {
+   "about": "AVNT is the token of Avantis (listed under the name Veranta), a perpetual-futures exchange on Base for crypto, currencies and commodities.",
+   "checked": "2027-01-01",
+   "website": "https://www.avantisfi.com",
+   "categories": [
+    "DeFi",
+    "Derivatives exchange",
+    "Base"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "mgo-mango-network": {
+   "about": "MGO is the coin of Mango Network, a blockchain that supports several smart-contract systems (including Move). It is unrelated to Solana's older Mango Markets.",
+   "checked": "2027-01-01",
+   "website": "https://mangonet.io",
+   "categories": [
+    "Layer 1"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "skyai-skyai": {
+   "about": "SKYAI (SKYAI) is a small token on BNB Chain. Beyond that, we couldn't confirm enough about the project from independent sources to describe it; treat its own claims with care.",
+   "checked": "2027-01-01",
+   "website": "https://skyai.pro",
+   "categories": [
+    "AI",
+    "BNB Chain"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "tig-the-innovation-game": {
+   "about": "TIG is the token of The Innovation Game, which pays people for finding faster algorithms to hard computing problems, with the work checked by the network much like mining.",
+   "checked": "2027-01-01",
+   "website": "https://www.tig.foundation",
+   "categories": [
+    "Research",
+    "Base"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "rave-ravedao": {
+   "about": "RAVE is the token of RaveDAO, a group that organizes electronic-music events and uses the token for tickets, perks and community votes.",
+   "checked": "2027-01-01",
+   "website": "https://ravedao.com",
+   "launched": "2023",
+   "categories": [
+    "Music",
+    "Entertainment"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "kgen-kgen": {
+   "about": "KGEN is the token of KGeN, a network that verifies real gamers and their play history so game makers can reward and market to them. It runs mainly on Aptos.",
+   "checked": "2027-01-01",
+   "website": "https://kgen.io",
+   "categories": [
+    "Gaming",
+    "Aptos"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "bsb-block-street": {
+   "about": "Block Street (BSB) is a small token on BNB Chain. Beyond that, we couldn't confirm enough about the project from independent sources to describe it; treat its own claims with care.",
+   "checked": "2027-01-01",
+   "website": "https://blockstreet.money",
+   "categories": [
+    "Trading",
+    "BNB Chain"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "ta-trustaai": {
+   "about": "TA is the token of Trusta.AI, which scores wallets and AI agents for trustworthiness and flags fake accounts (sybils), mainly on BNB Chain.",
+   "checked": "2027-01-01",
+   "website": "https://www.trustalabs.ai",
+   "categories": [
+    "Identity",
+    "AI"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "med-medibloc-qrc20": {
+   "about": "MED is the token of MediBloc, a South Korean company building apps that let patients hold and share their medical records, on its own Panacea blockchain.",
+   "checked": "2027-01-01",
+   "website": "https://medibloc.com/en/",
+   "launched": "2017",
+   "categories": [
+    "Healthcare",
+    "Data"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "kled-kledai": {
+   "about": "KLED is the token of Kled AI, a Solana app that pays people for photos, videos and other data used to train AI.",
+   "checked": "2027-01-01",
+   "website": "https://www.kled.ai",
+   "categories": [
+    "AI",
+    "Data",
+    "Solana"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "ftrb-faith-tribe": {
+   "about": "FTRB is the token of Faith Tribe, a fashion platform where designers create clothing designs and earn when they're made and sold, on Polygon.",
+   "checked": "2027-01-01",
+   "website": "https://www.faithtribe.io",
+   "categories": [
+    "Fashion",
+    "Polygon"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "edu-edu-coin": {
+   "about": "This is a separate listing of EDU, the token of Open Campus, an education-focused blockchain project. It appears to be the same token as TrueCap's Open Campus (EDU) entry.",
+   "checked": "2027-01-01",
+   "website": "https://www.opencampus.xyz",
+   "categories": [
+    "Education"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "based-based": {
+   "about": "BASED is the token of Based, a trading app built on top of Hyperliquid's exchange.",
+   "checked": "2027-01-01",
+   "website": "https://based.one",
+   "categories": [
+    "Trading",
+    "Hyperliquid"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "lobster-lobster-2": {
+   "about": "龙虾 (Lobster) (龙虾) is a meme token on BNB Chain. It has no product or cash flow behind it; its price rests on attention and trading.",
+   "checked": "2027-01-01",
+   "categories": [
+    "Meme",
+    "BNB Chain"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "xdp-doppler-finance": {
+   "about": "XDP is the token of Doppler Finance, which offers yield on XRP by lending and deploying it in other apps.",
+   "checked": "2027-01-01",
+   "website": "https://doppler.finance",
+   "categories": [
+    "DeFi",
+    "XRP"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "zbt-zerobase": {
+   "about": "ZBT is the token of Zerobase, a network of machines that produces zero-knowledge proofs for other blockchains and apps.",
+   "checked": "2027-01-01",
+   "website": "https://zerobase.pro",
+   "categories": [
+    "Zero-knowledge",
+    "Infrastructure"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "bgsc-bugscoin": {
+   "about": "BugsCoin (BGSC) is a small token on BNB Chain. Beyond that, we couldn't confirm enough about the project from independent sources to describe it; treat its own claims with care.",
+   "checked": "2027-01-01",
+   "website": "https://www.bugscoin.com/en",
+   "categories": [
+    "BNB Chain"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "light-bitlight": {
+   "about": "LIGHT is the token of Bitlight Labs, which builds wallets and trading tools for RGB, a system for issuing tokens on top of Bitcoin.",
+   "checked": "2027-01-01",
+   "categories": [
+    "Bitcoin",
+    "Wallet"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "ain-infinity-ground": {
+   "about": "Infinity Ground (AIN) is a small token on BNB Chain. Beyond that, we couldn't confirm enough about the project from independent sources to describe it; treat its own claims with care.",
+   "checked": "2027-01-01",
+   "website": "https://www.infinityg.ai",
+   "categories": [
+    "AI",
+    "BNB Chain"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "prl-perle": {
+   "about": "PRL is the token of Perle, a Solana platform that pays experts to label and check data used to train AI.",
+   "checked": "2027-01-01",
+   "website": "https://www.perle.xyz",
+   "categories": [
+    "AI",
+    "Data",
+    "Solana"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "gcb-global-commercial-business": {
+   "about": "Global Commercial Business (GCB) is a small token on BNB Chain. Beyond that, we couldn't confirm enough about the project from independent sources to describe it; treat its own claims with care.",
+   "checked": "2027-01-01",
+   "website": "https://www.gulfcb.io",
+   "categories": [
+    "BNB Chain"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "on-orochi-network": {
+   "about": "ON is the token of Orochi Network, which supplies data and randomness to blockchains with zero-knowledge proofs that it is correct.",
+   "checked": "2027-01-01",
+   "website": "https://orochi.network/token",
+   "categories": [
+    "Zero-knowledge",
+    "Oracle"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "truth-swarm-network": {
+   "about": "TRUTH is the token of Swarm Network, which runs AI agents that check claims and facts and records their findings on Sui.",
+   "checked": "2027-01-01",
+   "website": "https://swarmnetwork.ai",
+   "categories": [
+    "AI",
+    "Sui"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "star-starpower": {
+   "about": "Starpower (STAR) is a small token on Solana. Beyond that, we couldn't confirm enough about the project from independent sources to describe it; treat its own claims with care.",
+   "checked": "2027-01-01",
+   "website": "https://www.starpower.world",
+   "categories": [
+    "DePIN",
+    "Solana"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "tradoor-tradoor": {
+   "about": "TRADOOR is the token of Tradoor, a perpetual-futures and options exchange that started on the TON network.",
+   "checked": "2027-01-01",
+   "categories": [
+    "Derivatives exchange",
+    "TON"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "aic1-ai-companions": {
+   "about": "AIC is the token of AI Companions, an app for chatting with AI virtual characters, on BNB Chain.",
+   "checked": "2027-01-01",
+   "website": "https://aivcompanions.com",
+   "categories": [
+    "AI",
+    "BNB Chain"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "apr-apriori": {
+   "about": "APR is the token of aPriori, which offers liquid staking and trading infrastructure on the Monad blockchain. CoinPaprika lists it under the name Capricorn.",
+   "checked": "2027-01-01",
+   "website": "https://apr.io",
+   "categories": [
+    "DeFi",
+    "Staking",
+    "Monad"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "4-4": {
+   "about": "4 (4) is a meme token on BNB Chain, named after the '4' that Binance founder Changpeng Zhao uses to wave off bad news. It has no product or cash flow behind it; its price rests on attention and trading.",
+   "checked": "2027-01-01",
+   "categories": [
+    "Meme",
+    "BNB Chain"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "xny-codatta": {
+   "about": "XNY is the token of Codatta, a protocol that pays people for contributing and labeling data for AI, and tracks who owns each piece.",
+   "checked": "2027-01-01",
+   "website": "https://codatta.io",
+   "categories": [
+    "AI",
+    "Data"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "jct2-janction": {
+   "about": "JCT is the token of Janction, a network that rents out GPU computing power for AI work.",
+   "checked": "2027-01-01",
+   "website": "https://www.janction.ai/home",
+   "categories": [
+    "AI",
+    "Computing"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "hp-hippo-protocol-1": {
+   "about": "Hippo Protocol (HP) is a small coin. Beyond that, we couldn't confirm enough about the project from independent sources to describe it; treat its own claims with care.",
+   "checked": "2027-01-01",
+   "website": "https://hippoprotocol.ai",
+   "categories": [
+    "Layer 1"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "ake-akedo": {
+   "about": "AKE is the token of Akedo, a platform that turns text prompts into simple games with AI, on BNB Chain.",
+   "checked": "2027-01-01",
+   "website": "https://akedo.fun",
+   "categories": [
+    "Gaming",
+    "AI"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "bluai-bluwhale": {
+   "about": "BLUAI is the token of Bluwhale, which runs AI agents that analyze wallet activity to personalize apps and offers, on Sui and other chains.",
+   "checked": "2027-01-01",
+   "website": "https://www.bluwhale.com",
+   "categories": [
+    "AI agents",
+    "Sui"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "txc-texitcoin": {
+   "about": "TEXITcoin (TXC) is a proof-of-work coin promoted as a currency for Texas, with its own blockchain.",
+   "checked": "2027-01-01",
+   "website": "https://texitcoin.org",
+   "launched": "2024",
+   "categories": [
+    "Proof of work",
+    "Layer 1"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "cusdc-compound-usd-coin": {
+   "about": "cUSDC is the receipt token Compound (the Ethereum lending app, version 2) gives to people who deposit USDC. It grows in value against USDC as borrowers pay interest, so it is not a stablecoin itself.",
+   "checked": "2027-01-01",
+   "launched": "2019",
+   "categories": [
+    "DeFi",
+    "Lending",
+    "Ethereum"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "nes-nesa": {
+   "about": "NES is the coin of Nesa, a blockchain for running AI models privately across many machines.",
+   "checked": "2027-01-01",
+   "website": "https://nesa.ai",
+   "categories": [
+    "AI",
+    "Layer 1"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "bill-billions-network": {
+   "about": "BILL is the token of Billions Network (from the team behind Privado ID, formerly Polygon ID), which verifies that users and AI agents are real without revealing personal data.",
+   "checked": "2027-01-01",
+   "website": "https://billions.network",
+   "categories": [
+    "Identity",
+    "Privacy"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "caw-a-hunters-dream": {
+   "about": "CAW (A Hunter's Dream) is a crow-themed Ethereum token that its community is using to fund and build a decentralized social network.",
+   "checked": "2027-01-01",
+   "categories": [
+    "Meme",
+    "Social",
+    "Ethereum"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "cheelee-cheelee": {
+   "about": "CHEEL is the token of Cheelee, a short-video app that rewards users for watching and posting, on BNB Chain.",
+   "checked": "2027-01-01",
+   "website": "https://cheelee.io",
+   "categories": [
+    "Social",
+    "BNB Chain"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "tria-tria": {
+   "about": "TRIA is the token of Tria, a self-custody crypto wallet and payment card that hides which blockchain is being used.",
+   "checked": "2027-01-01",
+   "categories": [
+    "Wallet",
+    "Payments"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "roll-rollx": {
+   "about": "RollX (ROLL) is a small token. Beyond that, we couldn't confirm enough about the project from independent sources to describe it; treat its own claims with care.",
+   "checked": "2027-01-01",
+   "categories": [
+    "Trading"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "bxn-bxn": {
+   "about": "BXN is the coin of the BlackFort Exchange Network, a blockchain run by a company-approved set of validators (proof of staked authority). Rewards go to holders of Node-NFTs sold by BlackFort, which also offers a wallet and payment services.",
+   "checked": "2027-01-01",
+   "launched": "2023-01",
+   "categories": [
+    "Layer 1"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "wod-world-of-dypians": {
+   "about": "WOD is the token of World of Dypians, an online role-playing game from the Dypius team, on BNB Chain.",
+   "checked": "2027-01-01",
+   "categories": [
+    "Gaming",
+    "BNB Chain"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "debit-teller": {
+   "about": "DEBIT is the token of Teller, a lending app that offers fixed-term crypto loans with no liquidations before the due date.",
+   "checked": "2027-01-01",
+   "categories": [
+    "DeFi",
+    "Lending"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "siren-siren1": {
+   "about": "Siren (SIREN) is a small token on BNB Chain. Beyond that, we couldn't confirm enough about the project from independent sources to describe it; treat its own claims with care.",
+   "checked": "2027-01-01",
+   "categories": [
+    "AI",
+    "BNB Chain"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "stbl-stbl": {
+   "about": "STBL is the governance token of STBL, a stablecoin system co-founded by Tether co-founder Reeve Collins, whose dollar token is backed by tokenized Treasury funds.",
+   "checked": "2027-01-01",
+   "launched": "2025",
+   "categories": [
+    "Stablecoins",
+    "DeFi"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "aio-olaxbt": {
+   "about": "OlaXBT (AIO) is a small token. Beyond that, we couldn't confirm enough about the project from independent sources to describe it; treat its own claims with care.",
+   "checked": "2027-01-01",
+   "categories": [
+    "AI",
+    "Trading"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "uai-unifai-network": {
+   "about": "UnifAI Network (UAI) is a small token. Beyond that, we couldn't confirm enough about the project from independent sources to describe it; treat its own claims with care.",
+   "checked": "2027-01-01",
+   "categories": [
+    "AI agents"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "cnpy-canopy": {
+   "about": "CNPY is the coin of Canopy Network, a framework for launching new blockchains that start out secured by Canopy and later run on their own.",
+   "checked": "2027-01-01",
+   "categories": [
+    "Layer 1",
+    "Infrastructure"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "robo-fabric-protocol": {
+   "about": "Fabric Protocol (ROBO) is a small token. Beyond that, we couldn't confirm enough about the project from independent sources to describe it; treat its own claims with care.",
+   "checked": "2027-01-01",
+   "categories": [
+    "Robotics",
+    "AI"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "spcm-spacem-world": {
+   "about": "SPACEM WORLD (SPCM) is a small token. Beyond that, we couldn't confirm enough about the project from independent sources to describe it; treat its own claims with care.",
+   "checked": "2027-01-01",
+   "categories": [
+    "Gaming"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "in-infinit": {
+   "about": "IN is the token of INFINIT, an app where AI agents carry out multi-step DeFi strategies for users.",
+   "checked": "2027-01-01",
+   "categories": [
+    "AI agents",
+    "DeFi"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "darik-darik": {
+   "about": "Darik (DARIK) is a small token. Beyond that, we couldn't confirm enough about the project from independent sources to describe it; treat its own claims with care.",
+   "checked": "2027-01-01",
+   "from": "the project's public information and CoinPaprika"
+  },
+  "slx-solstice": {
+   "about": "SLX is the token of Solstice, which issues USX, a Solana dollar stablecoin, and a yield vault built on it.",
+   "checked": "2027-01-01",
+   "categories": [
+    "Stablecoins",
+    "DeFi",
+    "Solana"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "quid-squid": {
+   "about": "Squid (QUID) is a small token. Beyond that, we couldn't confirm enough about the project from independent sources to describe it; treat its own claims with care.",
+   "checked": "2027-01-01",
+   "from": "the project's public information and CoinPaprika"
+  },
+  "bounty-chainbounty": {
+   "about": "ChainBounty (BOUNTY) is a small token. Beyond that, we couldn't confirm enough about the project from independent sources to describe it; treat its own claims with care.",
+   "checked": "2027-01-01",
+   "categories": [
+    "Security"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "ghx-gamercoin": {
+   "about": "GHX is the token of GamerHash, a Polish app that lets gamers rent out their computer's spare power and spend the earnings on games.",
+   "checked": "2027-01-01",
+   "launched": "2021",
+   "categories": [
+    "Gaming",
+    "Computing"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "artx3-ultiland": {
+   "about": "Ultiland (ARTX) is a small token. Beyond that, we couldn't confirm enough about the project from independent sources to describe it; treat its own claims with care.",
+   "checked": "2027-01-01",
+   "categories": [
+    "Real-world assets",
+    "Art"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "yee1-yee-token": {
+   "about": "Yee Token (YEE) is a small token. Beyond that, we couldn't confirm enough about the project from independent sources to describe it; treat its own claims with care.",
+   "checked": "2027-01-01",
+   "categories": [
+    "Meme"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "turtle-turtle-turtlexyz": {
+   "about": "TURTLE is the token of Turtle (turtle.xyz), which pools users' deposits and directs them to DeFi apps in exchange for extra rewards.",
+   "checked": "2027-01-01",
+   "categories": [
+    "DeFi"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "crepe-crepe": {
+   "about": "CREPE (CREPE) is a small token. Beyond that, we couldn't confirm enough about the project from independent sources to describe it; treat its own claims with care.",
+   "checked": "2027-01-01",
+   "from": "the project's public information and CoinPaprika"
+  },
+  "asp-aspecta": {
+   "about": "ASP is the token of Aspecta, which builds verifiable profiles of software developers from their code and activity, and runs markets for tokens before they launch.",
+   "checked": "2027-01-01",
+   "categories": [
+    "Identity"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "aeon-aeon-3": {
+   "about": "AEON is the token of AEON, a crypto payment service that lets people pay at shops with crypto through QR codes.",
+   "checked": "2027-01-01",
+   "categories": [
+    "Payments"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "up-unitas": {
+   "about": "UP is the token of Unitas, which issues a Solana dollar stablecoin earning yield from its reserves.",
+   "checked": "2027-01-01",
+   "categories": [
+    "Stablecoins",
+    "Solana"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "neural-neuralai": {
+   "about": "NEURALAI (NEURAL) is a small token. Beyond that, we couldn't confirm enough about the project from independent sources to describe it; treat its own claims with care.",
+   "checked": "2027-01-01",
+   "categories": [
+    "AI"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "ca3-ca-htb": {
+   "about": "CA-HTB (CA) is a small token. Beyond that, we couldn't confirm enough about the project from independent sources to describe it; treat its own claims with care.",
+   "checked": "2027-01-01",
+   "from": "the project's public information and CoinPaprika"
+  },
+  "hana-hana-network": {
+   "about": "Hana Network (HANA) is a small token. Beyond that, we couldn't confirm enough about the project from independent sources to describe it; treat its own claims with care.",
+   "checked": "2027-01-01",
+   "from": "the project's public information and CoinPaprika"
+  },
+  "alcx-alchemix": {
+   "about": "ALCX is the token of Alchemix, an Ethereum app that gives 'self-repaying' loans: deposits earn yield that pays the loan off over time.",
+   "checked": "2027-01-01",
+   "website": "https://alchemix.fi",
+   "launched": "2021-02",
+   "categories": [
+    "DeFi",
+    "Lending"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "etchy-etchy": {
+   "about": "Etchy (ETCHY) is a small token. Beyond that, we couldn't confirm enough about the project from independent sources to describe it; treat its own claims with care.",
+   "checked": "2027-01-01",
+   "from": "the project's public information and CoinPaprika"
+  },
+  "ztc-zenchain": {
+   "about": "ZTC is the coin of ZenChain, a blockchain that aims to connect Bitcoin with Ethereum-style apps.",
+   "checked": "2027-01-01",
+   "categories": [
+    "Layer 1",
+    "Bitcoin"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "alt-alitas": {
+   "about": "Alitas (ALT) is a small token. Beyond that, we couldn't confirm enough about the project from independent sources to describe it; treat its own claims with care.",
+   "checked": "2027-01-01",
+   "from": "the project's public information and CoinPaprika"
+  },
+  "mihao-ni-hao-cat": {
+   "about": "ni hao cat (MIHAO) is a meme token on BNB Chain. It has no product or cash flow behind it; its price rests on attention and trading.",
+   "checked": "2027-01-01",
+   "categories": [
+    "Meme",
+    "BNB Chain"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "nom-nomina": {
+   "about": "NOM is the token of Nomina (formerly Omni Network), which connects Ethereum layer-2 networks so apps can work across them.",
+   "checked": "2027-01-01",
+   "categories": [
+    "Interoperability"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "rls-rayls": {
+   "about": "RLS is the token of Rayls, a blockchain from Parfin designed for banks, with private networks linked to a public one.",
+   "checked": "2027-01-01",
+   "categories": [
+    "Layer 1",
+    "Finance"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "edge-edge": {
+   "about": "Edge (EDGE) is a small token. Beyond that, we couldn't confirm enough about the project from independent sources to describe it; treat its own claims with care.",
+   "checked": "2027-01-01",
+   "from": "the project's public information and CoinPaprika"
+  },
+  "lfi-lienfi": {
+   "about": "LienFi (LFI) is a small token. Beyond that, we couldn't confirm enough about the project from independent sources to describe it; treat its own claims with care.",
+   "checked": "2027-01-01",
+   "categories": [
+    "Real-world assets"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "alt-archloot": {
+   "about": "ALT is the token of ArchLoot, a fantasy game where players build and trade characters and items.",
+   "checked": "2027-01-01",
+   "categories": [
+    "Gaming"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "gmmt-giant-mammoth": {
+   "about": "Giant Mammoth (GMMT) is a small coin. Beyond that, we couldn't confirm enough about the project from independent sources to describe it; treat its own claims with care.",
+   "checked": "2027-01-01",
+   "categories": [
+    "Layer 1"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "ats-alltoscan": {
+   "about": "Alltoscan (ATS) is a small token. Beyond that, we couldn't confirm enough about the project from independent sources to describe it; treat its own claims with care.",
+   "checked": "2027-01-01",
+   "from": "the project's public information and CoinPaprika"
+  },
+  "manyu-manyu2": {
+   "about": "Manyu (MANYU) is a small token. Beyond that, we couldn't confirm enough about the project from independent sources to describe it; treat its own claims with care.",
+   "checked": "2027-01-01",
+   "categories": [
+    "Meme"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "alu-altura": {
+   "about": "ALU is the token of Altura, a platform for game items and NFTs whose properties can change as they're used.",
+   "checked": "2027-01-01",
+   "launched": "2021",
+   "categories": [
+    "Gaming",
+    "NFT"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "puss2-pussfi": {
+   "about": "PussFi (PUSS) is a small token. Beyond that, we couldn't confirm enough about the project from independent sources to describe it; treat its own claims with care.",
+   "checked": "2027-01-01",
+   "from": "the project's public information and CoinPaprika"
+  },
+  "bay-marina-protocol": {
+   "about": "Marina Protocol (BAY) is a small token. Beyond that, we couldn't confirm enough about the project from independent sources to describe it; treat its own claims with care.",
+   "checked": "2027-01-01",
+   "from": "the project's public information and CoinPaprika"
+  },
+  "gaib-gaib": {
+   "about": "GAIB is the token of GAIB, which finances AI data centers and GPUs and turns the income into tokens investors can hold.",
+   "checked": "2027-01-01",
+   "categories": [
+    "AI",
+    "Real-world assets"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "vooi-vooi": {
+   "about": "VOOI is the token of VOOI, an app that lets users trade perpetual futures on several decentralized exchanges from one place.",
+   "checked": "2027-01-01",
+   "categories": [
+    "Derivatives exchange",
+    "Trading"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "ats-atlas-dex": {
+   "about": "Atlas DEX (ATS) is a small token. Beyond that, we couldn't confirm enough about the project from independent sources to describe it; treat its own claims with care.",
+   "checked": "2027-01-01",
+   "categories": [
+    "Exchange"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "forest-forest-protocol": {
+   "about": "Forest Protocol (FOREST) is a small token. Beyond that, we couldn't confirm enough about the project from independent sources to describe it; treat its own claims with care.",
+   "checked": "2027-01-01",
+   "categories": [
+    "AI"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "props-propbase": {
+   "about": "PROPS is the token of Propbase, a platform on Aptos for buying fractions of rental property as tokens.",
+   "checked": "2027-01-01",
+   "categories": [
+    "Real-world assets",
+    "Real estate",
+    "Aptos"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "l3-layer3": {
+   "about": "L3 is the token of Layer3, a platform that rewards users for trying apps and completing tasks ('quests') across blockchains.",
+   "checked": "2027-01-01",
+   "website": "https://layer3.xyz",
+   "categories": [
+    "Rewards"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "mha-magic-hash": {
+   "about": "Magic Hash (MHA) is a small token. Beyond that, we couldn't confirm enough about the project from independent sources to describe it; treat its own claims with care.",
+   "checked": "2027-01-01",
+   "from": "the project's public information and CoinPaprika"
+  },
+  "lingo1-lingo": {
+   "about": "Lingo (LINGO) is a small token. Beyond that, we couldn't confirm enough about the project from independent sources to describe it; treat its own claims with care.",
+   "checked": "2027-01-01",
+   "categories": [
+    "Rewards"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "fun-sportfun": {
+   "about": "FUN is the token of Sport.Fun (formerly Football.fun), a fantasy-sports app on Base where players trade shares in real athletes' performance.",
+   "checked": "2027-01-01",
+   "categories": [
+    "Sports",
+    "Base"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "xcb-core-coin": {
+   "about": "XCB is the coin of Core Blockchain, a proof-of-work network with its own address format and signature scheme, promoted for payments and digital identity.",
+   "checked": "2027-01-01",
+   "categories": [
+    "Layer 1",
+    "Proof of work"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "bun-bundle-cat": {
+   "about": "Bundle Cat (BUN) is a meme token on Solana. It has no product or cash flow behind it; its price rests on attention and trading.",
+   "checked": "2027-01-01",
+   "categories": [
+    "Meme",
+    "Solana"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "play-herocoin": {
+   "about": "PLAY (HEROcoin) is an older token, launched in 2017, for esports and game betting.",
+   "checked": "2027-01-01",
+   "launched": "2017",
+   "categories": [
+    "Gaming",
+    "Betting"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "layer-unilayer": {
+   "about": "LAYER is the token of UniLayer, a 2020 trading dashboard for Uniswap that has seen little activity since.",
+   "checked": "2027-01-01",
+   "launched": "2020",
+   "categories": [
+    "DeFi",
+    "Trading"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "borgy-borgy": {
+   "about": "BORGY ($BORGY) is a small token. Beyond that, we couldn't confirm enough about the project from independent sources to describe it; treat its own claims with care.",
+   "checked": "2027-01-01",
+   "categories": [
+    "Meme"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "maneki-maneki": {
+   "about": "MANEKI (MANEKI) is a meme token on Solana, named after the Japanese lucky-cat figurine. It has no product or cash flow behind it; its price rests on attention and trading.",
+   "checked": "2027-01-01",
+   "categories": [
+    "Meme",
+    "Solana"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "ai-sleepless-ai": {
+   "about": "AI is the token of Sleepless AI, a game studio making AI companion games where players chat with virtual characters.",
+   "checked": "2027-01-01",
+   "categories": [
+    "Gaming",
+    "AI"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "robo-robohero": {
+   "about": "RoboHero (ROBO) is a small token. Beyond that, we couldn't confirm enough about the project from independent sources to describe it; treat its own claims with care.",
+   "checked": "2027-01-01",
+   "categories": [
+    "Gaming"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "bulla-bulla2": {
+   "about": "Bulla (BULLA) is a small token. Beyond that, we couldn't confirm enough about the project from independent sources to describe it; treat its own claims with care.",
+   "checked": "2027-01-01",
+   "from": "the project's public information and CoinPaprika"
+  },
+  "epic-epic-chain": {
+   "about": "Epic Chain (EPIC) is a small coin. Beyond that, we couldn't confirm enough about the project from independent sources to describe it; treat its own claims with care.",
+   "checked": "2027-01-01",
+   "from": "the project's public information and CoinPaprika"
+  },
+  "rion-hyperion": {
+   "about": "RION is the token of Hyperion, a decentralized exchange on the Aptos blockchain.",
+   "checked": "2027-01-01",
+   "categories": [
+    "DeFi",
+    "Exchange",
+    "Aptos"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "share-sharex": {
+   "about": "ShareX (SHARE) is a small token. Beyond that, we couldn't confirm enough about the project from independent sources to describe it; treat its own claims with care.",
+   "checked": "2027-01-01",
+   "categories": [
+    "DePIN"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "konet-konet": {
+   "about": "KONET is the coin of KONET, a Singapore-based blockchain compatible with Ethereum apps and aimed at payments. Its validators are chosen by stake under PoSDAO rules.",
+   "checked": "2027-01-01",
+   "categories": [
+    "Layer 1",
+    "Payments"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "xbg-xborg": {
+   "about": "XBG is the token of XBorg, which builds player profiles and credentials from gaming and esports activity.",
+   "checked": "2027-01-01",
+   "categories": [
+    "Gaming",
+    "Identity"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "esports-yooldo": {
+   "about": "Yooldo (ESPORTS) is a small token. Beyond that, we couldn't confirm enough about the project from independent sources to describe it; treat its own claims with care.",
+   "checked": "2027-01-01",
+   "categories": [
+    "Gaming"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "xter1-xter": {
+   "about": "XTER is the token of Xterio, a game publisher and platform that also runs its own blockchain for games.",
+   "checked": "2027-01-01",
+   "categories": [
+    "Gaming"
+   ],
+   "from": "the project's public information and CoinPaprika"
+  },
+  "verse-verse-world": {
+   "about": "Verse World (VERSE) is a small token. Beyond that, we couldn't confirm enough about the project from independent sources to describe it; treat its own claims with care.",
+   "checked": "2027-01-01",
+   "from": "the project's public information and CoinPaprika"
+  },
+  "quadra-quadra": {
+   "about": "Quadra (QUADRA) is a small token. Beyond that, we couldn't confirm enough about the project from independent sources to describe it; treat its own claims with care.",
+   "checked": "2027-01-01",
+   "from": "the project's public information and CoinPaprika"
+  },
+  "would-would": {
+   "about": "would (WOULD) is a meme token on Solana. It has no product or cash flow behind it; its price rests on attention and trading.",
+   "checked": "2027-01-01",
+   "categories": [
+    "Meme",
+    "Solana"
+   ],
+   "from": "the project's public information and CoinPaprika"
   }
  }
 }

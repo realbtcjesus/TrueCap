@@ -1249,8 +1249,9 @@ function health() {
     const stables = [];
     for (const [id, f] of Object.entries(ownSupply.all())) {
       if (f.stable) { stables.push(f); continue; }
-      const failing = f.error && (!f.at || f.errorAt > f.at);
-      add('Supply', nameOf(id) + (f.source ? ' (' + f.source.replace(/ and its issuance schedule| \(.*\)$/g, '') + ')' : ''), !failing, failing ? f.error : 'Updated ' + ago(f.at), "Falls back to CoinPaprika's or CoinGecko's supply");
+      // A failed read only matters once the last good figure is too old to use (6 hours, lib/own-supply.js).
+      const lastFailed = f.error && (!f.at || f.errorAt > f.at), failing = lastFailed && !(f.at && now - f.at < 6 * 36e5);
+      add('Supply', nameOf(id) + (f.source ? ' (' + f.source.replace(/ and its issuance schedule| \(.*\)$/g, '') + ')' : ''), !failing, failing ? f.error : 'Updated ' + ago(f.at) + (lastFailed ? ` (the latest read failed: ${f.error}; still using this figure)` : ''), "Falls back to CoinPaprika's or CoinGecko's supply");
     }
     if (stables.length) { const newest = Math.max(...stables.map((f) => f.at || 0)); add('Supply', `Stablecoins (DefiLlama, ${stables.length} coins)`, now - newest < 3 * 36e5, 'Updated ' + ago(newest), "Falls back to CoinPaprika's or CoinGecko's supply"); }
   }
@@ -1287,6 +1288,78 @@ function send(res, code, body, type = 'application/json') {
   if (accepts && data.length > 2048 && /json|javascript|html|css|text/.test(type)) { data = zlib.gzipSync(data); headers['content-encoding'] = 'gzip'; headers.vary = 'Accept-Encoding'; }
   res.writeHead(code, headers);
   res.end(data);
+}
+
+// ---------- the public API (/api/v1/..., documented on /developers) ----------
+// Free and keyless. Each visitor address gets api.perMinute requests a minute (default 60), so one busy
+// script can't slow the site for everyone else.
+const API = config.api || {};
+const apiHits = new Map(); // ip -> { start, n }
+function apiLimited(req) {
+  const ip = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
+  const now = Date.now(), per = API.perMinute ?? 60;
+  let h = apiHits.get(ip);
+  if (!h || now - h.start > 60e3) { h = { start: now, n: 0 }; apiHits.set(ip, h); }
+  if (apiHits.size > 20000) for (const [k, v] of apiHits) if (now - v.start > 60e3) apiHits.delete(k);
+  return ++h.n > per;
+}
+const num = (v, n = 8) => (v == null || !isFinite(v) ? null : Number(Number(v).toPrecision(n)));
+// One coin in the API's plain shape: every figure in US dollars, and where each number came from.
+function v1Coin(c, dec) {
+  const d = dec && dec.coins && dec.coins[c.id];
+  return {
+    id: c.isXbt ? 'xbt' : c.id, name: c.name, symbol: String(c.symbol || '').toUpperCase(), rank: c.rank ?? null,
+    price_usd: num(c.current_price), market_cap_usd: c.market_cap != null ? Math.round(c.market_cap) : null,
+    fully_diluted_valuation_usd: c.fully_diluted_valuation != null ? Math.round(c.fully_diluted_valuation) : null,
+    volume_24h_usd: c.total_volume != null ? Math.round(c.total_volume) : null,
+    change_1h_pct: num(c.price_change_percentage_1h_in_currency, 4), change_24h_pct: num(c.price_change_percentage_24h_in_currency, 4), change_7d_pct: num(c.price_change_percentage_7d_in_currency, 4),
+    circulating_supply: num(c.circulating_supply, 12), total_supply: num(c.total_supply, 12), max_supply: num(c.max_supply, 12),
+    decentralization_score: d ? d.total : null,
+    sources: { price: c.live || c.priceSource || null, supply: c.supplySource || null, volume: c.volumeSource || null },
+    url: SITE_URL + (c.isXbt ? '/xbt' : '/coin/' + c.id),
+  };
+}
+// Every coin on the site (the top coins and the listed ones), with live prices, biggest first.
+function v1Coins() {
+  const snap = liveSnapshot(), dec = decentralizationLive(), seen = new Set(), out = [];
+  const listedLive = (c) => { const p = livePrice(c.id); if (!p || !(c.current_price > 0)) return c; const k = p / c.current_price; return { ...c, current_price: p, live: live.prices[c.id].src, market_cap: c.market_cap != null ? c.market_cap * k : null, fully_diluted_valuation: c.fully_diluted_valuation != null ? c.fully_diluted_valuation * k : null }; };
+  for (const c of [...(snap.coins || []), ...(snapshot.listed || []).filter((c) => !c.tokenized && !c.unlisted).map(listedLive)]) {
+    if (!c || seen.has(c.id) || c.tokenized || c.unlisted) continue;
+    seen.add(c.id); out.push(v1Coin(c, dec));
+  }
+  return out.sort((a, b) => (b.market_cap_usd || 0) - (a.market_cap_usd || 0));
+}
+function serveV1(req, res, url) {
+  if (apiLimited(req)) { res.setHeader('retry-after', '60'); return send(res, 429, { error: `Too many requests: up to ${API.perMinute ?? 60} a minute. Wait a minute and try again.` }); }
+  if (snapshot.status !== 'ok') return send(res, 503, { error: 'TrueCap is starting up. Try again in a minute.' });
+  const p = url.pathname.replace(/\/+$/, ''), q = url.searchParams;
+  const wrap = (data) => ({ updated_at: new Date(snapshot.updatedAt || Date.now()).toISOString(), source: SITE_URL, data });
+  if (p === '/api/v1/coins') {
+    let list = v1Coins();
+    const ids = (q.get('ids') || '').toLowerCase().split(',').map((x) => x.trim()).filter(Boolean);
+    const syms = (q.get('symbols') || '').toUpperCase().split(',').map((x) => x.trim()).filter(Boolean);
+    if (ids.length) list = list.filter((c) => ids.includes(c.id));
+    if (syms.length) list = list.filter((c) => syms.includes(c.symbol));
+    const limit = Math.min(1000, Math.max(1, Number(q.get('limit')) || 100)), page = Math.max(1, Number(q.get('page')) || 1);
+    return send(res, 200, { ...wrap(list.slice((page - 1) * limit, page * limit)), total: list.length, page, limit });
+  }
+  const one = p.match(/^\/api\/v1\/coins\/([a-z0-9-]+)$/);
+  if (one) { const c = v1Coins().find((x) => x.id === one[1] || (one[1] === (config.xbt && config.xbt.id) && x.id === 'xbt')); return c ? send(res, 200, wrap(c)) : send(res, 404, { error: 'No coin with that id. See /api/v1/coins for every id.' }); }
+  if (p === '/api/v1/global') {
+    const g = liveSnapshot().global || {};
+    return send(res, 200, wrap({ total_market_cap_usd: Math.round(g.totalMarketCap || 0), total_volume_24h_usd: Math.round(g.totalVolume || 0), market_cap_change_24h_pct: num(g.change24h, 4),
+      coins: v1Coins().length, dominance_pct: { [String(g.btcLabel || 'SPM').toUpperCase()]: num(g.btcDominance, 4), ETH: num(g.ethDominance, 4), XBT: num(g.xbtDominance, 4) },
+      volume_by_exchange_usd: Object.fromEntries(((g.volumeBreakdown && g.volumeBreakdown.exchanges) || []).map((e) => [e.name, e.volume])), dex_volume_24h_usd: g.volumeBreakdown ? g.volumeBreakdown.dex : null }));
+  }
+  if (p === '/api/v1/xbt') {
+    const x = liveSnapshot().xbt || {};
+    return send(res, 200, wrap({ ...v1Coin({ ...(x.coin || {}), isXbt: true }, decentralizationLive()), supply_block_height: x.supply ? x.supply.height : null,
+      markets: (x.markets || []).map((m) => ({ exchange: m.exchange, pair: m.pair, price_usd: num(m.priceUsd ?? m.last), volume_24h_usd: m.volumeUsd != null ? Math.round(m.volumeUsd) : null, counted_in_price: !m.excluded, url: m.url || null })) }));
+  }
+  if (p === '/api/v1/xbt/history') { const days = Math.min(35, Math.max(1, Number(q.get('days')) || 7)), since = Date.now() - days * 864e5; return send(res, 200, wrap(history.filter((h) => h.t >= since))); }
+  if (p === '/api/v1/decentralization') return send(res, 200, wrap(decentralizationLive()));
+  if (p === '/api/v1/differences') return send(res, 200, wrap(differences()));
+  return send(res, 404, { error: 'Unknown API address. See ' + SITE_URL + '/developers' });
 }
 
 // ---------- per-coin detail (fetched from CoinGecko only when a coin page is opened) ----------
@@ -1718,8 +1791,8 @@ function decSummary(c) {
   const a = !t && tokenCheck && tokenCheck.all()[c.id];
   if (t) return { score: null, short: `Who controls it: ${t.control}.`, html: `<h2>Who controls ${attr(c.name)}?</h2><p>${attr(t.control)}. ${attr(t.note || '')}</p>` };
   if (a && !a.error && !a.unsupported) {
-    const can = [a.mint && 'create new tokens', a.freeze && 'freeze wallets', a.seize && 'take tokens from wallets', a.pause && 'pause transfers', a.upgradeable && "replace the contract's code"].filter(Boolean);
-    const txt = can.length ? `An admin can ${can.join(', ')}` : a.owner === 'renounced' || a.owner === '0x0000000000000000000000000000000000000000' ? 'Its owner has given up control of the contract' : 'No admin controls were found in its contract';
+    const can = [a.mint && !a.mintByContract && 'create new tokens', a.freeze && 'freeze wallets', a.seize && 'take tokens from wallets', a.pause && 'pause transfers', a.upgradeable && "replace the contract's code"].filter(Boolean);
+    const txt = (can.length ? `An admin can ${can.join(', ')}` : a.mintByContract ? 'New tokens can be created only by a contract, under its own rules' : a.owner === 'renounced' || a.owner === '0x0000000000000000000000000000000000000000' ? 'Its owner has given up control of the contract' : 'No admin controls were found in its contract') + (can.length && a.mintByContract ? '; new tokens can be created by a contract, under its own rules' : '');
     return { score: null, short: `Who controls it: ${txt.toLowerCase()} (read from its contract).`, html: `<h2>Who controls ${attr(c.name)}?</h2><p>${attr(txt)}, according to its contract on ${attr(a.chainName || 'its blockchain')}.</p>` };
   }
   return null;
@@ -1894,7 +1967,7 @@ function servePage(res, pathname) {
 // Every page address for search engines: the list, XBT, and every coin.
 function sitemap() {
   const day = new Date().toISOString().slice(0, 10);
-  const urls = ['/', '/xbt', '/how-it-works', '/differences', '/decentralization', ...allListedCoins().filter((c) => !c.isXbt).map((c) => '/coin/' + c.id)];
+  const urls = ['/', '/xbt', '/how-it-works', '/differences', '/decentralization', '/developers', ...allListedCoins().filter((c) => !c.isXbt).map((c) => '/coin/' + c.id)];
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `<url><loc>${SITE_URL}${attr(u)}</loc><lastmod>${day}</lastmod><changefreq>${u === '/' ? 'hourly' : 'daily'}</changefreq></url>`).join('\n')}\n</urlset>\n`;
 }
 
@@ -1903,6 +1976,7 @@ function serve() {
     const url = new URL(req.url, 'http://x');
     if (url.pathname === '/' || url.pathname === '/index.html' || url.pathname === '/xbt' || url.pathname.startsWith('/coin/')) return servePage(res, url.pathname === '/index.html' ? '/' : url.pathname);
     if (url.pathname === '/how-it-works') return fs.readFile(path.join(ROOT, 'public', 'how-it-works.html'), (err, buf) => send(res, err ? 404 : 200, err ? 'not found' : buf, 'text/html; charset=utf-8'));
+    if (url.pathname === '/developers') return fs.readFile(path.join(ROOT, 'public', 'developers.html'), (err, buf) => send(res, err ? 404 : 200, err ? 'not found' : buf, 'text/html; charset=utf-8'));
     if (url.pathname === '/differences') return fs.readFile(path.join(ROOT, 'public', 'differences.html'), (err, buf) => send(res, err ? 404 : 200, err ? 'not found' : buf, 'text/html; charset=utf-8'));
     if (url.pathname === '/api/differences') return send(res, 200, differences());
     { const m = url.pathname.match(/^\/badge\/([a-z0-9-]+)\.svg$/); if (m) return send(res, 200, badgeSvg(m[1]), 'image/svg+xml; charset=utf-8'); }
@@ -1973,7 +2047,7 @@ function serve() {
     if (url.pathname === '/api/decentralization') { // public: TrueCap's decentralization scores (decentralization.json) and the automatic token check
       const auto = {};
       if (tokenCheck) for (const [id, r] of Object.entries(tokenCheck.all())) auto[id] = r.unsupported ? { chain: r.chainName, unsupported: true } : r.error ? { chain: r.chainName, error: true }
-        : { chain: r.chainName, address: r.address, mint: r.mint, freeze: r.freeze, seize: r.seize, pause: r.pause, upgradeable: r.upgradeable, roles: r.roles, owner: r.owner, otherChains: r.otherChains, at: r.at };
+        : { chain: r.chainName, address: r.address, mint: r.mint, freeze: r.freeze, seize: r.seize, pause: r.pause, upgradeable: r.upgradeable, roles: r.roles, owner: r.owner, mintByContract: r.mintByContract, otherChains: r.otherChains, at: r.at };
       return send(res, 200, { ...decentralizationLive(), auto, autoAt: tokenCheck ? tokenCheck.at() : null });
     }
     if (url.pathname === '/api/health') { // private: the state of every data source (stats page)
@@ -2024,6 +2098,7 @@ function serve() {
     if (cm) return apiCoin(res, cm[1], cm[2], url.searchParams);
     if (url.pathname === '/api/v1/supply/xbt') return send(res, 200, String(snapshot.xbt?.supply?.supply ?? ''), 'text/plain');
     if (url.pathname === '/api/v1/coins/markets') return send(res, 200, liveSnapshot().coins || []);
+    if (url.pathname.startsWith('/api/v1/')) return serveV1(req, res, url);
 
     let file = url.pathname === '/' ? '/index.html' : url.pathname;
     const fp = path.join(ROOT, 'public', path.normalize(file).replace(/^(\.\.[/\\])+/, ''));

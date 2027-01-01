@@ -5821,6 +5821,150 @@
     ]
    ],
    "checked": "2026-12-31"
+  },
+  "konet-konet": {
+   "total": 23,
+   "scores": {
+    "block": 26,
+    "control": 30,
+    "funding": 5,
+    "dev": 0,
+    "launch": 10,
+    "node": 60
+   },
+   "raw": {
+    "builders": 3,
+    "devs": 0
+   },
+   "notes": {
+    "block": "Estimate: KONET runs PoSDAO, the design first used by xDai, which keeps a small validator set (usually under 20); a few validators could stall it. KONET publishes no validator count we could find.",
+    "control": "Validators are chosen by staked KONET under PoSDAO rules, but the Singapore-based KONET company steers development and upgrades. One node program, and we found no public code for it.",
+    "funding": "Development is paid by the KONET company, a private firm.",
+    "dev": "We couldn't find KONET's node code in public, so we couldn't count its developers.",
+    "launch": "Estimate: all 1 billion KONET were created at launch and split among the company's own allocation groups; about 45% circulates and the rest is released on the company's schedule. No fair launch or mining.",
+    "node": "Needs a good desktop computer (16 to 32 GB of memory and a fast drive)."
+   },
+   "sources": [
+    [
+     "KONET (Coinranking)",
+     "https://coinranking.com/coin/pr7O9bleF+konet-konet/about"
+    ],
+    [
+     "KONET tokenomics (Tokenomics.com)",
+     "https://app.tokenomics.com/tokenomics/konet"
+    ]
+   ],
+   "checked": "2026-12-31"
+  },
+  "konet": {
+   "total": 23,
+   "scores": {
+    "block": 26,
+    "control": 30,
+    "funding": 5,
+    "dev": 0,
+    "launch": 10,
+    "node": 60
+   },
+   "raw": {
+    "builders": 3,
+    "devs": 0
+   },
+   "notes": {
+    "block": "Estimate: KONET runs PoSDAO, the design first used by xDai, which keeps a small validator set (usually under 20); a few validators could stall it. KONET publishes no validator count we could find.",
+    "control": "Validators are chosen by staked KONET under PoSDAO rules, but the Singapore-based KONET company steers development and upgrades. One node program, and we found no public code for it.",
+    "funding": "Development is paid by the KONET company, a private firm.",
+    "dev": "We couldn't find KONET's node code in public, so we couldn't count its developers.",
+    "launch": "Estimate: all 1 billion KONET were created at launch and split among the company's own allocation groups; about 45% circulates and the rest is released on the company's schedule. No fair launch or mining.",
+    "node": "Needs a good desktop computer (16 to 32 GB of memory and a fast drive)."
+   },
+   "sources": [
+    [
+     "KONET (Coinranking)",
+     "https://coinranking.com/coin/pr7O9bleF+konet-konet/about"
+    ],
+    [
+     "KONET tokenomics (Tokenomics.com)",
+     "https://app.tokenomics.com/tokenomics/konet"
+    ]
+   ],
+   "checked": "2026-12-31"
+  },
+  "bxn-bxn": {
+   "total": 10,
+   "scores": {
+    "block": 17,
+    "control": 10,
+    "funding": 5,
+    "dev": 0,
+    "launch": 10,
+    "node": 10
+   },
+   "raw": {
+    "builders": 2,
+    "devs": 0
+   },
+   "notes": {
+    "block": "Estimate: BlackFort uses Proof of Staked Authority: a small set of authority validators makes the blocks, and holders can only delegate Node-NFTs to them. BlackFort publishes no validator count we could find.",
+    "control": "Validators are authorities in BlackFort's own system, and the Node-NFTs that earn rewards are sold by BlackFort. BlackFort (the company led by Stefan Huber) controls development. One node program, and we found no public code for it.",
+    "funding": "Development is paid by BlackFort, a private company.",
+    "dev": "We couldn't find BlackFort's node code in public, so we couldn't count its developers.",
+    "launch": "Estimate: all 50 billion BXN were created in advance: 21% is tied to 304,000 Node-NFTs sold by BlackFort and 59% is paid over about ten years to Node-NFT holders, so nearly all new BXN goes to buyers of BlackFort's NFTs.",
+    "node": "Producing blocks needs BlackFort's approval as an authority validator; ordinary holders can only delegate Node-NFTs."
+   },
+   "sources": [
+    [
+     "BXN supply and Node-NFTs (CoinMarketCap)",
+     "https://coinmarketcap.com/currencies/blackfort-exchange-network/"
+    ],
+    [
+     "BlackFort docs",
+     "https://blackfort.gitbook.io/bxn-documentation/getting-started"
+    ],
+    [
+     "BXN (Coinranking)",
+     "https://coinranking.com/coin/55yFe9qrl+bxn-bxn/about"
+    ]
+   ],
+   "checked": "2026-12-31"
+  },
+  "blackfort-exchange-network": {
+   "total": 10,
+   "scores": {
+    "block": 17,
+    "control": 10,
+    "funding": 5,
+    "dev": 0,
+    "launch": 10,
+    "node": 10
+   },
+   "raw": {
+    "builders": 2,
+    "devs": 0
+   },
+   "notes": {
+    "block": "Estimate: BlackFort uses Proof of Staked Authority: a small set of authority validators makes the blocks, and holders can only delegate Node-NFTs to them. BlackFort publishes no validator count we could find.",
+    "control": "Validators are authorities in BlackFort's own system, and the Node-NFTs that earn rewards are sold by BlackFort. BlackFort (the company led by Stefan Huber) controls development. One node program, and we found no public code for it.",
+    "funding": "Development is paid by BlackFort, a private company.",
+    "dev": "We couldn't find BlackFort's node code in public, so we couldn't count its developers.",
+    "launch": "Estimate: all 50 billion BXN were created in advance: 21% is tied to 304,000 Node-NFTs sold by BlackFort and 59% is paid over about ten years to Node-NFT holders, so nearly all new BXN goes to buyers of BlackFort's NFTs.",
+    "node": "Producing blocks needs BlackFort's approval as an authority validator; ordinary holders can only delegate Node-NFTs."
+   },
+   "sources": [
+    [
+     "BXN supply and Node-NFTs (CoinMarketCap)",
+     "https://coinmarketcap.com/currencies/blackfort-exchange-network/"
+    ],
+    [
+     "BlackFort docs",
+     "https://blackfort.gitbook.io/bxn-documentation/getting-started"
+    ],
+    [
+     "BXN (Coinranking)",
+     "https://coinranking.com/coin/55yFe9qrl+bxn-bxn/about"
+    ]
+   ],
+   "checked": "2026-12-31"
   }
  },
  "tokens": {
@@ -5946,8 +6090,5 @@
   }
  },
  "tokenLabel": "Token on another blockchain: not scored on its own",
- "ownChains": [
-  "konet-konet",
-  "bxn-bxn"
- ]
+ "ownChains": []
 }
