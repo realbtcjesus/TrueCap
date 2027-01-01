@@ -755,9 +755,14 @@
     "coinCountPct": 10
   },
   "referrals": {
-    "_note": "Referral links (off until enabled is true). exchanges: exchange key (as in volume.exchanges, e.g. \"kraken\"; XBT markets by name, e.g. \"nonkyc\", \"safetrade\") -> your referral URL, or { \"url\": ..., \"perk\": \"20% off trading fees\" } to show the perk people get. They appear on the Exchanges page, in each coin's \"Where to buy\" and on the how-to-buy pages, marked as referral links with a disclosure. They never change the order (always by real trading volume), and an exchange the exchange check leaves out never shows one.",
-    "enabled": false,
-    "exchanges": {}
+    "_note": "Referral links (off until enabled is true). exchanges: exchange key (as in volume.exchanges, e.g. \"kraken\"; XBT markets by name, e.g. \"nonkyc\", \"safetrade\") -> your referral URL, or { \"url\": ..., \"perk\": \"20% off trading fees\" } to show the perk people get. They appear on the Exchanges page, in each coin's \"Where to buy\" and on the how-to-buy pages, marked as referral links with a disclosure. They never change the order (always by real trading volume), and an exchange the exchange check leaves out never shows one. \"tag\": true adds source=truecap&campaign=<where-to-buy|how-to-buy|exchanges> so the exchange's stats show which page sent each person (NonKYC supports this).",
+    "enabled": true,
+    "exchanges": {
+      "nonkyc": {
+        "url": "https://nonkyc.io?ref=6b3816617f034c859717b9e5",
+        "tag": true
+      }
+    }
   },
   "api": {
     "_note": "The free public API (/api/v1/..., documented on /developers): perMinute requests a minute from each visitor address. Paid keys with higher limits can be set later with API_KEYS on the hosting service (see server.js).",
