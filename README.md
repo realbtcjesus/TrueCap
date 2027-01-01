@@ -345,6 +345,23 @@ Set on Render as the environment variable `COINGECKO_API_KEY`. The site works ou
 ### Search engines
 - Each coin page is sent to search engines with its own title and description, including its decentralization score (or, for tokens, who controls it), TrueCap's own description and the score's parts as plain text, plus structured data (schema.org WebPage and breadcrumbs). The sitemap includes every coin, /differences and /how-it-works. To get pages into Google faster, add the site to Google Search Console and submit https://truecap.net/sitemap.xml.
 
+### Data checks (alarms on the stats page)
+Alongside the data sources, the stats page's health box now runs checks on the numbers themselves, so a problem like Dec 31's (NonKYC left out of XBT's price) turns the box red instead of going unnoticed. A check that fails for longer than the usual grace period counts as broken. Settings: `alarms` in config.json.
+- **XBT's price uses its busiest markets:** fails when markets holding more than half of XBT's volume are left out of its price (`maxExcludedShare`).
+- **XBT's price didn't jump:** fails on a move of more than 25% in an hour (`xbtJumpPct`).
+- **The number of listed coins is steady:** fails when the count changes more than 10% in an hour (`coinCountPct`).
+- **Automatic developer counts look right:** fails when a monthly count falls below half of the researched count (e.g. the code moved to another repository).
+- **Built-in exchange volume:** THORChain, Hyperliquid spot and Osmosis each reading correctly.
+- **Exchanges left out of volume and prices** (information): which ones and why.
+
+### Badges, widget and ready-made posts
+- **Badge:** `/badge/<coin id>.svg` is a small "TrueCap decentralization | 71/100" image (green 65+, amber 45–64, red below; tokens say "see who controls it"). Each coin page's decentralization section has "Add this badge to your site" with HTML and Markdown code to copy, and the live price widget's code.
+- **Widget:** `/widget/<coin id>` (or `/widget/xbt`) is a small live price card for an iframe: price, 24h change, circulating supply and a link back. Add `?theme=dark` for a dark version.
+- **Ready to post:** the private stats page suggests posts for X from the site's own numbers (daily XBT update, decentralization changes, the top 5, the biggest supply difference, the volume ratio), with Copy and "Open in X" buttons. Nothing is posted automatically. Data: `/api/posts` (private).
+
+### Decentralization ranking page (/decentralization)
+A public, sortable ranking of every scored coin (the table is written into the page for search engines, with ItemList structured data), plus "Biggest changes in the last 30 days" from the daily score history (`DATA_DIR/dec-history.json`, recorded every 6 hours, kept 800 days). Data: `/api/decentralization/movers?days=30` and `/api/decentralization/history?id=<coin>`.
+
 ### Corrections from visitors
 - **What visitors see:** a "Suggest a correction" link at the bottom of every coin page (and XBT's), and one in each decentralization section. It opens a short form: what it's about, what's wrong and what it should say, an optional source link, and an optional email or X handle for a reply.
 - **Where they go:** saved in `DATA_DIR/corrections.json` (newest first, up to 2,000) and listed in a "Corrections from visitors" box at the top of the private stats page, where each can be marked done or dismissed. **Nothing changes on the site by itself.** To act on one, check its source and ask Claude to make the fix.
@@ -359,7 +376,7 @@ Set on Render as the environment variable `COINGECKO_API_KEY`. The site works ou
 ### Automatic token contract check (`lib/token-check.js`)
 - **What it does:** once a day (`tokenCheck.everyHours`), for every listed token that isn't scored, hand-labelled or marked as having its own blockchain (`decentralization.json`: `coins`, `tokens`, `ownChains`), reads the token's contract from its main chain and records whether an admin can mint, freeze, seize, pause or upgrade it, and whether `owner()` is the zero address (ownership given up).
 - **How:** EVM chains (Ethereum, BNB Chain, Base, Arbitrum, Polygon, Avalanche, OP Mainnet): the contract code is searched for the standard function selectors, and the standard proxy storage slots (EIP-1967, its beacon, and the older ZeppelinOS slot USDC uses) show whether the code can be replaced; for a proxy, the implementation's code is searched too. Solana: the mint account's mint and freeze authorities, plus Token-2022 extensions (permanent delegate, pausable). Tested against real contracts on Dec 31, 2026: USDT (mint, freeze, seize, pause), USDC and USD1 (mint, freeze, pause, upgradeable), PYUSD and PAXG (also seize), PEPE (ownership given up).
-- **Where the addresses come from:** CoinGecko's coin list with platforms (one request a day) and CoinPaprika's contract lists per chain. Tokens on other chains (Tron, Sui, TON and so on) show "not checked yet".
+- **Where the addresses come from:** CoinGecko's coin list with platforms (one request a day) and CoinPaprika's contract lists per chain. Since Dec 31, 2026, tokens on Tron are checked too, through TronGrid's Ethereum-style interface (Tron addresses are converted to their hex form). Tokens on other chains (Sui, TON and so on) show "not checked yet": their tokens work differently (Sui's TreasuryCap objects, TON's jetton admin addresses) and need their own checks.
 - **Results:** `DATA_DIR/token-check.json`, served with `/api/decentralization` as `auto`. Each token page turns them into one plain sentence (e.g. "An admin can freeze wallets, create new tokens and replace the contract's code") with a link to the contract on the chain's explorer.
 
 ## Data feeds (JSON)

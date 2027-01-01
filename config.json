@@ -115,7 +115,12 @@
     "helperLivePrices": true,
     "excludeSuspect": true,
     "suspectTurnover": 5,
-    "exclude": []
+    "exclude": [
+      "bitazza"
+    ],
+    "excludeNotes": {
+      "bitazza": "Dec 31, 2026: reported about 18,900 BTC a day on BTC/THB (about $925 million, more than Coinbase) with a 0.6% daily price range; the exchange check only reads its much smaller USDT books, so it can't catch this."
+    }
   },
   "coinpaprika": {
     "_note": "CoinPaprika's free list of the top 2,000 coins (every everySeconds) and its market-wide totals (every globalEverySeconds), used as a second opinion in the self-check report. No key needed; about 5,800 of the free plan's 20,000 requests a month.",
@@ -710,5 +715,11 @@
     "minSupplyPct": 1,
     "minVolumeRatio": 1.5,
     "minVolumeUsd": 1000000
+  },
+  "alarms": {
+    "_note": "Data checks on the stats page (see README): thresholds.",
+    "maxExcludedShare": 0.5,
+    "xbtJumpPct": 25,
+    "coinCountPct": 10
   }
 }

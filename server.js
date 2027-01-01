@@ -147,7 +147,7 @@ const volume = VOL.enabled === false ? null : require('./lib/volume')({
 // the typical exchange's trading per dollar of orders, a sign of inflated volume (volume.excludeSuspect).
 function volumeSkips() {
   const out = {};
-  for (const k of VOL.exclude || []) out[k] = 'left out by hand (volume.exclude)';
+  for (const k of VOL.exclude || []) out[k] = 'left out by hand: ' + ((VOL.excludeNotes || {})[k] || 'see volume.exclude');
   if (VOL.excludeSuspect !== false) {
     try {
       const r = typeof depth !== 'undefined' && depth && depth.report();
@@ -196,6 +196,37 @@ function tokenAddresses() {
   try { const f = path.join(ROOT, 'token-addresses.json'), st = fs.statSync(f); if (st.mtimeMs !== addrCache.at) addrCache = { at: st.mtimeMs, coins: JSON.parse(fs.readFileSync(f, 'utf8')).coins || {} }; } catch { /* keep */ }
   return addrCache.coins;
 }
+// Decentralization score history: each coin's total once a day (DATA_DIR/dec-history.json, up to 800 days),
+// for the ranking page's "biggest changes" and the chart on coin pages.
+const DEC_HIST_FILE = path.join(DATA_DIR, MOCK ? 'dec-history-mock.json' : 'dec-history.json');
+let decHist = {};
+try { decHist = JSON.parse(fs.readFileSync(DEC_HIST_FILE, 'utf8')) || {}; } catch { /* first run */ }
+function recordDecHistory() {
+  const d = decentralizationLive(); if (!d) return;
+  const day = new Date().toISOString().slice(0, 10), row = {};
+  for (const [id, c] of Object.entries(d.coins || {})) row[id] = c.total;
+  decHist[day] = row;
+  const days = Object.keys(decHist).sort(); while (days.length > 800) delete decHist[days.shift()];
+  try { fs.writeFileSync(DEC_HIST_FILE, JSON.stringify(decHist)); } catch { /* ignore */ }
+}
+setTimeout(recordDecHistory, 15 * 60e3).unref?.(); setInterval(recordDecHistory, 6 * 36e5).unref();
+// Score changes: each coin's total now vs about `days` ago (the oldest day on record if shorter).
+function decMovers(days = 30) {
+  const d = decentralizationLive(); if (!d) return { since: null, changes: [] };
+  const keys = Object.keys(decHist).sort(), today = new Date().toISOString().slice(0, 10);
+  const target = new Date(Date.now() - days * 864e5).toISOString().slice(0, 10);
+  const base = keys.filter((k) => k < today).find((k) => k >= target) || keys.filter((k) => k < today)[0];
+  if (!base) return { since: null, changes: [] };
+  const seen = new Set(), changes = [];
+  for (const [id, c] of Object.entries(d.coins || {})) {
+    const was = decHist[base][id]; if (was == null || was === c.total) continue;
+    const k = c.total + '|' + c.notes.dev; if (seen.has(k + '|' + was)) continue; seen.add(k + '|' + was);
+    changes.push({ id, was, now: c.total, change: c.total - was });
+  }
+  changes.sort((a, b) => Math.abs(b.change) - Math.abs(a.change));
+  return { since: base, changes: changes.slice(0, 30) };
+}
+
 // Corrections sent by visitors from coin pages (lib/corrections.js), read on the private stats page.
 const corrections = config.corrections && config.corrections.enabled === false ? null
   : require('./lib/corrections')({ file: path.join(DATA_DIR, MOCK ? 'corrections-mock.json' : 'corrections.json'), cfg: config.corrections || {} });
@@ -1132,6 +1163,42 @@ function listingPreview() {
 // broken for HEALTH_GRACE (short hiccups fix themselves and aren't worth a warning).
 const HEALTH_GRACE = (Number(process.env.HEALTH_GRACE_MIN) >= 0 && process.env.HEALTH_GRACE_MIN !== undefined ? Number(process.env.HEALTH_GRACE_MIN) : 10) * 60e3, STARTED = Date.now();
 const brokenSince = new Map();
+// Samples every 5 minutes for the data checks (kept 3 hours, memory only).
+const checkHistory = [];
+setInterval(() => {
+  const xc = snapshot.xbt && snapshot.xbt.coin, L = snapshot.listed || null;
+  checkHistory.push({ t: Date.now(), xbt: xc && xc.current_price, top: (snapshot.coins || []).filter((c) => !c.unlisted).length, listed: L ? L.filter((c) => !c.unlisted).length : null });
+  while (checkHistory.length && Date.now() - checkHistory[0].t > 3 * 36e5) checkHistory.shift();
+}, 5 * 60e3).unref();
+function dataChecks(now) {
+  const out = [], AL = config.alarms || {};
+  const add = (name, ok, detail, matters) => out.push({ name, ok, detail, matters });
+  const hourAgo = checkHistory.find((h) => now - h.t <= 65 * 60e3 && now - h.t >= 55 * 60e3) || (checkHistory.length && now - checkHistory[0].t >= 55 * 60e3 ? checkHistory[0] : null);
+  // 1. XBT: markets with most of the volume left out of the price
+  const xm = (snapshot.xbt && snapshot.xbt.markets) || [];
+  const totV = xm.reduce((t, m) => t + (m.volumeUsd > 0 ? m.volumeUsd : 0), 0), exV = xm.filter((m) => m.excluded && !/Paused|no trades/i.test(m.excluded)).reduce((t, m) => t + (m.volumeUsd > 0 ? m.volumeUsd : 0), 0);
+  if (totV > 0) add("XBT's price uses its busiest markets", exV / totV <= (AL.maxExcludedShare ?? 0.5), exV / totV >= 0.01 ? `${Math.round(exV / totV * 100)}% of XBT's volume is in markets left out of its price (${xm.filter((m) => m.excluded && !/Paused|no trades/i.test(m.excluded)).map((m) => m.exchange + ' ' + m.quote).join(', ')})` : 'All busy markets are used', "XBT's price may come from small markets");
+  // 2. XBT price jump in an hour
+  const xc = snapshot.xbt && snapshot.xbt.coin;
+  if (hourAgo && hourAgo.xbt && xc && xc.current_price) { const ch = (xc.current_price / hourAgo.xbt - 1) * 100;
+    add("XBT's price didn't jump", Math.abs(ch) <= (AL.xbtJumpPct ?? 25), `${ch >= 0 ? '+' : ''}${ch.toFixed(1)}% in the last hour`, 'A wrong XBT price may be showing'); }
+  // 3. Coin count changed sharply
+  const L = snapshot.listed || null, nowN = (snapshot.coins || []).filter((c) => !c.unlisted).length + (L ? L.filter((c) => !c.unlisted).length : 0);
+  if (hourAgo && hourAgo.listed != null && L) { const before = hourAgo.top + hourAgo.listed, ch = before ? (nowN / before - 1) * 100 : 0;
+    add('The number of listed coins is steady', Math.abs(ch) <= (AL.coinCountPct ?? 10), `${nowN} now, ${before} an hour ago`, 'Coins may be wrongly added or removed'); }
+  // 4. Developer counts that fell sharply from the hand count
+  const d = decentralizationLive(), dropped = [];
+  if (d) { const seen = new Set(); for (const [id, c] of Object.entries(d.coins || {})) { if (!c.devCheckedAt || seen.has(c.notes.dev)) continue; seen.add(c.notes.dev); const hand = (decentralization().coins[id] || {}).raw; if (hand && hand.devs >= 4 && c.raw.devs < hand.devs * 0.5) dropped.push(`${id} ${hand.devs} → ${c.raw.devs}`); } }
+  add('Automatic developer counts look right', !dropped.length, dropped.length ? 'Fell by more than half from the researched count: ' + dropped.join(', ') + '. Check whether the code moved to another repository.' : 'No sharp drops', 'A coin\'s decentralization score may be too low');
+  // 5. Exchanges left out of the volume count (information)
+  const sk = volumeSkips(), skN = Object.keys(sk);
+  add('Exchanges left out of volume and prices', true, skN.length ? skN.map((k) => `${k}: ${sk[k]}`).join('; ') : 'None', 'Information only');
+  // 6. Exchanges built into blockchains
+  const n = nativeDex && nativeDex.get();
+  if (n) for (const [k, st] of Object.entries(n.status || {})) add('Built-in exchange volume: ' + k, st.ok, st.ok ? 'OK' : st.error, 'That exchange\'s trading is missing from volume');
+  return out;
+}
+
 function health() {
   const now = Date.now(), rows = [];
   const ago = (t) => { const s = Math.round((now - t) / 1000); return s < 120 ? s + ' seconds ago' : s < 7200 ? Math.round(s / 60) + ' minutes ago' : Math.round(s / 3600) + ' hours ago'; };
@@ -1190,6 +1257,10 @@ function health() {
   const xs = snapshot.xbt && snapshot.xbt.supply;
   if (xs) add('XBT', 'XBT block height (explorers)', xs.method !== 'estimate', xs.detail, 'XBT supply is estimated');
   for (const src of (snapshot.xbt && snapshot.xbt.sources) || []) add('XBT', 'XBT market: ' + src.exchange, src.ok || src.paused, src.ok ? `${src.pairs} pairs${src.paused ? ' (paused on purpose)' : ''}` : src.error, "XBT's price uses the other markets");
+
+  // Data checks: numbers that look wrong even though every source answered (the kind of problem that
+  // excluded NonKYC on Dec 31, 2026). Shown with the sources, so a lasting one turns the box red.
+  for (const c of dataChecks(now)) add('Data checks', c.name, c.ok, c.detail, c.matters);
 
   // Track how long each has been broken
   for (const r of rows) {
@@ -1694,6 +1765,91 @@ function differences() {
   return diffCache.data;
 }
 
+// The decentralization ranking page: public/decentralization.html, with the ranking written into the page
+// as plain HTML (so search engines and link previews see it); the page's script then adds sorting.
+function serveDecPage(res) {
+  fs.readFile(path.join(ROOT, 'public', 'decentralization.html'), 'utf8', (err, html) => {
+    if (err) return send(res, 404, 'not found');
+    const d = decentralizationLive() || { coins: {} };
+    const byName = {}; for (const c of [...(snapshot.coins || []), ...(snapshot.listed || [])]) byName[c.id] = c;
+    const seen = new Set(), rows = [];
+    for (const [id, e] of Object.entries(d.coins)) { const c = byName[id]; if (!c || seen.has(c.name)) continue; seen.add(c.name); rows.push({ id, c, e }); }
+    rows.sort((a, b) => b.e.total - a.e.total);
+    const L = d.labels || {};
+    const keys = ['block', 'control', 'funding', 'dev', 'launch', 'node'];
+    const table = `<table id="rank"><thead><tr><th>#</th><th class="l">Coin</th><th data-k="total">Score</th>${keys.map((k) => `<th data-k="${k}">${attr(L[k] || k)}</th>`).join('')}</tr></thead><tbody>${rows.map((r, i) => `<tr data-id="${attr(r.id)}"><td>${i + 1}</td><td class="l"><a href="/coin/${attr(r.id)}"><b>${attr(r.c.name)}</b></a> <small>${attr(String(r.c.symbol).toUpperCase())}</small></td><td><b>${r.e.total}</b></td>${keys.map((k) => `<td>${r.e.scores[k]}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+    const top = rows.slice(0, 5).map((r) => `${r.c.name} (${r.e.total})`).join(', ');
+    const out = html.replace('<!--RANKING-->', table).replaceAll('<!--COUNT-->', String(rows.length)).replaceAll('<!--TOP-->', attr(top))
+      .replace('</head>', `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'ItemList', name: 'Most decentralized cryptocurrencies (TrueCap decentralization score)', itemListElement: rows.slice(0, 50).map((r, i) => ({ '@type': 'ListItem', position: i + 1, url: SITE_URL + '/coin/' + r.id, name: r.c.name })) }).replace(/</g, '\\u003c')}</script>\n</head>`);
+    send(res, 200, out, 'text/html; charset=utf-8');
+  });
+}
+
+// Embeddable badge: "TrueCap decentralization | 71/100" (shields-style SVG) for any scored coin; tokens and
+// unscored coins get a link-style badge. Anyone can paste it into a site or a GitHub README.
+function badgeSvg(id) {
+  const d = decentralizationLive(), e = d && d.coins[id];
+  const x = (t) => String(t).replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
+  const left = 'TrueCap decentralization', right = e ? `${e.total}/100` : (d && d.tokens && d.tokens[id]) || (tokenCheck && tokenCheck.all()[id]) ? 'token: see who controls it' : 'not scored yet';
+  const color = !e ? '#6b7280' : e.total >= 65 ? '#15803d' : e.total >= 45 ? '#a16207' : '#b91c1c';
+  const w = (t) => Math.round(t.length * 6.6 + 14), lw = w(left), rw = w(right);
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${lw + rw}" height="20" role="img" aria-label="${x(left)}: ${x(right)}"><title>${x(left)}: ${x(right)}</title>
+<linearGradient id="g" x2="0" y2="100%"><stop offset="0" stop-color="#bbb" stop-opacity=".1"/><stop offset="1" stop-opacity=".1"/></linearGradient>
+<clipPath id="r"><rect width="${lw + rw}" height="20" rx="3" fill="#fff"/></clipPath>
+<g clip-path="url(#r)"><rect width="${lw}" height="20" fill="#111827"/><rect x="${lw}" width="${rw}" height="20" fill="${color}"/><rect width="${lw + rw}" height="20" fill="url(#g)"/></g>
+<g fill="#fff" text-anchor="middle" font-family="Verdana,Geneva,DejaVu Sans,sans-serif" font-size="11"><text x="${lw / 2}" y="14">${x(left)}</text><text x="${lw + rw / 2}" y="14" font-weight="bold">${x(right)}</text></g></svg>`;
+}
+
+// Embeddable price widget (for an iframe): price, 24h change, circulating supply and a link back.
+function widgetHtml(id, theme) {
+  const c = findAnyCoin(id); const site = config.siteName || 'TrueCap';
+  const dark = theme === 'dark';
+  const x = (t) => String(t ?? '').replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
+  if (!c) return `<!doctype html><meta charset="utf-8"><p style="font:13px sans-serif">Coin not found. <a href="${SITE_URL}" target="_blank">${x(site)}</a></p>`;
+  const isX = c.isXbt || id === ((config.xbt && config.xbt.id) || 'bitcoin-blake2b');
+  const link = SITE_URL + (isX ? '/xbt' : '/coin/' + c.id);
+  return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${x(c.name)} price | ${x(site)}</title>
+<style>body{margin:0;font:14px/1.35 -apple-system,Segoe UI,Roboto,sans-serif;background:${dark ? '#0b0f17' : '#fff'};color:${dark ? '#e5e7eb' : '#111827'}}
+a{color:inherit;text-decoration:none}.w{display:block;border:1px solid ${dark ? '#1f2937' : '#e5e7eb'};border-radius:12px;padding:12px 14px;max-width:340px}
+.t{display:flex;align-items:center;gap:8px;font-weight:700}.t img{width:22px;height:22px;border-radius:50%}.p{font-size:24px;font-weight:800;margin:6px 0 2px}
+.s{color:${dark ? '#9ca3af' : '#6b7280'};font-size:12.5px}.up{color:#16a34a}.dn{color:#dc2626}.f{margin-top:8px;font-size:11.5px;color:${dark ? '#9ca3af' : '#6b7280'}}</style></head>
+<body><a class="w" href="${link}" target="_blank" rel="noopener"><div class="t">${c.image ? `<img src="${x(c.image)}" alt="">` : ''}${x(c.name)} <span class="s">${x(String(c.symbol).toUpperCase())}</span></div>
+<div class="p" id="p">…</div><div class="s"><span id="c"></span> · <span id="sup"></span></div><div class="f">Live from ${x(site)} · checked supply and volume</div></a>
+<script>
+const id=${JSON.stringify(c.id)},isX=${isX};
+const fmt=(n)=>n>=1?n.toLocaleString('en-US',{maximumFractionDigits:2}):n.toPrecision(4);
+const big=(n)=>n>=1e9?(n/1e9).toFixed(2)+'B':n>=1e6?(n/1e6).toFixed(2)+'M':Math.round(n).toLocaleString('en-US');
+async function load(){try{const s=await fetch('/api/snapshot').then(r=>r.json());let k=(s.coins||[]).find(x=>x.id===id)||(isX&&s.xbt&&s.xbt.coin);
+if(!k){const l=await fetch('/api/listed').then(r=>r.json());k=(l.coins||[]).find(x=>x.id===id);}if(!k)return;
+document.getElementById('p').textContent='$'+fmt(k.current_price);const ch=k.price_change_percentage_24h_in_currency??k.price_change_percentage_24h;
+const c=document.getElementById('c');if(ch!=null){c.textContent=(ch>=0?'+':'')+ch.toFixed(2)+'% (24h)';c.className=ch>=0?'up':'dn';}
+if(k.circulating_supply)document.getElementById('sup').textContent=big(k.circulating_supply)+' '+${JSON.stringify(String(c.symbol).toUpperCase())}+' in circulation';}catch(e){}}
+load();setInterval(load,60000);
+</script></body></html>`;
+}
+
+// Ready-to-post text for an X account (shown on the private stats page; posted by hand).
+function suggestedPosts() {
+  const out = [], site = SITE_URL.replace(/^https?:\/\//, '');
+  const xc = snapshot.xbt && snapshot.xbt.coin;
+  if (xc) { const ch = xc.price_change_percentage_24h_in_currency ?? xc.price_change_percentage_24h;
+    out.push({ kind: 'Daily XBT update', text: `XBT (Bitcoin BLAKE2b) today: $${Number(xc.current_price).toLocaleString('en-US', { maximumFractionDigits: 2 })}${ch != null ? ` (${ch >= 0 ? '+' : ''}${ch.toFixed(1)}% in 24h)` : ''}, ${Math.round(xc.circulating_supply).toLocaleString('en-US')} XBT in circulation. Price from every XBT market, weighted by real volume: ${site}/xbt` }); }
+  const mv = decMovers(30);
+  for (const c of (mv.changes || []).slice(0, 3)) { const k = findAnyCoin(c.id); if (!k) continue;
+    out.push({ kind: 'Decentralization change', text: `${k.name}'s decentralization score went from ${c.was} to ${c.now} this month. Who makes the blocks, who pays the developers, how fair the launch was, and more, with sources: ${site}/coin/${c.id}` }); }
+  const d = decentralizationLive();
+  if (d) { const seen = new Set(), rows = []; for (const [id, e] of Object.entries(d.coins)) { const k = findAnyCoin(id); if (!k || seen.has(k.name)) continue; seen.add(k.name); rows.push([k.name, e.total]); }
+    rows.sort((a, b) => b[1] - a[1]);
+    out.push({ kind: 'Ranking', text: `The most decentralized cryptocurrencies, scored on 6 measures with sources:\n${rows.slice(0, 5).map((r, i) => `${i + 1}. ${r[0]} ${r[1]}/100`).join('\n')}\nFull ranking of ${rows.length} coins: ${site}/decentralization` }); }
+  const df = differences();
+  const s0 = (df.supply || [])[0];
+  if (s0) { const o = s0.others.reduce((m, q) => (!m || Math.abs(q.diffPct) > Math.abs(m.diffPct) ? q : m), null);
+    out.push({ kind: 'Supply difference', text: `${o.site} shows ${Math.abs(o.diffPct).toFixed(1)}% ${o.diffPct > 0 ? 'more' : 'less'} ${s0.name} (${s0.symbol}) in circulation than ${config.siteName || 'TrueCap'} reads from ${s0.source || 'the blockchain'}. That moves its market cap by about $${(s0.worstGapUsd / 1e6).toFixed(0)}M. More: ${site}/differences` }); }
+  const vt = df.volumeTotals || {};
+  if (vt.CoinMarketCap && vt.CoinMarketCap.ours > 0) out.push({ kind: 'Volume', text: `For the same coins, CoinMarketCap reports ${(vt.CoinMarketCap.theirs / vt.CoinMarketCap.ours).toFixed(1)}× the trading volume ${config.siteName || 'TrueCap'} counts. We leave out exchanges whose reported volume doesn't match their order books. ${site}/differences` });
+  return out;
+}
+
 function servePage(res, pathname) {
   const site = SITE;
   if (pathname === '/xbt') {
@@ -1738,7 +1894,7 @@ function servePage(res, pathname) {
 // Every page address for search engines: the list, XBT, and every coin.
 function sitemap() {
   const day = new Date().toISOString().slice(0, 10);
-  const urls = ['/', '/xbt', '/how-it-works', '/differences', ...allListedCoins().filter((c) => !c.isXbt).map((c) => '/coin/' + c.id)];
+  const urls = ['/', '/xbt', '/how-it-works', '/differences', '/decentralization', ...allListedCoins().filter((c) => !c.isXbt).map((c) => '/coin/' + c.id)];
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `<url><loc>${SITE_URL}${attr(u)}</loc><lastmod>${day}</lastmod><changefreq>${u === '/' ? 'hourly' : 'daily'}</changefreq></url>`).join('\n')}\n</urlset>\n`;
 }
 
@@ -1749,6 +1905,12 @@ function serve() {
     if (url.pathname === '/how-it-works') return fs.readFile(path.join(ROOT, 'public', 'how-it-works.html'), (err, buf) => send(res, err ? 404 : 200, err ? 'not found' : buf, 'text/html; charset=utf-8'));
     if (url.pathname === '/differences') return fs.readFile(path.join(ROOT, 'public', 'differences.html'), (err, buf) => send(res, err ? 404 : 200, err ? 'not found' : buf, 'text/html; charset=utf-8'));
     if (url.pathname === '/api/differences') return send(res, 200, differences());
+    { const m = url.pathname.match(/^\/badge\/([a-z0-9-]+)\.svg$/); if (m) return send(res, 200, badgeSvg(m[1]), 'image/svg+xml; charset=utf-8'); }
+    { const m = url.pathname.match(/^\/widget\/([a-z0-9-]+)$/); if (m) return send(res, 200, widgetHtml(m[1] === 'xbt' ? (config.xbt && config.xbt.id) || 'bitcoin-blake2b' : m[1], url.searchParams.get('theme')), 'text/html; charset=utf-8'); }
+    if (url.pathname === '/api/posts') { if (!statsAllowed(req)) return statsDenied(res); return send(res, 200, { posts: suggestedPosts() }); }
+    if (url.pathname === '/api/decentralization/movers') return send(res, 200, decMovers(Math.min(365, Math.max(1, Number(url.searchParams.get('days')) || 30))));
+    if (url.pathname === '/api/decentralization/history') { const id = url.searchParams.get('id') || ''; return send(res, 200, { id, points: Object.keys(decHist).sort().filter((k) => decHist[k][id] != null).map((k) => [k, decHist[k][id]]) }); }
+    if (url.pathname === '/decentralization') return serveDecPage(res);
     if (url.pathname === '/sitemap.xml') return send(res, 200, sitemap(), 'application/xml; charset=utf-8');
     if (url.pathname === '/api/hit' && req.method === 'POST') {
       let body = '';

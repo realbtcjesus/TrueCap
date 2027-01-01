@@ -1205,24 +1205,24 @@
    "checked": "2026-12-31"
   },
   "canton-network": {
-   "total": 49,
+   "total": 51,
    "scores": {
     "block": 39,
     "control": 30,
     "funding": 15,
-    "dev": 36,
+    "dev": 55,
     "launch": 100,
     "node": 60
    },
    "raw": {
     "builders": 5,
-    "devs": 5
+    "devs": 15
    },
    "notes": {
     "block": "Estimate: about 13 core Super Validators order Canton Coin transactions and two thirds must agree, so about 5 could stall it.",
     "control": "Super Validators are invitation-only organizations approved by a vote of existing Super Validators. The network is governed by the Canton Foundation (part of the Linux Foundation). One main node program.",
     "funding": "Development is led by Digital Asset, a venture-funded company, with Super Validators paid in Canton Coin.",
-    "dev": "About 5 people made changes to decentralized-canton-sync in the last 90 days.",
+    "dev": "At least 15 people made changes to Splice, the open-source Canton Network software at Hyperledger Labs, in the last 90 days.",
     "launch": "No pre-mine and no pre-sale. Every Canton Coin is minted as a reward for running the network or using it.",
     "node": "Needs a good desktop computer (16 to 32 GB of memory and a fast drive)."
    },
@@ -1234,12 +1234,16 @@
     [
      "Global Synchronizer Foundation",
      "https://sync.global/"
+    ],
+    [
+     "Splice on GitHub",
+     "https://github.com/hyperledger-labs/splice"
     ]
    ],
    "devRepos": [
-    "github:digital-asset/decentralized-canton-sync"
+    "github:hyperledger-labs/splice"
    ],
-   "devName": "decentralized-canton-sync",
+   "devName": "Splice (the Canton Network software, developed at Hyperledger Labs)",
    "checked": "2026-12-31"
   },
   "bittensor": {
@@ -5291,6 +5295,532 @@
     ]
    ],
    "checked": "2026-12-31"
+  },
+  "nil-nillion": {
+   "total": 29,
+   "scores": {
+    "block": 39,
+    "control": 40,
+    "funding": 15,
+    "dev": 0,
+    "launch": 10,
+    "node": 60
+   },
+   "raw": {
+    "builders": 5,
+    "devs": 0
+   },
+   "notes": {
+    "block": "Estimate: about 42 active validators run nilChain, its coordination chain; a handful hold a third of the stake.",
+    "control": "Anyone with enough stake can win a validator seat; Nillion's company steers development. One node program.",
+    "funding": "Development is paid by Nillion's company, which raised about $50 million from investors, and its foundation.",
+    "dev": "No public changes to the main node repository in the last 90 days.",
+    "launch": "Only a small part reached the public at launch (3.5% in a 2024 community sale plus airdrops). Early backers got 21%, core contributors 20% and ecosystem funds 29%; most of the 20% community share is released over time.",
+    "node": "Needs a good desktop computer (16 to 32 GB of memory and a fast drive)."
+   },
+   "sources": [
+    [
+     "Nillion validators (Everstake)",
+     "https://docs.everstake.one/staking-docs/procotols/nillion-nil"
+    ],
+    [
+     "NIL allocation (Nillion)",
+     "https://nillion.com/news/blind-compute-needs-its-first-champion/"
+    ]
+   ],
+   "checked": "2026-12-31",
+   "devRepos": [
+    "github:NillionNetwork/nilchain"
+   ],
+   "devName": "nilchain"
+  },
+  "nillion": {
+   "total": 29,
+   "scores": {
+    "block": 39,
+    "control": 40,
+    "funding": 15,
+    "dev": 0,
+    "launch": 10,
+    "node": 60
+   },
+   "raw": {
+    "builders": 5,
+    "devs": 0
+   },
+   "notes": {
+    "block": "Estimate: about 42 active validators run nilChain, its coordination chain; a handful hold a third of the stake.",
+    "control": "Anyone with enough stake can win a validator seat; Nillion's company steers development. One node program.",
+    "funding": "Development is paid by Nillion's company, which raised about $50 million from investors, and its foundation.",
+    "dev": "No public changes to the main node repository in the last 90 days.",
+    "launch": "Only a small part reached the public at launch (3.5% in a 2024 community sale plus airdrops). Early backers got 21%, core contributors 20% and ecosystem funds 29%; most of the 20% community share is released over time.",
+    "node": "Needs a good desktop computer (16 to 32 GB of memory and a fast drive)."
+   },
+   "sources": [
+    [
+     "Nillion validators (Everstake)",
+     "https://docs.everstake.one/staking-docs/procotols/nillion-nil"
+    ],
+    [
+     "NIL allocation (Nillion)",
+     "https://nillion.com/news/blind-compute-needs-its-first-champion/"
+    ]
+   ],
+   "checked": "2026-12-31",
+   "devRepos": [
+    "github:NillionNetwork/nilchain"
+   ],
+   "devName": "nilchain"
+  },
+  "vana-vana": {
+   "total": 30,
+   "scores": {
+    "block": 39,
+    "control": 40,
+    "funding": 15,
+    "dev": 0,
+    "launch": 15,
+    "node": 60
+   },
+   "raw": {
+    "builders": 5,
+    "devs": 0
+   },
+   "notes": {
+    "block": "Estimate: Vana started with 64 validators (35,000 VANA each), planned to grow to 128; a few large ones hold a third of the stake.",
+    "control": "Anyone with enough stake can validate; the Vana Foundation steers development. One node program.",
+    "funding": "Development is paid by the Vana Foundation's treasury and, since 2026, a share of network fees. Investors include Paradigm and Polychain.",
+    "dev": "We couldn't find Vana's main node repository to count developers.",
+    "launch": "Estimate: 4% went to a Binance Launchpool and investors got about 14%; Vana says about 67% is for the community, but most of that is released over time as rewards.",
+    "node": "Needs a good desktop computer (16 to 32 GB of memory and a fast drive)."
+   },
+   "sources": [
+    [
+     "Vana validators (docs)",
+     "https://docs.vana.org/docs/validators"
+    ],
+    [
+     "VANA allocation (Binance Research)",
+     "https://www.binance.com/research/projects/vana"
+    ]
+   ],
+   "checked": "2026-12-31"
+  },
+  "vana": {
+   "total": 30,
+   "scores": {
+    "block": 39,
+    "control": 40,
+    "funding": 15,
+    "dev": 0,
+    "launch": 15,
+    "node": 60
+   },
+   "raw": {
+    "builders": 5,
+    "devs": 0
+   },
+   "notes": {
+    "block": "Estimate: Vana started with 64 validators (35,000 VANA each), planned to grow to 128; a few large ones hold a third of the stake.",
+    "control": "Anyone with enough stake can validate; the Vana Foundation steers development. One node program.",
+    "funding": "Development is paid by the Vana Foundation's treasury and, since 2026, a share of network fees. Investors include Paradigm and Polychain.",
+    "dev": "We couldn't find Vana's main node repository to count developers.",
+    "launch": "Estimate: 4% went to a Binance Launchpool and investors got about 14%; Vana says about 67% is for the community, but most of that is released over time as rewards.",
+    "node": "Needs a good desktop computer (16 to 32 GB of memory and a fast drive)."
+   },
+   "sources": [
+    [
+     "Vana validators (docs)",
+     "https://docs.vana.org/docs/validators"
+    ],
+    [
+     "VANA allocation (Binance Research)",
+     "https://www.binance.com/research/projects/vana"
+    ]
+   ],
+   "checked": "2026-12-31"
+  },
+  "ark-ark": {
+   "total": 44,
+   "scores": {
+    "block": 39,
+    "control": 50,
+    "funding": 15,
+    "dev": 32,
+    "launch": 60,
+    "node": 60
+   },
+   "raw": {
+    "builders": 5,
+    "devs": 4
+   },
+   "notes": {
+    "block": "Estimate: 51 elected delegates (53 validators under the new Mainsail software) make the blocks; a few large holders decide most votes.",
+    "control": "Anyone can run for delegate, but only the top 51 by votes produce blocks. ARK SCIC steers development. One node program.",
+    "funding": "Development is paid by ARK SCIC, the cooperative company behind ARK.",
+    "dev": "About 4 people made changes to mainsail in the last 90 days.",
+    "launch": "Estimate: most ARK at launch went to people in the 2016 Token Exchange Campaign; the team and bounties got the rest.",
+    "node": "Needs a good desktop computer (16 to 32 GB of memory and a fast drive)."
+   },
+   "sources": [
+    [
+     "ARK validators (Phemex)",
+     "https://phemex.com/academy/what-is-ark-ark"
+    ],
+    [
+     "ARK history (Yellow)",
+     "https://yellow.com/asset/ark"
+    ]
+   ],
+   "checked": "2026-12-31",
+   "devRepos": [
+    "github:ArkEcosystem/mainsail"
+   ],
+   "devName": "mainsail"
+  },
+  "ark": {
+   "total": 44,
+   "scores": {
+    "block": 39,
+    "control": 50,
+    "funding": 15,
+    "dev": 32,
+    "launch": 60,
+    "node": 60
+   },
+   "raw": {
+    "builders": 5,
+    "devs": 4
+   },
+   "notes": {
+    "block": "Estimate: 51 elected delegates (53 validators under the new Mainsail software) make the blocks; a few large holders decide most votes.",
+    "control": "Anyone can run for delegate, but only the top 51 by votes produce blocks. ARK SCIC steers development. One node program.",
+    "funding": "Development is paid by ARK SCIC, the cooperative company behind ARK.",
+    "dev": "About 4 people made changes to mainsail in the last 90 days.",
+    "launch": "Estimate: most ARK at launch went to people in the 2016 Token Exchange Campaign; the team and bounties got the rest.",
+    "node": "Needs a good desktop computer (16 to 32 GB of memory and a fast drive)."
+   },
+   "sources": [
+    [
+     "ARK validators (Phemex)",
+     "https://phemex.com/academy/what-is-ark-ark"
+    ],
+    [
+     "ARK history (Yellow)",
+     "https://yellow.com/asset/ark"
+    ]
+   ],
+   "checked": "2026-12-31",
+   "devRepos": [
+    "github:ArkEcosystem/mainsail"
+   ],
+   "devName": "mainsail"
+  },
+  "strax-stratis": {
+   "total": 36,
+   "scores": {
+    "block": 26,
+    "control": 50,
+    "funding": 10,
+    "dev": 0,
+    "launch": 50,
+    "node": 60
+   },
+   "raw": {
+    "builders": 3,
+    "devs": 0
+   },
+   "notes": {
+    "block": "Estimate: staking is spread across holders, but a few large stakers and masternodes could stall it.",
+    "control": "Anyone can stake STRAX or run a masternode; the company (renamed Xertra in 2025) steers development. One node program.",
+    "funding": "Development is paid by Stratis (Xertra), a private company.",
+    "dev": "Stratis moved to new node software (StratisEVM) in 2024; we couldn't count its developers.",
+    "launch": "Estimate: much of the starting supply was sold in a 2016 coin sale; the company kept a large share.",
+    "node": "Needs a good desktop computer (16 to 32 GB of memory and a fast drive)."
+   },
+   "sources": [
+    [
+     "Xertra (Coinranking)",
+     "https://coinranking.com/coin/il_9W9J71WMR8+stratis-strax/about"
+    ],
+    [
+     "Stratis staking (CoinMarketCap)",
+     "https://coinmarketcap.com/currencies/stratis-new/"
+    ]
+   ],
+   "checked": "2026-12-31"
+  },
+  "stratis": {
+   "total": 36,
+   "scores": {
+    "block": 26,
+    "control": 50,
+    "funding": 10,
+    "dev": 0,
+    "launch": 50,
+    "node": 60
+   },
+   "raw": {
+    "builders": 3,
+    "devs": 0
+   },
+   "notes": {
+    "block": "Estimate: staking is spread across holders, but a few large stakers and masternodes could stall it.",
+    "control": "Anyone can stake STRAX or run a masternode; the company (renamed Xertra in 2025) steers development. One node program.",
+    "funding": "Development is paid by Stratis (Xertra), a private company.",
+    "dev": "Stratis moved to new node software (StratisEVM) in 2024; we couldn't count its developers.",
+    "launch": "Estimate: much of the starting supply was sold in a 2016 coin sale; the company kept a large share.",
+    "node": "Needs a good desktop computer (16 to 32 GB of memory and a fast drive)."
+   },
+   "sources": [
+    [
+     "Xertra (Coinranking)",
+     "https://coinranking.com/coin/il_9W9J71WMR8+stratis-strax/about"
+    ],
+    [
+     "Stratis staking (CoinMarketCap)",
+     "https://coinmarketcap.com/currencies/stratis-new/"
+    ]
+   ],
+   "checked": "2026-12-31"
+  },
+  "xion-xion": {
+   "total": 28,
+   "scores": {
+    "block": 33,
+    "control": 40,
+    "funding": 10,
+    "dev": 14,
+    "launch": 5,
+    "node": 60
+   },
+   "raw": {
+    "builders": 4,
+    "devs": 1
+   },
+   "notes": {
+    "block": "Estimate: a Cosmos-style validator set; a few validators hold a third of the stake.",
+    "control": "Anyone with enough stake can win a validator seat; Burnt Labs steers development. One node program.",
+    "funding": "Development is paid by Burnt Labs, backed by investors including Circle Ventures.",
+    "dev": "At least 1 person made changes to xion in the last 90 days.",
+    "launch": "Only up to 5% (10 million of 200 million XION) went to the public in the launch airdrop; the rest went to the team, investors and ecosystem funds.",
+    "node": "Needs a good desktop computer (16 to 32 GB of memory and a fast drive)."
+   },
+   "sources": [
+    [
+     "XION mainnet and airdrop (The Block)",
+     "https://www.theblock.co/post/329495/circle-backed-layer-1-xion-launches-mainnet-gamified-token-airdrop-mechanism"
+    ]
+   ],
+   "checked": "2026-12-31",
+   "devRepos": [
+    "github:burnt-labs/xion"
+   ],
+   "devName": "xion"
+  },
+  "verona": {
+   "total": 28,
+   "scores": {
+    "block": 33,
+    "control": 40,
+    "funding": 10,
+    "dev": 14,
+    "launch": 5,
+    "node": 60
+   },
+   "raw": {
+    "builders": 4,
+    "devs": 1
+   },
+   "notes": {
+    "block": "Estimate: a Cosmos-style validator set; a few validators hold a third of the stake.",
+    "control": "Anyone with enough stake can win a validator seat; Burnt Labs steers development. One node program.",
+    "funding": "Development is paid by Burnt Labs, backed by investors including Circle Ventures.",
+    "dev": "At least 1 person made changes to xion in the last 90 days.",
+    "launch": "Only up to 5% (10 million of 200 million XION) went to the public in the launch airdrop; the rest went to the team, investors and ecosystem funds.",
+    "node": "Needs a good desktop computer (16 to 32 GB of memory and a fast drive)."
+   },
+   "sources": [
+    [
+     "XION mainnet and airdrop (The Block)",
+     "https://www.theblock.co/post/329495/circle-backed-layer-1-xion-launches-mainnet-gamified-token-airdrop-mechanism"
+    ]
+   ],
+   "checked": "2026-12-31",
+   "devRepos": [
+    "github:burnt-labs/xion"
+   ],
+   "devName": "xion"
+  },
+  "ardr-ardor": {
+   "total": 48,
+   "scores": {
+    "block": 26,
+    "control": 50,
+    "funding": 10,
+    "dev": 0,
+    "launch": 80,
+    "node": 100
+   },
+   "raw": {
+    "builders": 3,
+    "devs": 0
+   },
+   "notes": {
+    "block": "Estimate: anyone with 1,000 ARDR can forge, but a few large accounts and pools forge most blocks.",
+    "control": "Forging is open to any holder, but Jelurida (the company behind Ardor and Nxt) writes the only node program.",
+    "funding": "Development is paid by Jelurida, a private company.",
+    "dev": "Ardor's code is published by Jelurida in periodic releases, not developed in public, so we couldn't count developers.",
+    "launch": "ARDR was handed out in 2018 from a snapshot of Nxt accounts instead of a coin sale.",
+    "node": "A cheap home computer is enough (about 8 GB of memory or less)."
+   },
+   "sources": [
+    [
+     "Ardor genesis snapshot (Jelurida)",
+     "https://jelurida.com/ico"
+    ],
+    [
+     "Ardor distribution (IBTimes)",
+     "https://www.ibtimes.co.uk/nxts-ardor-token-distribution-uses-snapshot-existing-value-network-1586778"
+    ]
+   ],
+   "checked": "2026-12-31"
+  },
+  "ardor": {
+   "total": 48,
+   "scores": {
+    "block": 26,
+    "control": 50,
+    "funding": 10,
+    "dev": 0,
+    "launch": 80,
+    "node": 100
+   },
+   "raw": {
+    "builders": 3,
+    "devs": 0
+   },
+   "notes": {
+    "block": "Estimate: anyone with 1,000 ARDR can forge, but a few large accounts and pools forge most blocks.",
+    "control": "Forging is open to any holder, but Jelurida (the company behind Ardor and Nxt) writes the only node program.",
+    "funding": "Development is paid by Jelurida, a private company.",
+    "dev": "Ardor's code is published by Jelurida in periodic releases, not developed in public, so we couldn't count developers.",
+    "launch": "ARDR was handed out in 2018 from a snapshot of Nxt accounts instead of a coin sale.",
+    "node": "A cheap home computer is enough (about 8 GB of memory or less)."
+   },
+   "sources": [
+    [
+     "Ardor genesis snapshot (Jelurida)",
+     "https://jelurida.com/ico"
+    ],
+    [
+     "Ardor distribution (IBTimes)",
+     "https://www.ibtimes.co.uk/nxts-ardor-token-distribution-uses-snapshot-existing-value-network-1586778"
+    ]
+   ],
+   "checked": "2026-12-31"
+  },
+  "ab-ab": {
+   "total": 6,
+   "scores": {
+    "block": 0,
+    "control": 0,
+    "funding": 5,
+    "dev": 0,
+    "launch": 20,
+    "node": 10
+   },
+   "raw": {
+    "builders": 1,
+    "devs": 0
+   },
+   "notes": {
+    "block": "AB Core uses Proof of Authority: a small set of pre-approved validators makes the blocks.",
+    "control": "Permissioned: only approved validators produce blocks, and the AB team decides who they are. No public node code was found.",
+    "funding": "Development is paid by the AB team (formerly the Newton Project).",
+    "dev": "We couldn't find AB's node code in public, so we couldn't count its developers.",
+    "launch": "Estimate: most of the supply went to the team, foundation and early backers.",
+    "node": "Only approved validators can produce blocks."
+   },
+   "sources": [
+    [
+     "AB consensus (Bybit Learn)",
+     "https://www.bybit.com/en/learn/blockchain/what-is-ab-crypto"
+    ],
+    [
+     "AB Core (Coinranking)",
+     "https://coinranking.com/coin/wn0Xukujv+ab-ab/about"
+    ]
+   ],
+   "checked": "2026-12-31"
+  },
+  "newton-project": {
+   "total": 6,
+   "scores": {
+    "block": 0,
+    "control": 0,
+    "funding": 5,
+    "dev": 0,
+    "launch": 20,
+    "node": 10
+   },
+   "raw": {
+    "builders": 1,
+    "devs": 0
+   },
+   "notes": {
+    "block": "AB Core uses Proof of Authority: a small set of pre-approved validators makes the blocks.",
+    "control": "Permissioned: only approved validators produce blocks, and the AB team decides who they are. No public node code was found.",
+    "funding": "Development is paid by the AB team (formerly the Newton Project).",
+    "dev": "We couldn't find AB's node code in public, so we couldn't count its developers.",
+    "launch": "Estimate: most of the supply went to the team, foundation and early backers.",
+    "node": "Only approved validators can produce blocks."
+   },
+   "sources": [
+    [
+     "AB consensus (Bybit Learn)",
+     "https://www.bybit.com/en/learn/blockchain/what-is-ab-crypto"
+    ],
+    [
+     "AB Core (Coinranking)",
+     "https://coinranking.com/coin/wn0Xukujv+ab-ab/about"
+    ]
+   ],
+   "checked": "2026-12-31"
+  },
+  "ab-dao": {
+   "total": 6,
+   "scores": {
+    "block": 0,
+    "control": 0,
+    "funding": 5,
+    "dev": 0,
+    "launch": 20,
+    "node": 10
+   },
+   "raw": {
+    "builders": 1,
+    "devs": 0
+   },
+   "notes": {
+    "block": "AB Core uses Proof of Authority: a small set of pre-approved validators makes the blocks.",
+    "control": "Permissioned: only approved validators produce blocks, and the AB team decides who they are. No public node code was found.",
+    "funding": "Development is paid by the AB team (formerly the Newton Project).",
+    "dev": "We couldn't find AB's node code in public, so we couldn't count its developers.",
+    "launch": "Estimate: most of the supply went to the team, foundation and early backers.",
+    "node": "Only approved validators can produce blocks."
+   },
+   "sources": [
+    [
+     "AB consensus (Bybit Learn)",
+     "https://www.bybit.com/en/learn/blockchain/what-is-ab-crypto"
+    ],
+    [
+     "AB Core (Coinranking)",
+     "https://coinranking.com/coin/wn0Xukujv+ab-ab/about"
+    ]
+   ],
+   "checked": "2026-12-31"
   }
  },
  "tokens": {
@@ -5417,14 +5947,7 @@
  },
  "tokenLabel": "Token on another blockchain: not scored on its own",
  "ownChains": [
-  "ab-ab",
   "konet-konet",
-  "bxn-bxn",
-  "nil-nillion",
-  "vana-vana",
-  "xion-xion",
-  "ardr-ardor",
-  "strax-stratis",
-  "ark-ark"
+  "bxn-bxn"
  ]
 }
