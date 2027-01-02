@@ -1245,9 +1245,9 @@ function eligibilityData() {
 
 // ---------- listing rules ----------
 // A coin needs at least minVolumeUsd a day of trading (the average over the recorded days, up to 7, of
-// TrueCap's own count: exchanges plus real DEX pools) on at least minVenues venues (an exchange with at least
-// venueMinUsd a day, or a real DEX pool). The "mostly on one venue" rule (maxShare) counts only when
-// maxShareEnforce is true. Safeguard: TrueCap's count can miss trading (an exchange or DEX read that failed),
+// TrueCap's own count: exchanges plus real DEX pools); the old venue rule (minVenues venues, an exchange with at least
+// venueMinUsd a day, or a real DEX pool) has been off since Jan 2, 2027 (rules.venueWarning false). The "mostly on one venue"
+// rule (maxShare) counts only when maxShareEnforce is true. Safeguard: TrueCap's count can miss trading (an exchange or DEX read that failed),
 // so a coin only fails on volume when the referees' volume is below the minimum too.
 // A coin failing the rules is removed after graceDays in a row (coins already failing when the rules were
 // switched on were removed straight away). Removed coins keep their page, which says why they aren't listed.
