@@ -21,7 +21,7 @@
     "blendSeconds": 120,
     "outlierPct": 1,
     "maxClients": 5000,
-    "maxDiffPct": 10,
+    "maxDiffPct": 25,
     "skipStablecoins": true,
     "exclude": [],
     "kraken": {
@@ -62,12 +62,15 @@
     "listMinVolumeUsd": 10000,
     "maxSharePct": 40,
     "suspectTurnover": 5,
-    "listExclude": []
+    "listExclude": [],
+    "_noteMaxDiff": "Jan 2, 2027: raised from 10 to 25. It's only an identity check (a different coin with the same ticker); 10% could drop real live prices in a fast move while CoinGecko's lags."
   },
   "independence": {
     "_note": "TrueCap's own numbers. ownNumbers: prices from the live exchange streams, and 1h/24h/7d changes, 7-day sparklines and 24h high/low from TrueCap's own price history (kept in the data folder under coin-history). CoinGecko's figures fill in where TrueCap doesn't have them yet. checkAgainstCoinGecko: while CoinGecko updates every minute, show CoinGecko's figure if TrueCap's is far off, and list the difference at /api/selfcheck (same password as the stats page). Turn it off once CoinGecko only updates hourly.",
     "ownNumbers": true,
-    "checkAgainstCoinGecko": true
+    "checkAgainstCoinGecko": true,
+    "outsideWins": false,
+    "_noteOutsideWins": "Jan 2, 2027: TrueCap's own 1h/24h/7d changes are shown even when they differ a lot from CoinGecko's; the differences are listed on the stats page (Checks) and in /api/selfcheck. Set outsideWins to true to go back to showing CoinGecko's then."
   },
   "volume": {
     "_note": "TrueCap's own 24h trading volume, counted from each exchange's full price list every everySeconds, plus DefiLlama's total for decentralized exchanges (DEXs). mode: \"check\" = count it and compare it with CoinGecko's in the self-check report, but keep showing CoinGecko's; \"total\" = show TrueCap's own total volume; \"all\" = also each coin's own volume, shown when it's between coinMinShare and coinMaxShare times CoinPaprika's figure for that coin (CoinGecko's if CoinPaprika doesn't list it); otherwise CoinPaprika's, then CoinGecko's, is shown. TrueCap's count leaves out DEXs, so a coin traded mostly there would look too small, and a count far above the backup usually means a different token with the same ticker got mixed in. TrueCap's figure is only shown while at least minExchanges exchanges answer; otherwise CoinGecko's is. Binance and Bybit (and any exchange that refuses US servers) are read through the Frankfurt helper: set RELAY_URL and RELAY_KEY on the hosting service. maxDiffPct: a pair whose price is further than this from the coin's TrueCap price is left out (usually a different coin with the same ticker). Since Dec 31, 2026, exchanges the exchange check finds reporting more than suspectTurnover times the typical exchange's trading per dollar of orders (a sign of inflated volume, on at least 3 of the checked coins) are left out of the count and of prices (excludeSuspect), and so is any exchange key in exclude. Since Jan 1, 2027 single markets are checked too: an exchange-coin pair reporting over suspectPairTurnover (10 since Jan 1, 2027; it was 5, which also caught real markets such as Binance SOL) times the typical exchange's turnover for that coin (at least $5M a day) is left out on its own. TradeOgre, AscendEX, BitMart and CoinEx were tried on Jan 1, 2027 and removed: they refuse both TrueCap's server and the Frankfurt helper. Since Jan 2, 2027 whole exchanges are judged by the reserves check (config.reserves), not by suspectTurnover; suspectPairTurnover still applies to single markets, with 'typical' worked out from exchanges that pass the reserves check.",
@@ -137,7 +140,9 @@
     "excludeNotes": {
       "bitazza": "Dec 31, 2026: reported about 18,900 BTC a day on BTC/THB (about $925 million, more than Coinbase) with a 0.6% daily price range; the exchange check only reads its much smaller USDT books, so it can't catch this."
     },
-    "suspectPairTurnover": 10
+    "suspectPairTurnover": 10,
+    "dexTotalFrom": "truecap",
+    "_noteDexTotal": "Jan 2, 2027: the headline 24h volume's DEX part is TrueCap's own filtered pool count (lib/dex.js totalUsd) instead of DefiLlama's total, which includes wash-traded pools. 'defillama' goes back."
   },
   "coinpaprika": {
     "_note": "CoinPaprika's free list of the top 2,000 coins (every everySeconds) and its market-wide totals (every globalEverySeconds), used as a second opinion in the self-check report. No key needed; about 5,800 of the free plan's 20,000 requests a month.",
@@ -155,22 +160,24 @@
     "callsPerDay": 350
   },
   "supply": {
-    "_note": "TrueCap's own circulating supply from free public sources (no sign-ups): Bitcoin (SPM) and Dogecoin from their block height and issuance schedule; Ethereum, Bitcoin Cash, Litecoin and Monero from Blockchair; Cardano from Koios; Stellar from the SDF dashboard; NEAR and Hedera from their networks; Hyperliquid from its API; US-dollar stablecoins from DefiLlama. Checked every everyMinutes. mode: \"use\" = show TrueCap's figure (market cap = price x supply), \"check\" = only compare it with CoinGecko's in the self-check report. A coin whose two figures differ by more than maxDiffPct keeps CoinGecko's (the sources usually count \"circulating\" differently) and is listed in the self-check report; set maxDiffPct to null to always use TrueCap's. useCoinGecko: coins that always keep CoinGecko's figure. skip: sources not to ask at all.",
+    "_note": "TrueCap's own circulating supply from free public sources (no sign-ups): Bitcoin (SPM) and Dogecoin from their block height and issuance schedule; Ethereum, Bitcoin Cash, Litecoin and Monero from Blockchair; Cardano from Koios; Stellar from the SDF dashboard; NEAR and Hedera from their networks; Hyperliquid from its API; US-dollar stablecoins from DefiLlama. Checked every everyMinutes. mode: \"use\" = show TrueCap's figure (market cap = price x supply), \"check\" = only compare it with CoinGecko's in the self-check report. A coin whose two figures differ by more than maxDiffPct keeps CoinGecko's (the sources usually count \"circulating\" differently) and is listed in the self-check report; set maxDiffPct to null to always use TrueCap's. useCoinGecko: coins that always keep CoinGecko's figure. skip: sources not to ask at all. Jan 2, 2027: maxDiffPct raised from 10 to 50, so TrueCap's own figure is shown even when the outside sites count 'circulating' differently (the difference is listed in the self-check); only a gap over 50%, which usually means a source broke, keeps CoinGecko's. Added Dash, eCash, Groestlcoin (Blockchair), Kaspa (its API) and Ethereum Classic (Blockscout).",
     "enabled": true,
     "mode": "use",
     "everyMinutes": 60,
-    "maxDiffPct": 10,
+    "maxDiffPct": 50,
     "useCoinGecko": [],
-    "skip": []
+    "skip": [],
+    "definition": "circulating",
+    "_noteDefinition": "definition: 'circulating' (the figures now shown: coins free to trade, excluding foundation/team/treasury wallets as each source defines them) or 'existing' (TrueCap's count of every coin in existence minus burned coins; sources marked kind 'existing' in lib/own-supply.js are then shown too). Waiting on the owner's decision (Jan 2, 2027)."
   },
   "dex": {
-    "_note": "Each coin's 24h volume on decentralized exchanges (DEXs), from DexPaprika's pool lists (free; commercial use needs a visible link to DexPaprika, which the site shows). Only pools holding at least minLiquidityUsd with at least minTxns24h trades a day count, and a pool whose volume is more than maxVolumeToLiquidity times the money in it is left out as likely fake. Pools are matched to coins by contract address only (token-addresses.json, CoinPaprika's contract lists and wrapped chain coins like WETH). With DEXPAPRIKA_KEY set on the hosting service it refreshes every everyMinutes, otherwise every keylessEveryMinutes. A coin's DEX volume is added to its volume on the 28 exchanges. Since Jan 1, 2027: listed-tier coins are matched too (CoinPaprika's contract lists, as paprika:<id>), top coins also by CoinGecko's contract list, and coins TrueCap barely sees (too few venues, or its count under 30% of the other sites') have their contracts looked up directly every targetEveryMinutes (up to maxTargets coins, targetMaxContracts contracts each), with the same liquidity and fake-volume filters but at least targetMinTxns24h trades a day, so stablecoin pools (few, large trades) count.",
+    "_note": "Each coin's 24h volume on decentralized exchanges (DEXs), from DexPaprika's pool lists (free; commercial use needs a visible link to DexPaprika, which the site shows). Only pools holding at least minLiquidityUsd with at least minTxns24h trades a day count, and a pool whose volume is more than maxVolumeToLiquidity times the money in it is left out as likely fake. Pools are matched to coins by contract address only (token-addresses.json, CoinPaprika's contract lists and wrapped chain coins like WETH). With DEXPAPRIKA_KEY set on the hosting service it refreshes every everyMinutes, otherwise every keylessEveryMinutes. A coin's DEX volume is added to its volume on the 28 exchanges. Since Jan 1, 2027: listed-tier coins are matched too (CoinPaprika's contract lists, as paprika:<id>), top coins also by CoinGecko's contract list, and coins TrueCap barely sees (too few venues, or its count under 30% of the other sites') have their contracts looked up directly every targetEveryMinutes (up to maxTargets coins, targetMaxContracts contracts each), with the same liquidity and fake-volume filters but at least targetMinTxns24h trades a day, so stablecoin pools (few, large trades) count. Jan 2, 2027: maxVolumeToLiquidity lowered from 50 to 25 (a pool can't honestly trade many times the money in it every day, the same idea as the exchange reserves check).",
     "enabled": true,
     "everyMinutes": 30,
     "keylessEveryMinutes": 120,
     "minLiquidityUsd": 100000,
     "minTxns24h": 500,
-    "maxVolumeToLiquidity": 50,
+    "maxVolumeToLiquidity": 25,
     "minPoolVolumeUsd": 25000,
     "maxPagesPerNetwork": 5,
     "keylessMaxPages": 2,
@@ -284,7 +291,9 @@
     "minListVolumeUsd": 5000,
     "maxListPriceDiffPct": 5,
     "maxPriceDiffPct": 10,
-    "agreePct": 2
+    "agreePct": 2,
+    "identityPct": 50,
+    "_noteIdentity": "Jan 2, 2027: TrueCap's exchange price (at least minListVolumeUsd on 2+ exchanges) is shown even when it's more than maxListPriceDiffPct from CoinGecko's, as long as it's within identityPct (a much bigger gap means the markets may belong to a different coin with the same ticker); the gaps are listed on the stats page."
   },
   "listing": {
     "_note": "Which coins are listed. tokenized: tokenized funds, stocks and loans get their own tab (not ranked with cryptocurrencies or counted in totals); found from coin-info.json's categories or the coin's name, plus include, minus exclude. rules: a coin needs at least minVolumeUsd a day (average over the recorded days, up to 7, of TrueCap's own count: exchanges plus real DEX pools; it only fails on volume if the referees' volume is below the minimum too) and, once minVenuesEnforce is true (off since Jan 1, 2027; until then too few venues only puts a warning on the coin's page), at least minVenues venues (an exchange with at least venueMinUsd a day, or a real DEX pool), and, once maxShareEnforce is true, no more than maxShare of its trading on one venue. A coin failing for graceDays in a row is removed (its page stays and says why). enforce: false = preview only.",
@@ -306,7 +315,11 @@
       "maxShare": 0.9,
       "maxShareEnforce": false,
       "graceDays": 7,
-      "minVenuesEnforce": false
+      "minVenuesEnforce": false,
+      "refereeAlways": false,
+      "_noteReferees": "Jan 2, 2027: the referees' volume (CoinGecko, CoinPaprika, CoinMarketCap) only keeps a coin listed while TrueCap's own read of it is incomplete (an exchange it trades on isn't answering, the DEX read is failing, the count is short of exchanges, or fewer than 3 days are recorded). Past days' volume on exchanges left out today doesn't count. refereeAlways: true goes back to the old behavior.",
+      "removeNowUntil": "2027-01-05T00:00:00Z",
+      "_noteRemoveNow": "Until removeNowUntil, coins failing the rules are removed at once (no grace period). Set Jan 2, 2027 so the coins failing the stricter volume rule go straight away; after that date the normal graceDays applies again."
     }
   },
   "coinPages": {
@@ -878,13 +891,16 @@
     ]
   },
   "reserves": {
-    "_note": "The reserves check (server.js exchangeChecks, lib/reserves.js), Jan 2, 2027. It replaced the whole-exchange order-book rule (volume.suspectTurnover is no longer used for whole exchanges). Reserves come from DefiLlama every 6 hours. An exchange reporting more than maxTimes x its reserves a day is left out; where DefiLlama tracks less than thinUsd, its figure is probably incomplete, so the limit is thinMaxTimes. Exchanges with no reserve data get the traffic check: reported daily trading per monthly website visit (exchangeTraffic) above maxPerVisitUsd is left out; with no traffic figure either, they're counted and marked 'reserves not published'. slugs: extra exchange key -> DefiLlama slug mappings (lib/reserves.js has the built-in list). Set enabled to false to turn the check off.",
+    "_note": "The reserves check (server.js exchangeChecks, lib/reserves.js), Jan 2, 2027. It replaced the whole-exchange order-book rule (volume.suspectTurnover is no longer used for whole exchanges). Reserves come from DefiLlama every 6 hours. An exchange reporting more than maxTimes x its reserves a day is left out; where DefiLlama tracks less than thinUsd, its figure is probably incomplete, so the limit is thinMaxTimes. Exchanges with no reserve data get the traffic check: reported daily trading per monthly website visit (exchangeTraffic) above maxPerVisitUsd is left out; with no traffic figure either, they're counted and marked 'reserves not published'. slugs: extra exchange key -> DefiLlama slug mappings (lib/reserves.js has the built-in list). Set enabled to false to turn the check off. neverDrop: exchanges that are never left out by this check (NonKYC: DefiLlama can't see most of its coins); if one breaks the rule, the stats page shows a warning instead.",
     "enabled": true,
     "maxTimes": 1,
     "thinUsd": 25000000,
     "thinMaxTimes": 20,
     "maxPerVisitUsd": 1000,
-    "slugs": {}
+    "slugs": {},
+    "neverDrop": [
+      "nonkyc"
+    ]
   },
   "exchangeTraffic": {
     "_note": "Monthly website visits for exchanges that don't publish reserves (the traffic check). Enter estimates from Similarweb (similarweb.com/website/<domain>), one source for every exchange, and refresh monthly. Exchanges not listed here are counted and marked 'reserves not published'.",

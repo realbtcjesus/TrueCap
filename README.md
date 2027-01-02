@@ -451,6 +451,21 @@ Prices are for information only and are not financial advice.
 - The single-market check's "typical" is worked out from exchanges that pass the reserves check (`depth.report(trusted)`). Prices leave out the same exchanges as the volume count.
 - Exchanges page: Reserves and Trading ÷ reserves columns; fake volume report and How it works rewritten for the new checks; `/api/v1/exchanges` adds `reported_24h_usd`, `reserves_usd`, `trading_vs_reserves`, `reserves_limit`.
 
+### Own supply project and the evidence log (Jan 2, 2027, later still)
+- `listing.rules.removeNowUntil` (2027-01-05): until then failing coins are removed at once, backdated past the normal grace so they don't come back.
+- Own supply: Tezos (TzKT circulating); stablecoins of every peg from DefiLlama (euro, gold…); and "every coin in existence" figures (`kind: 'existing'`) for Cosmos, Celestia, Injective, Aptos, Avalanche and Algorand, shown only when `supply.definition` is `existing` (otherwise recorded as `ownExisting`). Stats page row "Own supply: progress".
+- Evidence log for the planned report: once a day `DATA_DIR/evidence/<date>.json` (left-out exchanges with reserves, single markets, coin volumes far below the referees, supply differences, DefiLlama's DEX total vs TrueCap's filtered one, delisted count); `/api/evidence` (private).
+
+### Outside sources as tripwires, not the final word (Jan 2, 2027, later)
+- **Listing rules:** the referees' volume (CoinGecko, CoinPaprika, CoinMarketCap) only keeps a coin listed while TrueCap's own read of it is incomplete (`ownReadIncomplete`: an exchange it trades on isn't answering, the DEX read is failing, the count is short of exchanges, or fewer than 3 days recorded). Past days' volume on exchanges left out today doesn't count. `listing.rules.refereeAlways` goes back. Coins that now fail get the usual 7-day grace.
+- **NonKYC is never dropped** by the reserves check (`reserves.neverDrop`); if it breaks the rule, the stats page shows a warning row.
+- **Prices:** TrueCap's exchange-list price (2+ exchanges) is shown even when over 5% from CoinGecko's, within a 50% identity window (`backups.identityPct`); gaps go to `priceFlags`. **Changes:** TrueCap's own 1h/24h/7d are shown even when far from CoinGecko's (`independence.outsideWins` goes back). **Coin volume:** TrueCap's count is shown even when far below the referees' (they count left-out exchanges); far ABOVE still shows the referees' (mixed-up ticker guard). All listed in /api/selfcheck (`volumeFlags`) and the stats page row "Where TrueCap and the outside sites disagree".
+- **Listed-tier volume:** TrueCap's own count (exchanges + DEX pools) when it has one, CoinPaprika's otherwise, labeled.
+- **Headline volume:** the DEX part is TrueCap's own filtered pool total (`lib/dex.js totalUsd`) instead of DefiLlama's unfiltered total (`volume.dexTotalFrom`).
+- **DEX pools:** `dex.maxVolumeToLiquidity` 50 → 25. **Live prices:** identity window `live.maxDiffPct` 10 → 25.
+- **Supply:** own figures for Dash, eCash, Groestlcoin (Blockchair), Kaspa (its API) and Ethereum Classic (Blockscout); `supply.maxDiffPct` 10 → 50 so TrueCap's figure wins unless a source looks broken.
+- **Coin pages:** "N of 3 checked by TrueCap" with ✓ or "(outside source)" on price, volume and supply; listed coins say which parts are CoinPaprika's. Stats page row "How much is TrueCap's own".
+
 ## Added Jan 1, 2027
 
 ### Growth and referrals (Jan 1, 2027, later)

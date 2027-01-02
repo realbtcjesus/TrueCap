@@ -175,8 +175,9 @@ function volumeSkips() {
   for (const k of VOL.exclude || []) out[k] = 'left out by hand: ' + ((VOL.excludeNotes || {})[k] || 'see volume.exclude');
   if (RES.enabled !== false) {
     const big = (n) => '$' + (n >= 1e9 ? (n / 1e9).toFixed(2) + 'B' : (n / 1e6).toFixed(n >= 1e7 ? 0 : 1) + 'M');
+    const keep = new Set(RES.neverDrop || []); // e.g. NonKYC: DefiLlama can't see most of its coins, so a breach is a stats-page warning, not a removal
     for (const [k, c] of Object.entries(exchangeChecks())) {
-      if (!c.fails || out[k]) continue;
+      if (!c.fails || out[k] || keep.has(k)) continue;
       out[k] = c.reserves ? `reports ${big(c.reported)} a day against ${big(c.reserves)} in reserves (${c.ratio >= 10 ? Math.round(c.ratio) : c.ratio.toFixed(1)}×; the limit is ${c.limit}×) (reserves check)`
         : `reports ${big(c.reported)} a day with about ${(c.visits / 1e6).toFixed(c.visits < 1e6 ? 2 : 1)}M website visits a month ($${Math.round(c.perVisit).toLocaleString('en-US')} a day per monthly visit; the limit is $${c.limit.toLocaleString('en-US')}) (traffic check)`;
     }
@@ -378,7 +379,9 @@ function applySupply(coins) {
     c.cgCirculating = c.circulating_supply;
     const f = ownSupply && ownSupply.get(c.id);
     let used = false;
-    if (f) {
+    // A figure of every coin in existence (kind 'existing') is only shown when supply.definition is 'existing'.
+    if (f && f.kind === 'existing' && SUP.definition !== 'existing') { c.ownExisting = f.supply; c.ownExistingSource = f.source; }
+    else if (f) {
       const ref = cs ? cs.value : c.circulating_supply;
       c.ownSupply = f.supply; c.ownSupplySource = f.source;
       c.supplyDiffPct = ref > 0 ? (f.supply / ref - 1) * 100 : null;
@@ -669,8 +672,12 @@ function globalTotals(coins, xbtCoin) {
 function volumeTotals(xbt) {
   const xv = (xbt && xbt.total_volume) || 0, own = ownVolume();
   if (own) {
-    return { totalVolume: own.total + xv, volumeSource: 'TrueCap', volumeExchanges: own.exchangesOk, volumeDex: own.dexOk,
-      volumeBreakdown: { exchanges: own.exchanges.filter((e) => e.ok).map((e) => ({ name: e.name, volume: Math.round(e.volume) })), dex: Math.round(own.dex), xbt: Math.round(xv) } };
+    // DEX part: TrueCap's own filtered pool count (lib/dex.js totalUsd: each real pool of a known coin once) rather than
+    // DefiLlama's total, which includes wash-traded memecoin pools (Jan 2, 2027). DefiLlama's stays as the fallback.
+    const dv = dexVolume(), ownDex = dv && dv.totalUsd > 0 ? dv.totalUsd : null;
+    const dexPart = ownDex != null && VOL.dexTotalFrom !== 'defillama' ? ownDex : own.dex;
+    return { totalVolume: own.cex + dexPart + xv, volumeSource: 'TrueCap', volumeExchanges: own.exchangesOk, volumeDex: own.dexOk || ownDex != null, dexSource: dexPart === ownDex ? 'TrueCap (DexPaprika pools)' : 'DefiLlama',
+      volumeBreakdown: { exchanges: own.exchanges.filter((e) => e.ok).map((e) => ({ name: e.name, volume: Math.round(e.volume) })), dex: Math.round(dexPart), dexDefiLlama: Math.round(own.dex || 0), xbt: Math.round(xv) } };
   }
   return { totalVolume: cgVolume ? cgVolume.total + xv : null, volumeSource: 'CoinGecko' };
 }
@@ -725,9 +732,18 @@ function liveSnapshot() {
 }
 // A listed coin as the pages use it (without the server-side extras).
 const sig = (v, n = 7) => (v == null || !isFinite(v) ? null : Number(Number(v).toPrecision(n)));
+// A listed-tier coin's volume: TrueCap's own count (exchanges that pass the checks plus real DEX pools) when it has
+// one; CoinPaprika's otherwise, labeled as such (Jan 2, 2027: before, CoinPaprika's was always shown).
+function listedVolume(c) {
+  const v = volume && volume.get(), key = 'paprika:' + c.pid;
+  const ex = Object.values((v && v.coinExchanges && v.coinExchanges[key]) || {}).reduce((a, b) => a + b, 0);
+  const dv = dexVolume(), d = (dv && dv.coins && dv.coins[key]) || 0;
+  return ex + d > 0 ? { v: ex + d, src: 'TrueCap' } : { v: c.total_volume, src: c.volumeSource || 'CoinPaprika' };
+}
 function listedRow(c) {
-  return { id: c.id, pid: c.pid, tier: 'listed', name: c.name, symbol: c.symbol, image: c.image, rank: c.rank,
-    current_price: sig(c.current_price), market_cap: Math.round(c.market_cap), total_volume: c.total_volume != null ? Math.round(c.total_volume) : null,
+  const lv = listedVolume(c);
+  return { id: c.id, pid: c.pid, tier: 'listed', volumeSource: lv.src, name: c.name, symbol: c.symbol, image: c.image, rank: c.rank,
+    current_price: sig(c.current_price), market_cap: Math.round(c.market_cap), total_volume: lv.v != null ? Math.round(lv.v) : null,
     circulating_supply: sig(c.circulating_supply), total_supply: sig(c.total_supply), max_supply: sig(c.max_supply), fully_diluted_valuation: c.fully_diluted_valuation != null ? Math.round(c.fully_diluted_valuation) : null,
     price_change_percentage_1h_in_currency: sig(c.price_change_percentage_1h_in_currency, 4), price_change_percentage_24h_in_currency: sig(c.price_change_percentage_24h_in_currency, 4),
     price_change_percentage_7d_in_currency: sig(c.price_change_percentage_7d_in_currency, 4), priceSource: c.priceSource, tokenized: c.tokenized || undefined, tRank: c.tRank, unlisted: c.unlisted || undefined, unlistedReasons: c.unlistedReasons, venueWarning: c.venueWarning };
@@ -882,11 +898,22 @@ let liveListInfo = null;
 // A price for a coin no live stream covers: TrueCap's volume-weighted average across the exchanges' price
 // lists (lib/volume.js, every 2 minutes), then CoinPaprika's (every 10 minutes). Each must be close to
 // CoinGecko's price (a different token with the same ticker could otherwise slip in); otherwise CoinGecko's stays.
+// Since Jan 2, 2027 TrueCap's own exchange price wins when it's solid (at least minListVolumeUsd of trading on
+// at least 2 exchanges that pass the reserves check): CoinGecko's price then only decides whether the markets were
+// matched to the right coin (within identityPct, default 50%, the same test the volume count uses) and a
+// difference over maxListPriceDiffPct is listed on the stats page (priceFlags) instead of replacing TrueCap's price.
+let priceFlags = [], volumeFlags = [];
 function backupPrice(c) {
   if (!(c.current_price > 0) || BK.enabled === false) return null;
   const v = volume && volume.get();
   const lp = v && v.prices && v.prices[c.id];
-  if (lp && lp.volume >= (BK.minListVolumeUsd || 5000) && within(lp.price, c.current_price, BK.maxListPriceDiffPct ?? 5)) return { price: lp.price, src: 'Exchange lists' };
+  if (lp && lp.volume >= (BK.minListVolumeUsd || 5000)) {
+    if (within(lp.price, c.current_price, BK.maxListPriceDiffPct ?? 5)) return { price: lp.price, src: 'Exchange lists' };
+    if ((lp.exchanges || 1) >= 2 && within(lp.price, c.current_price, BK.identityPct ?? 50)) {
+      priceFlags.push({ id: c.id, truecap: lp.price, coinGecko: c.current_price, diffPct: +((lp.price / c.current_price - 1) * 100).toFixed(1), exchanges: lp.exchanges });
+      return { price: lp.price, src: 'Exchange lists' };
+    }
+  }
   const t = paprikaOf(c);
   if (t && within(t.price, c.current_price, BK.maxPriceDiffPct ?? 10)) return { price: t.price, src: 'CoinPaprika' };
   const k = cmcOf(c);
@@ -897,6 +924,7 @@ function applyOwn(coins) {
   const now = Date.now();
   const sc = { at: new Date(now).toISOString(), coins: coins.length, livePrice: 0, own: { '1h': 0, '24h': 0, '7d': 0, sparkline: 0 }, coinGecko: { '1h': 0, '24h': 0, '7d': 0, sparkline: 0 }, mismatches: [], diffs: { '1h': [], '24h': [], '7d': [] } };
   const check = IND.checkAgainstCoinGecko !== false;
+  priceFlags = [];
   for (const c of coins) {
     let lp = livePrice(c.id), lsrc = lp ? live.prices[c.id].src : null;
     if (!lp) { const bp = backupPrice(c); if (bp) { lp = bp.price; lsrc = bp.src; } }
@@ -914,8 +942,11 @@ function applyOwn(coins) {
     for (const [name, key, ms] of CHANGES) {
       const own = coinHistory.change(c.id, c.current_price, ms, now), ref = c[key];
       if (own == null) { sc.coinGecko[name]++; continue; }
+      // A big difference from CoinGecko is listed in the self-check (stats page); TrueCap's own figure is still shown
+      // (since Jan 2, 2027; before, CoinGecko's replaced it) unless indicators.outsideWins is true.
       if (check && ref != null && isFinite(ref) && Math.abs(own - ref) > Math.max(3, Math.abs(ref) * 0.5)) {
-        sc.coinGecko[name]++; sc.mismatches.push({ id: c.id, change: name, own: +own.toFixed(2), coinGecko: +ref.toFixed(2) }); continue;
+        sc.mismatches.push({ id: c.id, change: name, own: +own.toFixed(2), coinGecko: +ref.toFixed(2) });
+        if (IND.outsideWins) { sc.coinGecko[name]++; continue; }
       }
       if (ref != null && isFinite(ref)) sc.diffs[name].push(Math.abs(own - ref));
       c[key] = own; if (name === '24h') c.price_change_percentage_24h = own;
@@ -930,6 +961,7 @@ function applyOwn(coins) {
   sc.typicalDifference = Object.fromEntries(Object.entries(sc.diffs).map(([k, v]) => [k, median(v)]));
   delete sc.diffs;
   sc.mismatches = sc.mismatches.slice(0, 40);
+  sc.priceFlags = priceFlags.slice(0, 40);
   selfcheck = sc;
 }
 
@@ -1015,6 +1047,7 @@ async function refresh() {
   // otherwise the backup is shown.
   const ov = VOL.mode === 'all' && ownVolume();
   const [lo, hi] = [VOL.coinMinShare ?? 0.25, VOL.coinMaxShare ?? 3];
+  volumeFlags = [];
   for (const c of coins) {
     if (c.isXbt) continue;
     c.cgVolume = c.total_volume;
@@ -1029,7 +1062,12 @@ async function refresh() {
     // figure, or (when TrueCap counts trading the others miss, such as THORChain's or Hyperliquid's built-in
     // exchanges) up to the highest referee's figure plus half again.
     const refMax = refs.length ? refs[refs.length - 1][1] : 0;
-    if (own > 0 && (!(ref > 0) || (own >= ref * lo && (own <= ref * hi || (dexv > 0 && own <= refMax * 1.5))))) { c.total_volume = own; c.volumeSource = 'TrueCap'; }
+    // Since Jan 2, 2027: TrueCap's count is shown even when it's far below the referees' (they count exchanges TrueCap
+    // leaves out for inflated volume); it's listed in volumeFlags. Far ABOVE them is still a warning sign that
+    // another token with the same ticker got mixed in, so the referees' figure is shown then, and it's listed too.
+    if (own > 0 && ref > 0 && own < ref * lo) volumeFlags.push({ id: c.id, truecap: Math.round(own), referees: Math.round(ref), note: 'TrueCap far below the referees (expected when they count left-out exchanges)' });
+    if (own > 0 && ref > 0 && own > ref * hi && !(dexv > 0 && own <= refMax * 1.5)) volumeFlags.push({ id: c.id, truecap: Math.round(own), referees: Math.round(ref), note: 'TrueCap far ABOVE the referees: check for a mixed-up ticker; the referees\' figure is shown' });
+    if (own > 0 && (!(ref > 0) || ((VOL.outsideWinsWhenLower ? own >= ref * lo : true) && (own <= ref * hi || (dexv > 0 && own <= refMax * 1.5))))) { c.total_volume = own; c.volumeSource = 'TrueCap'; }
     else if (refPick) { c.total_volume = refPick[1]; c.volumeSource = refPick[0]; }
     else c.volumeSource = 'CoinGecko';
   }
@@ -1196,20 +1234,38 @@ try { rulesState = JSON.parse(fs.readFileSync(RULES_FILE, 'utf8')); } catch { ru
 let daysCache = { at: 0, days: [] };
 // Only days with at least one hourly sample count (a fresh start has an empty "today" that must not trigger the rules).
 const recordedDays = () => { if (Date.now() - daysCache.at > 10 * 60e3 && volumeDays) daysCache = { at: Date.now(), days: volumeDays.last(7).filter((d) => d && d.samples > 0) }; return daysCache.days; };
+// Is TrueCap's own read of this coin incomplete right now? True when an exchange where the coin traded in the
+// recorded days isn't answering, when the DEX read is failing and the coin trades on DEXs, when the volume count
+// itself is short of exchanges, or when fewer than 3 days are recorded. Only then can the referees' volume
+// (CoinGecko, CoinPaprika, CoinMarketCap) stand in for TrueCap's (Jan 2, 2027: before, it always could, which
+// kept coins listed on the strength of exchanges TrueCap leaves out).
+function ownReadIncomplete(per, days) {
+  if (days.length < 3) return 'fewer than 3 days recorded';
+  const v = volume && volume.get();
+  if (!v || v.exchangesOk < (VOL.minExchanges || 10)) return 'the volume count is short of exchanges';
+  const down = new Set(v.exchanges.filter((e) => !e.ok).map((e) => e.key));
+  for (const d of per) for (const k of Object.keys(d.ex || {})) if (down.has(k)) return `${exchangeList.names[k] || k} isn't answering`;
+  const dv = dexVolume();
+  if ((!dv || (dex && dex.error && dex.error())) && per.some((d) => d.dex > 0)) return 'the DEX read is failing';
+  return null;
+}
 function ruleCheck(key, refVolume) {
   const days = recordedDays();
   const minV = RULES.minVolumeUsd ?? 1e5, minN = RULES.minVenues ?? 2, venueMin = RULES.venueMinUsd ?? 1e4, maxShare = RULES.maxShare ?? 0.9;
   const per = days.map((d) => d.coins[key]).filter(Boolean);
+  const skips = volumeSkips(); // past days' volume on exchanges left out today doesn't count either
   let vol = 0, ven = 0; const shares = [];
   for (const d of per) {
-    const ex = Object.values(d.ex || {}), tot = ex.reduce((a, b) => a + b, 0) + (d.dex || 0);
+    const ex = Object.entries(d.ex || {}).filter(([k]) => !skips[k]).map(([, u]) => u), tot = ex.reduce((a, b) => a + b, 0) + (d.dex || 0);
     vol += tot; ven += ex.filter((u) => u >= venueMin).length + (d.pools || 0);
     if (tot > 0) shares.push(Math.max(0, ...ex, d.dex && !(d.pools > 1) ? d.dex : 0) / tot);
   }
   const volume = days.length ? vol / days.length : 0, venues = per.length ? ven / per.length : 0;
   const share = shares.length ? shares.reduce((a, b) => a + b, 0) / shares.length : null;
   const reasons = [];
-  if (volume < minV && !(refVolume >= minV)) reasons.push(`trades about $${Math.round(volume).toLocaleString('en-US')} a day (the minimum is $${minV.toLocaleString('en-US')})`);
+  const incomplete = RULES.refereeAlways ? 'always (rules.refereeAlways)' : ownReadIncomplete(per, days);
+  const refHelps = !!incomplete && refVolume >= minV;
+  if (volume < minV && !refHelps) reasons.push(`trades about $${Math.round(volume).toLocaleString('en-US')} a day on the exchanges and pools ${SITE} can check (the minimum is $${minV.toLocaleString('en-US')})`);
   // Too few venues: a warning on the coin's page (venueWarning), and a reason for removal only when
   // rules.minVenuesEnforce is true (off since Jan 1, 2027: an exchange's own coin, or a coin traded where
   // TrueCap doesn't read yet, can be real and busy).
@@ -1223,7 +1279,7 @@ function ruleCheck(key, refVolume) {
   }
   const shareFail = share != null && share > maxShare;
   if (shareFail && RULES.maxShareEnforce) reasons.push(`${Math.round(share * 100)}% of its trading is on one venue (the maximum is ${Math.round(maxShare * 100)}%)`);
-  return { volume: Math.round(volume), venues: +venues.toFixed(1), share: share != null ? +share.toFixed(3) : null, reasons, venueWarning, shareFail, refVolume: refVolume ? Math.round(refVolume) : null };
+  return { volume: Math.round(volume), venues: +venues.toFixed(1), share: share != null ? +share.toFixed(3) : null, reasons, venueWarning, shareFail, refVolume: refVolume ? Math.round(refVolume) : null, keptByReferees: volume < minV && refHelps ? incomplete : undefined };
 }
 const median = (a) => { const b = a.filter((x) => x > 0).sort((x, y) => x - y); return b.length ? b[Math.floor((b.length - 1) / 2)] : null; };
 const refVolumeOf = (c) => (c.tier === 'listed' ? c.total_volume : median([c.cgVolume, c.cpVolume, c.cmcVolume]));
@@ -1236,7 +1292,9 @@ function applyListingRules(all) {
     if (volumeDays && rulesState && Object.keys(rulesState.failingSince || {}).length) { rulesState = null; try { fs.unlinkSync(RULES_FILE); } catch { /* fine */ } }
     return 0;
   }
-  const now = Date.now(), grace = (RULES.graceDays ?? 7) * 864e5;
+  // rules.removeNowUntil (an ISO time): until then, failing coins come off straight away, no grace period (Jan 2, 2027:
+  // the owner asked for the coins that fail the stricter volume rule to go at once).
+  const now = Date.now(), grace = (RULES.removeNowUntil && now < Date.parse(RULES.removeNowUntil) ? 0 : (RULES.graceDays ?? 7)) * 864e5;
   if (!rulesState) rulesState = { started: new Date(now).toISOString(), failingSince: {}, version: 3 };
   if (!rulesState.seenAt) rulesState.seenAt = {};
   // Version 3 (Dec 31, 2026): earlier versions forgot the removed listed-tier coins at every restart and gave them
@@ -1255,6 +1313,8 @@ function applyListingRules(all) {
     if (r.reasons.length) {
       // coins failing in the first 2 hours after the rules were switched on (while every list finishes loading) are removed straight away
       if (!rulesState.failingSince[c.id]) rulesState.failingSince[c.id] = now - Date.parse(rulesState.started) < 2 * 36e5 ? now - grace : now;
+      // removed at once (removeNowUntil): backdate past the normal grace so it doesn't come back when the grace returns
+      if (grace === 0) rulesState.failingSince[c.id] = Math.min(rulesState.failingSince[c.id], now - (RULES.graceDays ?? 7) * 864e5);
     } else delete rulesState.failingSince[c.id];
     c.unlisted = !!rulesState.failingSince[c.id] && now - rulesState.failingSince[c.id] >= grace;
     c.unlistedReasons = c.unlisted ? r.reasons : undefined;
@@ -1354,7 +1414,9 @@ function health() {
     else {
       add('Exchange lists', 'Volume count', now - Date.parse(v.at) < 10 * 60e3 && v.exchangesOk >= (VOL.minExchanges || 10), `Last counted ${ago(Date.parse(v.at))}, ${v.exchangesOk} of ${v.exchangesTracked} exchanges answered`, 'Volume falls back to CoinPaprika and CoinGecko if fewer than ' + (VOL.minExchanges || 10) + ' answer');
       for (const e of v.exchanges) add('Exchange lists', e.name, e.ok, e.ok ? `${fmtN(e.pairs)} pairs${e.via && e.via !== 'direct' ? ' (via ' + e.via + ')' : ''}${e.warning ? '. Warning: ' + e.warning : ''}` : e.error, 'Its volume and markets are missing');
-      { const st = reserves.status(), ch = exchangeChecks(), none = Object.entries(ch).filter(([, c]) => c.unverified && c.reported >= 1e6).map(([k]) => exchangeList.names[k] || k);
+      for (const k of RES.neverDrop || []) { const c = exchangeChecks()[k]; if (!c) continue; const nm = exchangeList.names[k] || k;
+        add('Exchange lists', `${nm}: reserves check (kept no matter what)`, !c.fails, c.fails ? `BREAKS THE RULE: reports $${Math.round(c.reported).toLocaleString('en-US')} a day against ${c.reserves ? '$' + Math.round(c.reserves).toLocaleString('en-US') + ' in tracked reserves (' + c.ratio.toFixed(1) + '×; the limit is ' + c.limit + '×)' : 'no reserve data'}. Still counted (config reserves.neverDrop); look into it.` : c.reserves ? `Passes: ${c.ratio.toFixed(1)}× its tracked reserves (limit ${c.limit}×)` : 'No reserve data', `${nm} is counted even though it breaks the rule`); }
+      { const st = reserves.status(), ch = exchangeChecks(), sk0 = volumeSkips(), none = Object.entries(ch).filter(([k, c]) => c.unverified && c.reported >= 1e6 && !sk0[k]).map(([k]) => exchangeList.names[k] || k);
         add('Exchange lists', 'Exchange reserves (DefiLlama)', MOCK || (st.at && now - Date.parse(st.at) < 30 * 36e5), `${st.at ? 'Read ' + ago(Date.parse(st.at)) + ', ' + st.exchanges + ' exchanges' : 'Not read yet'}${st.error ? '. Last error: ' + st.error : ''}. No reserves or traffic figure (counted, marked "reserves not published"): ${none.join(', ') || 'none'}. Add their monthly visits to config.exchangeTraffic.`, 'The reserves check uses the last figures it has'); }
       add('Exchange lists', 'DefiLlama (decentralized exchanges total)', v.dexOk, v.dexOk ? 'OK' : (v.dexError || 'No figure'), 'DEX volume is missing from the total');
     }
@@ -1386,6 +1448,16 @@ function health() {
   // Data checks: numbers that look wrong even though every source answered (the kind of problem that
   // excluded NonKYC on Dec 31, 2026). Shown with the sources, so a lasting one turns the box red.
   for (const c of dataChecks(now)) add('Data checks', c.name, c.ok, c.detail, c.matters);
+  { const top = (snapshot.coins || []).filter((c) => !c.isXbt), L = (snapshot.listed || []).filter((c) => !c.tokenized && !c.unlisted);
+    const outsideP = ['CoinGecko', 'CoinPaprika', 'CoinMarketCap'];
+    const pct = (a, f) => a.length ? Math.round(a.filter(f).length / a.length * 100) + '%' : '—';
+    const lv = L.map((c) => listedVolume(c).src);
+    add('Checks', "How much is TrueCap's own", true, `Top ${top.length} coins: prices ${pct(top, (c) => livePrice(c.id) || !outsideP.includes(c.priceSource))}, volumes ${pct(top, (c) => c.volumeSource === 'TrueCap')}, circulating supply ${pct(top, (c) => c.supplySource === 'TrueCap' || c.supplySource === 'Consensus')} (TrueCap's own or the outside sites agreeing). Other ${L.length} listed coins: prices ${pct(L, (c) => c.priceSource === 'TrueCap')}, volumes ${lv.length ? Math.round(lv.filter((x) => x === 'TrueCap').length / lv.length * 100) + '%' : '—'}, supply 0% (CoinPaprika's).`, 'Information only'); }
+  { const top = (snapshot.coins || []).filter((c) => !c.isXbt);
+    const own = top.filter((c) => c.supplySource === 'TrueCap'), ex = top.filter((c) => c.supplySource !== 'TrueCap' && c.ownExisting), none = top.filter((c) => c.supplySource !== 'TrueCap' && !c.ownExisting);
+    add('Checks', "Own supply: progress", true, `${own.length} of ${top.length} top coins show TrueCap's own circulating supply. ${ex.length} more have TrueCap's count of every coin in existence, shown once supply.definition is "existing" (${ex.slice(0, 8).map((c) => c.symbol.toUpperCase()).join(', ')}). Still outside figures, biggest first: ${none.slice(0, 15).map((c) => c.symbol.toUpperCase()).join(', ')}${none.length > 15 ? ' and ' + (none.length - 15) + ' more' : ''}.`, 'Information only'); }
+  { const sc = selfcheck || {}, pf = (sc.priceFlags || []).length, mf = (sc.mismatches || []).length, vf = volumeFlags.filter((f) => /ABOVE/.test(f.note)).length, vl = volumeFlags.length - vf;
+    add('Checks', 'Where TrueCap and the outside sites disagree', vf === 0, `TrueCap's own figure is shown in every case except a volume far above the referees'. Prices over 5% apart: ${pf}${pf ? ' (' + sc.priceFlags.slice(0, 5).map((f) => f.id + ' ' + (f.diffPct > 0 ? '+' : '') + f.diffPct + '%').join(', ') + ')' : ''}. Price changes far apart: ${mf}. Volumes far below the referees (usually their left-out exchanges): ${vl}. Volumes far ABOVE the referees (check for a mixed-up ticker; the referees' figure is shown): ${vf}${vf ? ' (' + volumeFlags.filter((f) => /ABOVE/.test(f.note)).slice(0, 5).map((f) => f.id).join(', ') + ')' : ''}. Details: /api/selfcheck`, 'A coin may show a wrong number'); }
   { const st = nostr.status(); add('Growth', 'Nostr posts', st.ok, st.detail, 'Daily XBT posts on Nostr are not going out'); }
   if (accounts) { const a = accounts.counts(); add('Accounts', 'Sign-in emails (Resend)', a.emailReady, a.emailReady ? `${a.accounts} account${a.accounts === 1 ? '' : 's'} (${a.new7d || 0} new in the last 7 days${a.newest ? ', newest ' + new Date(a.newest).toLocaleString('en-US', { timeZone: 'America/Chicago', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) + ' Chicago time' : ''}), ${a.active30d} active in 30 days, ${a.weekly} want the weekly email` : 'RESEND_API_KEY is not set in Render', 'Nobody can sign in'); }
 
@@ -2331,6 +2403,29 @@ const nostr = require('./lib/nostr')({ config, DATA_DIR, MOCK, siteUrl: SITE_URL
   dailyText: () => { const p = suggestedPosts().find((x) => x.kind === 'Daily XBT update'); return p && p.text; },
   monthlyText: () => growth.reportPost() });
 
+// Evidence for the planned report on outside sites' data (Jan 2, 2027): once a day, what TrueCap's checks found
+// that CoinGecko, CoinPaprika and CoinMarketCap count anyway. Kept in DATA_DIR/evidence/<date>.json; /api/evidence (private).
+function evidenceToday() {
+  const v = volume && volume.get(), dv = dexVolume(), ch = exchangeChecks(), sk = volumeSkips();
+  const coins = snapshot.coins || [];
+  return { date: new Date().toISOString().slice(0, 10), at: new Date().toISOString(),
+    exchangesLeftOut: Object.entries(sk).map(([k, why]) => ({ key: k, name: exchangeList.names[k] || k, why, reportedUsd: ch[k] ? Math.round(ch[k].reported) : null, reservesUsd: ch[k] ? ch[k].reserves : null, ratio: ch[k] && ch[k].ratio != null ? +ch[k].ratio.toFixed(2) : null })),
+    singleMarketsLeftOut: pairSkips(),
+    coinVolumeFarBelowReferees: volumeFlags.filter((f) => !/ABOVE/.test(f.note)),
+    supplyDifferences: coins.filter((c) => c.ownSupply && c.supplyOpinions).map((c) => ({ id: c.id, truecap: Math.round(c.ownSupply), source: c.ownSupplySource, outside: c.supplyOpinions })).filter((r) => Object.values(r.outside).some((x) => x > 0 && Math.abs(x / r.truecap - 1) > 0.02)),
+    dex: { defillamaTotal: v ? Math.round(v.dex || 0) : null, truecapFiltered: dv && dv.totalUsd ? dv.totalUsd : null, poolsLeftOutAsFake: dv ? dv.skippedFake : null },
+    delisted: coins.concat(snapshot.listed || []).filter((c) => c.unlisted).length };
+}
+let evidenceSavedFor = null;
+function saveEvidence() {
+  try {
+    const e = evidenceToday(); if (evidenceSavedFor === e.date) return;
+    const dir = path.join(DATA_DIR, MOCK ? 'evidence-mock' : 'evidence'); fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(path.join(dir, e.date + '.json'), JSON.stringify(e)); evidenceSavedFor = e.date;
+  } catch { /* next hour */ }
+}
+setInterval(saveEvidence, 36e5); setTimeout(saveEvidence, 20 * 60e3);
+
 function sitemap() {
   const day = new Date().toISOString().slice(0, 10);
   const urls = ['/', '/xbt', '/how-it-works', '/differences', '/decentralization', '/developers', '/portfolio', '/categories', '/exchanges', '/convert', '/compare', '/volume-report', ...growth.months().map((k) => '/volume-report/' + k), ...growth.popularPairs().map((p) => '/compare/' + p), '/how-to-buy/xbt', ...listedNow().filter((r) => r.id !== 'xbt' && (r.rank || 1e9) <= 300).map((r) => '/how-to-buy/' + growth.slugOf(r)), ...CATS.map((k) => '/category/' + k.slug), ...convertPaths(), ...allListedCoins().filter((c) => !c.isXbt).map((c) => '/coin/' + c.id)];
@@ -2417,6 +2512,11 @@ function serve() {
       if (!statsAllowed(req)) return statsDenied(res);
       return send(res, 200, depth ? depth.report() : { error: 'turned off' });
     }
+    if (url.pathname === '/api/evidence') { // private: today's evidence for the report, and the days saved
+      if (!statsAllowed(req)) return statsDenied(res);
+      let days = []; try { days = fs.readdirSync(path.join(DATA_DIR, MOCK ? 'evidence-mock' : 'evidence')).sort(); } catch { /* none yet */ }
+      return send(res, 200, { today: evidenceToday(), daysSaved: days });
+    }
     if (url.pathname === '/api/listing-preview') { // private: which coins the listing rules would remove
       if (!statsAllowed(req)) return statsDenied(res);
       return send(res, 200, listingPreview());
@@ -2437,7 +2537,7 @@ function serve() {
     }
     if (url.pathname === '/api/selfcheck') { // private: how TrueCap's own numbers compare with CoinGecko's
       if (!statsAllowed(req)) return statsDenied(res);
-      return send(res, 200, { ...selfcheck, volume: volumeCheck(), coinPaprika: paprika && snapshot.coins ? paprika.compare(snapshot.coins, snapshot.global) : null,
+      return send(res, 200, { ...selfcheck, volumeFlags: volumeFlags.slice(0, 60), volume: volumeCheck(), coinPaprika: paprika && snapshot.coins ? paprika.compare(snapshot.coins, snapshot.global) : null,
         supply: supplyCheck(),
         listed: listed ? { coins: listed.size(), withTrueCapPrice: listed.all().filter((c) => c.priceSource === 'TrueCap').length, coinPaprikaRequestsToday: listed.callsToday(),
           leftOutWrapped: listed.skipped().length, leftOutExamples: listed.skipped().slice(0, 40) } : null,
