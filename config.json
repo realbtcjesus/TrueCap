@@ -946,5 +946,20 @@
     "perRun": 4,
     "minPoolUsd": 1000000,
     "_note": "Jan 2, 2027: every 2 hours, up to 4 of the busiest counted Uniswap/Sushi pools on Ethereum and Base are re-read straight from the blockchain (every Swap of the last 24 hours) and compared with DexPaprika's figure."
+  },
+  "addressReviewed": {
+    "_note": "Jan 2, 2027: contract addresses where an exchange lists a different address than TrueCap, checked by hand. Key: coin id, then network, with the reason. These stop being flagged on the stats page.",
+    "usdd": {
+      "tron": "Bitget still lists the old USDD contract (TPYmHEhy...). USDD moved to TXDk8m... in 2025; Gate agrees with TrueCap."
+    },
+    "olympus": {
+      "ethereum": "Both exchanges list OHM v1 (0x3835...), which was migrated to OHM v2 (0x64aa...) in 2021. TrueCap uses v2."
+    },
+    "telcoin-2": {
+      "ethereum": "Bitget lists the old TEL contract (0x467b...); Telcoin migrated to 0x7e13... in 2024."
+    },
+    "rain": {
+      "arbitrum": "Gate agrees with TrueCap; Bitget's entry doesn't match any RAIN contract TrueCap could find."
+    }
   }
 }

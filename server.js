@@ -2488,7 +2488,7 @@ if (dexVerify) { setTimeout(() => dexVerify.run().catch(() => {}), 15 * 60e3); s
 function addressCheck() {
   if (!exchangeAssets) return null;
   const book = tokenAddresses(), rows = [];
-  for (const c of snapshot.coins || []) { const e = book[c.id]; if (!e || !e.length) continue; rows.push({ id: c.id, symbol: c.symbol, ...exchangeAssets.check(c.symbol, c.name, e) }); }
+  for (const c of snapshot.coins || []) { const e = book[c.id]; if (!e || !e.length) continue; rows.push({ id: c.id, symbol: c.symbol, ...exchangeAssets.check(c.symbol, c.name, e, (config.addressReviewed || {})[c.id] || {}) }); }
   return { checked: rows.length, confirmed1: rows.filter((r) => r.confirmed >= 1).length, confirmed2: rows.filter((r) => r.confirmed >= 2).length, mismatches: rows.filter((r) => r.mismatches.length) };
 }
 
