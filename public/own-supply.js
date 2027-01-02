@@ -1,0 +1,128 @@
+// TrueCap's own circulating supply figures, from free public sources (no sign-ups).
+// Checked against each source's live answer on 2026-12-30.
+//
+//   Fixed issuance schedules (exact, from the current block number):
+//     Bitcoin (SPM)  block height from mempool.space x Bitcoin's issuance schedule
+//     Dogecoin       block height (Blockchair) x 10,000 DOGE per block since block 600,000
+//   What the blockchain reports:
+//     Ethereum, Bitcoin Cash, Litecoin, Monero, Dash, eCash, Groestlcoin   Blockchair's circulation figure
+//     Kaspa          the Kaspa network's public API
+//     Ethereum Classic   Blockscout's coin supply
+//     Cardano        Koios (community API): circulation + unclaimed staking rewards
+//     Stellar        the Stellar Development Foundation's supply dashboard
+//     NEAR           the NEAR network's total supply (all of it circulates)
+//     Hedera         Hedera's public mirror node: released supply
+//     Hyperliquid    Hyperliquid's own API: circulating supply
+//   Stablecoins (USDT, USDC, USDS, DAI…): DefiLlama's count of tokens in circulation on every chain
+//
+//   Solana         the Solana network's own circulating figure (getSupply), through Helius when HELIUS_API_KEY is set
+//
+// Not covered (each would need a sign-up, or a judgment about which wallets count as
+// circulating): XRP, BNB, TRON, Zcash, and tokens like LINK, UNI, AAVE, SHIB.
+
+const SAT = 1e8;
+// Bitcoin: 50 BTC per block, halving every 210,000 blocks (whole satoshis).
+function btcSupply(height) {
+  let total = 0, h = height + 1, era = 0;
+  while (h > 0 && era < 64) {
+    const n = Math.min(h, 210000);
+    total += n * Math.floor((50 * SAT) / 2 ** era);
+    h -= n; era++;
+  }
+  return total / SAT;
+}
+// Dogecoin: about 98 billion by block 600,000, then 10,000 per block.
+const dogeSupply = (height) => 98e9 + Math.max(0, height - 600000) * 10000;
+
+function createOwnSupply({ fetchImpl, cfg = {}, heliusKey = '', log = console.log, file = null, fs = require('fs') }) {
+  const getJ = async (url, opts = {}) => {
+    const r = await fetchImpl(url, { ...opts, headers: { accept: 'application/json', 'user-agent': 'Mozilla/5.0 (TrueCap supply)', ...(opts.headers || {}) }, signal: AbortSignal.timeout(opts.timeoutMs || 20000) });
+    if (!r.ok) throw new Error(`answered ${r.status}`);
+    return r.json();
+  };
+  const post = (url, body, timeoutMs) => getJ(url, { method: 'POST', body: JSON.stringify(body), headers: { 'content-type': 'application/json' }, timeoutMs });
+  const blockchair = (chain) => getJ(`https://api.blockchair.com/${chain}/stats`).then((j) => j.data);
+
+  const SOURCES = {
+    bitcoin: { source: 'Bitcoin block height (mempool.space) and its issuance schedule',
+      get: async () => btcSupply(Number(await (await fetchImpl('https://mempool.space/api/blocks/tip/height', { signal: AbortSignal.timeout(20000) })).text())) },
+    ethereum: { source: 'Blockchair', get: async () => Number((await blockchair('ethereum')).circulation_approximate) / 1e18 },
+    'bitcoin-cash': { source: 'Blockchair', get: async () => (await blockchair('bitcoin-cash')).circulation / SAT },
+    litecoin: { source: 'Blockchair', get: async () => (await blockchair('litecoin')).circulation / SAT },
+    monero: { source: 'Blockchair', get: async () => (await blockchair('monero')).circulation / 1e12 },
+    // Added Jan 2, 2027 (each checked against the live answer that day):
+    dash: { source: 'Blockchair', get: async () => (await blockchair('dash')).circulation / SAT },
+    ecash: { source: 'Blockchair', get: async () => (await blockchair('ecash')).circulation / 100 }, // 1 XEC = 100 satoshis
+    groestlcoin: { source: 'Blockchair', get: async () => (await blockchair('groestlcoin')).circulation / SAT },
+    kaspa: { source: 'Kaspa public API (api.kaspa.org)', get: async () => Number((await getJ('https://api.kaspa.org/info/coinsupply')).circulatingSupply) / 1e8 },
+    'ethereum-classic': { source: 'Blockscout (Ethereum Classic explorer)', get: async () => Number((await getJ('https://etc.blockscout.com/api?module=stats&action=coinsupply')).result) },
+    tezos: { source: 'TzKT (Tezos explorer): circulating supply', get: async () => Number((await getJ('https://api.tzkt.io/v1/statistics/current')).circulatingSupply) / 1e6 },
+    // kind 'existing': every coin that exists on the chain (nothing subtracted for foundation or team wallets). Shown
+    // only when supply.definition is 'existing'; otherwise recorded and compared on the stats page.
+    cosmos: { kind: 'existing', source: 'Cosmos Hub (bank module total supply, via PublicNode)', get: async () => Number((await getJ('https://cosmos-rest.publicnode.com/cosmos/bank/v1beta1/supply/by_denom?denom=uatom')).amount.amount) / 1e6 },
+    celestia: { kind: 'existing', source: 'Celestia (bank module total supply, via PublicNode)', get: async () => Number((await getJ('https://celestia-rest.publicnode.com/cosmos/bank/v1beta1/supply/by_denom?denom=utia')).amount.amount) / 1e6 },
+    'injective-protocol': { kind: 'existing', source: 'Injective (bank module total supply)', get: async () => Number((await getJ('https://sentry.lcd.injective.network/cosmos/bank/v1beta1/supply/by_denom?denom=inj')).amount.amount) / 1e18 },
+    aptos: { kind: 'existing', source: 'Aptos network (coin supply)', get: async () => Number((await post('https://api.mainnet.aptoslabs.com/v1/view', { function: '0x1::coin::supply', type_arguments: ['0x1::aptos_coin::AptosCoin'], arguments: [] }))[0].vec[0]) / 1e8 },
+    'avalanche-2': { kind: 'existing', source: 'Avalanche P-Chain (current supply)', get: async () => Number((await post('https://api.avax.network/ext/bc/P', { jsonrpc: '2.0', id: 1, method: 'platform.getCurrentSupply', params: {} })).result.supply) / 1e9 },
+    algorand: { kind: 'existing', source: 'Algorand network (total money, via AlgoNode)', get: async () => Number((await getJ('https://mainnet-api.algonode.cloud/v2/ledger/supply'))['total-money']) / 1e6 },
+    dogecoin: { source: 'Dogecoin block height (Blockchair) and its issuance schedule', get: async () => dogeSupply(Number((await blockchair('dogecoin')).best_block_height)) },
+    cardano: { source: 'Koios (Cardano community API)', get: async () => { const t = (await getJ('https://api.koios.rest/api/v1/totals?limit=1'))[0]; return (Number(t.circulation) + Number(t.reward)) / 1e6; } },
+    stellar: { source: 'Stellar Development Foundation dashboard', get: async () => Number((await getJ('https://dashboard.stellar.org/api/v2/lumens')).circulatingSupply) },
+    near: { source: 'NEAR network (total supply)', get: async () => Number((await post('https://rpc.mainnet.near.org', { jsonrpc: '2.0', id: 'tc', method: 'block', params: { finality: 'final' } })).result.header.total_supply) / 1e24 },
+    'hedera-hashgraph': { source: 'Hedera mirror node (released supply)', get: async () => Number((await getJ('https://mainnet-public.mirrornode.hedera.com/api/v1/network/supply')).released_supply) / SAT },
+    hyperliquid: { source: 'Hyperliquid API', get: async () => Number((await post('https://api.hyperliquid.xyz/info', { type: 'tokenDetails', tokenId: '0x0d01dc56dcaaca66ad901c959b4011ec' })).circulatingSupply) },
+  };
+  const skip = new Set(cfg.skip || []);
+  let figures = {}; // id -> { supply, source, at } | { error, at }
+  // Kept on disk (DATA_DIR/own-supply.json) so a restart or a new version doesn't forget the last good figures.
+  if (file) try { figures = JSON.parse(fs.readFileSync(file, 'utf8')) || {}; } catch { /* first run */ }
+  const persist = () => { if (file) try { fs.writeFileSync(file + '.tmp', JSON.stringify(figures)); fs.renameSync(file + '.tmp', file); } catch { /* next time */ } };
+  let running = false;
+
+  // Solana: the network's own circulating figure (it publishes which accounts don't circulate), through Helius.
+  // Solana's supply answer is slow (it adds up every account), so each try gets 2 minutes. Helius is asked
+  // first; if it fails, Solana's own public endpoint. (PublicNode refuses this question with 403.) Both errors
+  // are kept, so the stats page shows what went wrong where.
+  const solSupply = async (url) => { const j = await post(url, { jsonrpc: '2.0', id: 1, method: 'getSupply', params: [{ excludeNonCirculatingAccountsList: true }] }, 120000); if (j.error) throw new Error(j.error.message || 'error'); return Number(j.result.value.circulating) / 1e9; };
+  if (heliusKey) SOURCES.solana = { source: 'Solana network (getSupply, through Helius or Solana\'s public endpoint)', maxAgeHours: 24,
+    get: async () => {
+      try { return await solSupply(`https://mainnet.helius-rpc.com/?api-key=${encodeURIComponent(heliusKey)}`); }
+      catch (e1) {
+        try { return await solSupply('https://api.mainnet-beta.solana.com'); }
+        catch (e2) { throw new Error(`Helius: ${e1.message}; Solana's public endpoint: ${e2.message}`); }
+      }
+    } };
+  async function run(coinIds = []) {
+    if (running) return figures;
+    running = true;
+    try {
+      for (const [id, s] of Object.entries(SOURCES)) {
+        if (skip.has(id)) continue;
+        try { const v = await s.get(); if (!(v > 0) || !isFinite(v)) throw new Error('no figure'); figures[id] = { supply: v, source: s.source, at: Date.now(), kind: s.kind || 'circulating' }; }
+        catch (e) { figures[id] = { ...(figures[id] || {}), source: s.source, error: e.message, errorAt: Date.now() }; }
+        await new Promise((r) => setTimeout(r, 500)); // gentle with the free services
+      }
+      // Stablecoins: one list for all of them (US-dollar ones only).
+      try {
+        const j = await getJ('https://stablecoins.llama.fi/stablecoins?includePrices=false');
+        const want = new Set(coinIds);
+        for (const a of j.peggedAssets || []) {
+          if (!a.gecko_id || !want.has(a.gecko_id) || skip.has(a.gecko_id) || SOURCES[a.gecko_id]) continue;
+          // Any peg (peggedUSD, peggedEUR, peggedGOLD…): DefiLlama counts tokens in the peg's unit, one per token (Jan 2, 2027: euro and other pegs added).
+          const circ = a.circulating || {}, v = circ.peggedUSD > 0 ? circ.peggedUSD : Object.values(circ).find((x) => x > 0);
+          if (v > 0) figures[a.gecko_id] = { supply: v, source: 'DefiLlama (stablecoins in circulation on every chain)', at: Date.now(), stable: true, kind: 'circulating' };
+        }
+      } catch (e) { log('Own supply: DefiLlama stablecoins unavailable: ' + e.message); }
+    } finally { running = false; persist(); }
+    return figures;
+  }
+  // A coin's figure, if it's recent (within 6 hours).
+  // (Solana: within 24 hours. Its supply grows only about 0.01% a day, and its answer is often slow.)
+  const maxAge = (id) => ((SOURCES[id] && SOURCES[id].maxAgeHours) || 6) * 36e5;
+  const get = (id) => { const f = figures[id]; return f && f.supply > 0 && Date.now() - f.at < maxAge(id) ? f : null; };
+  return { run, get, all: () => figures, covered: () => Object.keys(SOURCES), maxAge };
+}
+
+module.exports = createOwnSupply;
+module.exports.btcSupply = btcSupply;
+module.exports.dogeSupply = dogeSupply;
