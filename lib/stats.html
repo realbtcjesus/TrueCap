@@ -53,6 +53,7 @@ td.n{text-align:right;font-weight:600;width:90px}
 <div class="wrap">
   <h1>Site stats</h1>
   <p class="sub">Private. Visitors are counted once per day without cookies; no personal data is stored. <a href="/">Back to the site</a> · <a href="/stats/logout">Sign out</a></p>
+  <div class="health" id="acct"><h2>Accounts</h2><p class="k">Loading…</p></div>
   <div class="health" id="health"><h2><span class="dot wait"></span>Checking data sources…</h2></div>
   <div class="health" id="posts"><h2>Ready to post</h2><p class="k">Loading…</p></div>
   <div class="health" id="fixes"><h2>Corrections from visitors</h2><p class="k">Loading…</p></div>
@@ -175,6 +176,8 @@ async function loadHealth() {
   let h;
   try { const r = await fetch('/api/health'); if (!r.ok) throw new Error(); h = await r.json(); }
   catch { box.className = 'health warn'; box.innerHTML = '<h2><span class="dot wait"></span>Couldn\'t check the data sources right now.</h2>'; return; }
+  { const a = h.sources.find((x) => x.group === 'Accounts'), el = document.getElementById('acct');
+    if (el) el.innerHTML = a ? `<h2><span class="dot ${a.ok ? 'ok' : 'down'}"></span>Accounts</h2><p class="k">${esc(a.detail || '')}</p>` : '<h2>Accounts</h2><p class="k">Accounts are turned off.</p>'; }
   const bad = h.sources.filter((x) => x.problem), wait = h.sources.filter((x) => !x.ok && !x.problem);
   const open = box.querySelector('details') && box.querySelector('details').open;
   let groups = '', last = '';
