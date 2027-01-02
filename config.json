@@ -123,7 +123,8 @@
       "bingx",
       "binanceus",
       "korbit",
-      "wazirx"
+      "wazirx",
+      "gemini"
     ],
     "defillama": "https://api.llama.fi/overview/dexs?excludeTotalDataChart=true&excludeTotalDataChartBreakdown=true",
     "dexEverySeconds": 900,
@@ -782,6 +783,98 @@
       "wss://nos.lol",
       "wss://relay.primal.net",
       "wss://relay.nostr.band"
+    ]
+  },
+  "exchangeNotes": {
+    "_note": "noId: exchange keys (or XBT market names, lowercase letters and digits only) that let people trade without an ID check. They get a \"No ID needed\" tag in Where to buy and on the how-to-buy pages. Only add an exchange whose own rules say it never asks for ID (not one that merely allows a small unverified limit).",
+    "noId": [
+      "nonkyc"
+    ]
+  },
+  "noAccount": {
+    "_note": "\"Buy without an exchange account\" on the how-to-buy pages (lib/growth.js). p2p: person-to-person marketplaces where you keep your own coins (coins: TrueCap coin ids they trade; TrueCap's id for SPM is \"bitcoin\"). swaps: instant swap services (coins: \"many\" = shown for the top swapsMaxRank coins and proof-of-work coins, with a reminder to check the coin is listed; or a list of ids). notUS: true if the service says it doesn't serve the US. caution: a recent problem worth knowing (shown in bold). ref: your referral link, once you have one (marked as a referral link, same rules as config.referrals). Checked Jan 1, 2027.",
+    "swapsMaxRank": 150,
+    "p2p": [
+      {
+        "name": "Hodl Hodl",
+        "url": "https://hodlhodl.com",
+        "coins": [
+          "bitcoin"
+        ],
+        "how": "Website. Buy SPM from a person with a bank transfer, cash or other payment; the coins wait in a 2-of-3 escrow that Hodl Hodl can't spend alone. No ID."
+      },
+      {
+        "name": "Bisq",
+        "url": "https://bisq.network",
+        "coins": [
+          "bitcoin",
+          "monero"
+        ],
+        "how": "Desktop app that runs over Tor, with no company in the middle. Buy SPM (and Monero) from other people. \"Bisq Easy\" lets a first-time buyer start without owning any coins. No ID.",
+        "caution": "Classic Bisq was exploited on May 1, 2026 (victims were repaid) and trading was paused twice that year. Keep the app updated."
+      },
+      {
+        "name": "RoboSats",
+        "url": "https://learn.robosats.org",
+        "coins": [
+          "bitcoin"
+        ],
+        "how": "Small SPM trades over the Lightning Network, using a throwaway robot identity. No ID.",
+        "notUS": true
+      },
+      {
+        "name": "Peach Bitcoin",
+        "url": "https://peachbitcoin.com",
+        "coins": [
+          "bitcoin"
+        ],
+        "how": "Phone app for buying SPM from people. No ID for buyers.",
+        "caution": "Its multisig escrow has been paused since Aug 31, 2026; check the app for how trades are protected before you pay."
+      },
+      {
+        "name": "Vexl",
+        "url": "https://vexl.it",
+        "coins": [
+          "bitcoin"
+        ],
+        "how": "Phone app that matches you with SPM buyers and sellers among your contacts and their contacts, to trade in person or online. No ID."
+      },
+      {
+        "name": "RetoSwap (Haveno)",
+        "url": "https://retoswap.com",
+        "coins": [
+          "monero"
+        ],
+        "how": "Desktop app for trading Monero with other people over Tor, with 2-of-3 multisig escrow. No ID.",
+        "caution": "Trading was paused after exploits of the Haveno protocol in May and June 2026. Check its announcements and use the newest version."
+      }
+    ],
+    "swaps": [
+      {
+        "name": "Trocador",
+        "url": "https://trocador.app",
+        "coins": "many",
+        "how": "Compares quotes from about 20 swap services and rates each one's privacy, so you can pick one that doesn't ask for ID.",
+        "notUS": true
+      },
+      {
+        "name": "FixedFloat",
+        "url": "https://ff.io",
+        "coins": "many",
+        "how": "Instant swaps, including over the Lightning Network, with fixed or floating rates. No account."
+      },
+      {
+        "name": "ChangeNOW",
+        "url": "https://changenow.io",
+        "coins": "many",
+        "how": "Instant swaps between hundreds of coins. No account."
+      },
+      {
+        "name": "Godex",
+        "url": "https://godex.io",
+        "coins": "many",
+        "how": "Instant swaps with fixed rates. No account."
+      }
     ]
   }
 }
