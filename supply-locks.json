@@ -181,6 +181,18 @@
         }
       ],
       "note": "The contract's totalSupply() (45,467,000) is a number written into its 2018 code, not a count: only 24,431,259.03 QNT were ever minted (all on June 25, 2018; reported by CoinDesk and Phemex from the chain's mint records), so 21,035,740.97 are subtracted as never created. The tokens at the contract's own address can't move. What's left (about 14.88 million) can move, including Quant's own reserves. Caution: the 2018 sale contract can still mint; TrueCap's figure would show that as a jump."
+    },
+    "bnkr-bankrcoin": {
+      "reviewed": "2027-01-02",
+      "singleChain": true,
+      "locked": [],
+      "note": "Launched on Base (Clanker) with no team vesting contracts; exists on Base only. Listed-tier id (CoinPaprika)."
+    },
+    "mubarak-mubarak": {
+      "reviewed": "2027-01-02",
+      "singleChain": true,
+      "locked": [],
+      "note": "Launched on BNB Chain (four.meme) with no team allocation; exists on BNB Chain only (a separate, unrelated Solana token uses the same name). Listed-tier id (CoinPaprika)."
     }
   }
 }

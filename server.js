@@ -1137,6 +1137,18 @@ async function refresh() {
   const listedCoins = listed ? listed.build(coins, ((volume && volume.get()) || {}).extra) : [];
   // Tokenized funds, stocks and loans go to their own tab: not ranked with cryptocurrencies or counted in totals.
   for (const c of [...coins, ...listedCoins]) c.tokenized = !c.isXbt && isTokenized(c);
+  // Listed-tier tokens checked by hand to exist on one blockchain only (supply-locks.json, singleChain): their total on
+  // that chain (minus burn addresses), read through the exchanges' contract lists, replaces CoinPaprika's figure.
+  let LC = null; try { LC = listedChain; } catch { /* not set up yet during the first build */ }
+  if (LC) for (const c of listedCoins) {
+    const lk = supplyLocks()[c.id]; if (!lk || !lk.singleChain) continue;
+    const f = LC.get(c.id); if (!f || !(f.existing > 0)) continue;
+    const before = c.circulating_supply;
+    if (before > 0 && before > f.existing * 1.02) c.outsideAboveExisting = { outside: Math.round(before), existing: Math.round(f.existing), network: f.network };
+    c.circulating_supply = f.existing; c.market_cap = (c.current_price || 0) * f.existing; c.capSource = 'TrueCap';
+    c.supplySource = 'TrueCap'; c.supplyDefinition = 'existing';
+    c.ownSupplySource = `its contract on ${f.network[0].toUpperCase() + f.network.slice(1)}: total ${Math.round(f.total).toLocaleString('en-US')}${f.burned >= 1 ? ' minus ' + Math.round(f.burned).toLocaleString('en-US') + ' burned' : ''}`;
+  }
   applyListingRules([...coins, ...listedCoins]);
   [...coins, ...listedCoins].filter((c) => !c.tokenized && !c.unlisted).sort((a, b) => (b.market_cap || 0) - (a.market_cap || 0)).forEach((c, i) => { c.rank = i + 1; });
   [...coins, ...listedCoins].filter((c) => c.unlisted).forEach((c) => { c.rank = null; });
@@ -2543,7 +2555,7 @@ function evidenceToday() {
     exchangesLeftOut: Object.entries(sk).map(([k, why]) => ({ key: k, name: exchangeList.names[k] || k, why, reportedUsd: ch[k] ? Math.round(ch[k].reported) : null, reservesUsd: ch[k] ? ch[k].reserves : null, ratio: ch[k] && ch[k].ratio != null ? +ch[k].ratio.toFixed(2) : null })),
     singleMarketsLeftOut: pairSkips(),
     coinVolumeFarBelowReferees: volumeFlags.filter((f) => !/ABOVE/.test(f.note)),
-    outsideSupplyAboveEverythingThatExists: coins.filter((c) => c.outsideAboveExisting).map((c) => ({ id: c.id, ...c.outsideAboveExisting, outsideSources: c.supplyOpinions || null })),
+    outsideSupplyAboveEverythingThatExists: coins.concat(snapshot.listed || []).filter((c) => c.outsideAboveExisting).map((c) => ({ id: c.id, ...c.outsideAboveExisting, outsideSources: c.supplyOpinions || null })),
     supplyDifferences: coins.filter((c) => c.ownSupply && c.supplyOpinions).map((c) => ({ id: c.id, truecap: Math.round(c.ownSupply), source: c.ownSupplySource, outside: c.supplyOpinions })).filter((r) => Object.values(r.outside).some((x) => x > 0 && Math.abs(x / r.truecap - 1) > 0.02)),
     dex: { defillamaTotal: v ? Math.round(v.dex || 0) : null, truecapFiltered: dv && dv.totalUsd ? dv.totalUsd : null, poolsLeftOutAsFake: dv ? dv.skippedFake : null },
     delisted: coins.concat(snapshot.listed || []).filter((c) => c.unlisted).length,
