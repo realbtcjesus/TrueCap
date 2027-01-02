@@ -391,7 +391,11 @@ function applySupply(coins) {
     const chx = chainSupply && chainSupply.get(c.id);
     if (EX && chx && chx.reviewed && chx.existing > 0) {
       const ref0 = cs ? cs.value : c.circulating_supply;
-      if (!(ref0 > 0) || chx.existing >= ref0 * 0.98) {
+      // singleChain (set by hand in supply-locks.json once checked that the token exists on no other blockchain): the
+      // chain total is the whole supply, so it wins even below the outside figure (which then can't be right).
+      const single = !!((supplyLocks()[c.id] || {}).singleChain);
+      if (single && ref0 > 0 && chx.existing < ref0 * 0.98) c.outsideAboveExisting = { outside: Math.round(ref0), existing: Math.round(chx.existing), network: chx.network };
+      if (!(ref0 > 0) || chx.existing >= ref0 * 0.98 || single) {
         c.ownSupply = chx.existing; c.ownSupplySource = `its contract on ${chx.network[0].toUpperCase() + chx.network.slice(1)}: total ${Math.round(chx.total).toLocaleString('en-US')}${chx.burned ? ' minus ' + Math.round(chx.burned).toLocaleString('en-US') + ' burned' : ''}${chx.locked ? ' minus ' + Math.round(chx.locked).toLocaleString('en-US') + ' locked in vesting contracts' : ''}`;
         c.supplyDiffPct = ref0 > 0 ? (chx.existing / ref0 - 1) * 100 : null;
         c.circulating_supply = chx.existing; c.supplySource = 'TrueCap'; c.supplyDefinition = 'existing'; used = true;
@@ -2539,6 +2543,7 @@ function evidenceToday() {
     exchangesLeftOut: Object.entries(sk).map(([k, why]) => ({ key: k, name: exchangeList.names[k] || k, why, reportedUsd: ch[k] ? Math.round(ch[k].reported) : null, reservesUsd: ch[k] ? ch[k].reserves : null, ratio: ch[k] && ch[k].ratio != null ? +ch[k].ratio.toFixed(2) : null })),
     singleMarketsLeftOut: pairSkips(),
     coinVolumeFarBelowReferees: volumeFlags.filter((f) => !/ABOVE/.test(f.note)),
+    outsideSupplyAboveEverythingThatExists: coins.filter((c) => c.outsideAboveExisting).map((c) => ({ id: c.id, ...c.outsideAboveExisting, outsideSources: c.supplyOpinions || null })),
     supplyDifferences: coins.filter((c) => c.ownSupply && c.supplyOpinions).map((c) => ({ id: c.id, truecap: Math.round(c.ownSupply), source: c.ownSupplySource, outside: c.supplyOpinions })).filter((r) => Object.values(r.outside).some((x) => x > 0 && Math.abs(x / r.truecap - 1) > 0.02)),
     dex: { defillamaTotal: v ? Math.round(v.dex || 0) : null, truecapFiltered: dv && dv.totalUsd ? dv.totalUsd : null, poolsLeftOutAsFake: dv ? dv.skippedFake : null },
     delisted: coins.concat(snapshot.listed || []).filter((c) => c.unlisted).length,

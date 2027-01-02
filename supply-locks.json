@@ -56,11 +56,6 @@
       "locked": [],
       "note": "All 10 million COMP were minted at launch (checked on the chain). Team and investor vesting ended in 2024. COMP in the Comptroller and the governance Timelock can be spent by vote, so it counts."
     },
-    "quant-network": {
-      "reviewed": "2027-01-02",
-      "locked": [],
-      "note": "Fixed supply of about 14.6 million QNT minted in 2018; no vesting contracts. Quant's own treasury can move, so it counts."
-    },
     "blackrock-usd-institutional-digital-liquidity-fund": {
       "reviewed": "2027-01-02",
       "locked": [],
@@ -154,17 +149,20 @@
     "dogwifcoin": {
       "reviewed": "2027-01-02",
       "locked": [],
-      "note": "Fair launch in 2023 with no team or investor allocation and no vesting contracts."
+      "note": "Fair launch in 2023 with no team or investor allocation and no vesting contracts.",
+      "singleChain": true
     },
     "useless-3": {
       "reviewed": "2027-01-02",
       "locked": [],
-      "note": "Fair launch on a bonding-curve launchpad: no team allocation or vesting contracts."
+      "note": "Fair launch on a bonding-curve launchpad: no team allocation or vesting contracts.",
+      "singleChain": true
     },
     "comedian": {
       "reviewed": "2027-01-02",
       "locked": [],
-      "note": "Fair launch on pump.fun: no team allocation or vesting contracts."
+      "note": "Fair launch on pump.fun: no team allocation or vesting contracts. Exists only on Solana (checked by hand), so its Solana total is the whole supply, even where outside sites show more.",
+      "singleChain": true
     },
     "bitget-token": {
       "reviewed": "2027-01-02",
