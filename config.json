@@ -70,7 +70,7 @@
     "checkAgainstCoinGecko": true
   },
   "volume": {
-    "_note": "TrueCap's own 24h trading volume, counted from each exchange's full price list every everySeconds, plus DefiLlama's total for decentralized exchanges (DEXs). mode: \"check\" = count it and compare it with CoinGecko's in the self-check report, but keep showing CoinGecko's; \"total\" = show TrueCap's own total volume; \"all\" = also each coin's own volume, shown when it's between coinMinShare and coinMaxShare times CoinPaprika's figure for that coin (CoinGecko's if CoinPaprika doesn't list it); otherwise CoinPaprika's, then CoinGecko's, is shown. TrueCap's count leaves out DEXs, so a coin traded mostly there would look too small, and a count far above the backup usually means a different token with the same ticker got mixed in. TrueCap's figure is only shown while at least minExchanges exchanges answer; otherwise CoinGecko's is. Binance and Bybit (and any exchange that refuses US servers) are read through the Frankfurt helper: set RELAY_URL and RELAY_KEY on the hosting service. maxDiffPct: a pair whose price is further than this from the coin's TrueCap price is left out (usually a different coin with the same ticker). Since Dec 31, 2026, exchanges the exchange check finds reporting more than suspectTurnover times the typical exchange's trading per dollar of orders (a sign of inflated volume, on at least 3 of the checked coins) are left out of the count and of prices (excludeSuspect), and so is any exchange key in exclude. Since Jan 1, 2027 single markets are checked too: an exchange-coin pair reporting over suspectPairTurnover (10 since Jan 1, 2027; it was 5, which also caught real markets such as Binance SOL) times the typical exchange's turnover for that coin (at least $5M a day) is left out on its own. TradeOgre, AscendEX, BitMart and CoinEx were tried on Jan 1, 2027 and removed: they refuse both TrueCap's server and the Frankfurt helper.",
+    "_note": "TrueCap's own 24h trading volume, counted from each exchange's full price list every everySeconds, plus DefiLlama's total for decentralized exchanges (DEXs). mode: \"check\" = count it and compare it with CoinGecko's in the self-check report, but keep showing CoinGecko's; \"total\" = show TrueCap's own total volume; \"all\" = also each coin's own volume, shown when it's between coinMinShare and coinMaxShare times CoinPaprika's figure for that coin (CoinGecko's if CoinPaprika doesn't list it); otherwise CoinPaprika's, then CoinGecko's, is shown. TrueCap's count leaves out DEXs, so a coin traded mostly there would look too small, and a count far above the backup usually means a different token with the same ticker got mixed in. TrueCap's figure is only shown while at least minExchanges exchanges answer; otherwise CoinGecko's is. Binance and Bybit (and any exchange that refuses US servers) are read through the Frankfurt helper: set RELAY_URL and RELAY_KEY on the hosting service. maxDiffPct: a pair whose price is further than this from the coin's TrueCap price is left out (usually a different coin with the same ticker). Since Dec 31, 2026, exchanges the exchange check finds reporting more than suspectTurnover times the typical exchange's trading per dollar of orders (a sign of inflated volume, on at least 3 of the checked coins) are left out of the count and of prices (excludeSuspect), and so is any exchange key in exclude. Since Jan 1, 2027 single markets are checked too: an exchange-coin pair reporting over suspectPairTurnover (10 since Jan 1, 2027; it was 5, which also caught real markets such as Binance SOL) times the typical exchange's turnover for that coin (at least $5M a day) is left out on its own. TradeOgre, AscendEX, BitMart and CoinEx were tried on Jan 1, 2027 and removed: they refuse both TrueCap's server and the Frankfurt helper. Since Jan 2, 2027 whole exchanges are judged by the reserves check (config.reserves), not by suspectTurnover; suspectPairTurnover still applies to single markets, with 'typical' worked out from exchanges that pass the reserves check.",
     "mode": "all",
     "coinMinShare": 0.25,
     "coinMaxShare": 3,
@@ -876,5 +876,32 @@
         "how": "Instant swaps with fixed rates. No account."
       }
     ]
+  },
+  "reserves": {
+    "_note": "The reserves check (server.js exchangeChecks, lib/reserves.js), Jan 2, 2027. It replaced the whole-exchange order-book rule (volume.suspectTurnover is no longer used for whole exchanges). Reserves come from DefiLlama every 6 hours. An exchange reporting more than maxTimes x its reserves a day is left out; where DefiLlama tracks less than thinUsd, its figure is probably incomplete, so the limit is thinMaxTimes. Exchanges with no reserve data get the traffic check: reported daily trading per monthly website visit (exchangeTraffic) above maxPerVisitUsd is left out; with no traffic figure either, they're counted and marked 'reserves not published'. slugs: extra exchange key -> DefiLlama slug mappings (lib/reserves.js has the built-in list). Set enabled to false to turn the check off.",
+    "enabled": true,
+    "maxTimes": 1,
+    "thinUsd": 25000000,
+    "thinMaxTimes": 20,
+    "maxPerVisitUsd": 1000,
+    "slugs": {}
+  },
+  "exchangeTraffic": {
+    "_note": "Monthly website visits for exchanges that don't publish reserves (the traffic check). Enter estimates from Similarweb (similarweb.com/website/<domain>), one source for every exchange, and refresh monthly. Exchanges not listed here are counted and marked 'reserves not published'.",
+    "coinbase": {
+      "visits": 23890000,
+      "month": "2026-11",
+      "source": "Similarweb (via bloggersideas.com)"
+    },
+    "kraken": {
+      "visits": 9870000,
+      "month": "2025-12",
+      "source": "Semrush (replace with Similarweb)"
+    },
+    "digifinex": {
+      "visits": 4600000,
+      "month": "2025-08",
+      "source": "Semrush (replace with Similarweb)"
+    }
   }
 }

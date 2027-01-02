@@ -445,6 +445,12 @@ data/                  price history and logo on your computer (not uploaded to 
 Prices are for information only and are not financial advice.
 
 
+## Added Jan 2, 2027
+- **Reserves check** (`lib/reserves.js`, `config.reserves`) replaces the whole-exchange order-book rule, which padded order books could fool (it was leaving out Binance). Reserves from DefiLlama every 6 hours; an exchange reporting more than 1× its reserves a day is left out (20× where DefiLlama tracks under $25M, since that figure is probably incomplete). Exchanges with no reserve data get a **traffic check** (`config.exchangeTraffic`, monthly visits from Similarweb by hand; over $1,000 a day per monthly visit is left out); with no traffic figure either they're counted and marked "reserves not published" (listed on the stats page).
+- `lib/volume.js` now records each exchange's **reported** trading (known coins and stablecoins) even when it's left out.
+- The single-market check's "typical" is worked out from exchanges that pass the reserves check (`depth.report(trusted)`). Prices leave out the same exchanges as the volume count.
+- Exchanges page: Reserves and Trading ÷ reserves columns; fake volume report and How it works rewritten for the new checks; `/api/v1/exchanges` adds `reported_24h_usd`, `reserves_usd`, `trading_vs_reserves`, `reserves_limit`.
+
 ## Added Jan 1, 2027
 
 ### Growth and referrals (Jan 1, 2027, later)

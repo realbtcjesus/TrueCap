@@ -142,20 +142,52 @@ const volume = VOL.enabled === false ? null : require('./lib/volume')({
   known: () => (paprika ? paprika.list() : []),
   skip: () => volumeSkips(), skipPair: () => pairSkips(),
 });
+// Exchange reserves from DefiLlama (lib/reserves.js), for the reserves check below.
+const RES = config.reserves || {};
+const reserves = require('./lib/reserves')({ DATA_DIR, MOCK, slugs: RES.slugs || {} });
+// The reserves check (Jan 2, 2027; it replaced the old whole-exchange order-book rule, which padded order
+// books could fool and which wrongly caught Binance). An exchange can't honestly trade many times
+// everything it holds every day:
+//  - reserves of reserves.thinUsd ($25M) or more: reported daily trading must stay under reserves.maxTimes (1) × reserves;
+//  - reserves under that (DefiLlama probably tracks only part of them, e.g. coins on chains it doesn't read):
+//    under reserves.thinMaxTimes (20) × reserves;
+//  - no reserve data: the traffic check, reported daily trading per monthly website visit (config.exchangeTraffic,
+//    entered by hand from Similarweb) must stay under reserves.maxPerVisitUsd ($1,000). With no traffic figure
+//    either, the exchange is counted and marked "reserves not published".
+// { key: { reported, reserves, ratio, limit, thin, visits, perVisit, fails, unverified } }
+function exchangeChecks() {
+  const v = volume && volume.get(), T = config.exchangeTraffic || {}, out = {};
+  const thinUsd = RES.thinUsd ?? 25e6;
+  for (const e of (v && v.exchanges) || []) {
+    if (!e.ok) continue;
+    const rep = e.reported || 0, res = reserves.get(e.key), row = { reported: rep, reserves: res };
+    if (res) { row.thin = res < thinUsd; row.limit = row.thin ? (RES.thinMaxTimes ?? 20) : (RES.maxTimes ?? 1); row.ratio = rep / res; row.fails = row.ratio > row.limit; }
+    else if (T[e.key] && T[e.key].visits > 0) { row.visits = T[e.key].visits; row.perVisit = rep / row.visits; row.limit = RES.maxPerVisitUsd ?? 1000; row.fails = row.perVisit > row.limit; }
+    else row.unverified = true;
+    out[e.key] = row;
+  }
+  return out;
+}
 // Exchanges left out of TrueCap's volume count, and so of its prices: those listed in volume.exclude (by
-// hand), and those the exchange check (lib/depth.js) finds reporting more than volume.suspectTurnover times
-// the typical exchange's trading per dollar of orders, a sign of inflated volume (volume.excludeSuspect).
+// hand) and those failing the reserves check. { key: reason }
 function volumeSkips() {
   const out = {};
   for (const k of VOL.exclude || []) out[k] = 'left out by hand: ' + ((VOL.excludeNotes || {})[k] || 'see volume.exclude');
-  if (VOL.excludeSuspect !== false) {
-    try {
-      const r = typeof depth !== 'undefined' && depth && depth.report();
-      for (const e of (r && r.exchanges) || []) if (e.turnoverVsTypical != null && e.turnoverVsTypical > (VOL.suspectTurnover || 5) && Object.keys(e.coins || {}).length >= 3)
-        out[e.key] = `reports ${e.turnoverVsTypical}× the typical exchange's trading per dollar of orders (exchange check)`;
-    } catch { /* no report yet */ }
+  if (RES.enabled !== false) {
+    const big = (n) => '$' + (n >= 1e9 ? (n / 1e9).toFixed(2) + 'B' : (n / 1e6).toFixed(n >= 1e7 ? 0 : 1) + 'M');
+    for (const [k, c] of Object.entries(exchangeChecks())) {
+      if (!c.fails || out[k]) continue;
+      out[k] = c.reserves ? `reports ${big(c.reported)} a day against ${big(c.reserves)} in reserves (${c.ratio >= 10 ? Math.round(c.ratio) : c.ratio.toFixed(1)}×; the limit is ${c.limit}×) (reserves check)`
+        : `reports ${big(c.reported)} a day with about ${(c.visits / 1e6).toFixed(c.visits < 1e6 ? 2 : 1)}M website visits a month ($${Math.round(c.perVisit).toLocaleString('en-US')} a day per monthly visit; the limit is $${c.limit.toLocaleString('en-US')}) (traffic check)`;
+    }
   }
   return out;
+}
+// Exchanges that pass the reserves check (published reserves, under the limit): "typical" for the
+// single-market check below is worked out from these only.
+function trustedExchanges() {
+  const skips = volumeSkips();
+  return new Set(Object.entries(exchangeChecks()).filter(([k, c]) => c.reserves && !c.fails && !skips[k]).map(([k]) => k));
 }
 // Single markets left out (since Jan 1, 2027): an exchange can look normal overall but report one coin's
 // trading far out of line with its order book for that coin (e.g. Bitrue's BTC/USDT: about 250 times its
@@ -167,7 +199,7 @@ function pairSkips() {
   const out = {};
   if (VOL.excludeSuspect === false) return out;
   try {
-    const r = typeof depth !== 'undefined' && depth && depth.report();
+    const r = typeof depth !== 'undefined' && depth && depth.report(trustedExchanges());
     if (!r) return out;
     for (const e of r.exchanges || []) for (const [b, row] of Object.entries(e.coins || {})) {
       const typ = r.typicalTurnover && r.typicalTurnover[b];
@@ -828,7 +860,8 @@ function feedListPrices() {
   const v = volume && volume.get();
   if (!v || !v.markets) return;
   const suspect = new Set();
-  try { const r = depth && depth.report(); for (const e of (r && r.exchanges) || []) if (e.turnoverVsTypical != null && e.turnoverVsTypical > (LIVE.suspectTurnover || 5)) suspect.add(e.name); } catch { /* no report yet */ }
+  // Exchanges left out of the volume count (by hand or by the reserves check) are left out of prices too.
+  try { for (const k of Object.keys(volumeSkips())) suspect.add(exchangeList.names[k] || k); } catch { /* not ready */ }
   const minUsd = LIVE.listMinVolumeUsd ?? 10000;
   const map = {};
   for (const [id, rows] of Object.entries(v.markets)) {
@@ -1321,6 +1354,8 @@ function health() {
     else {
       add('Exchange lists', 'Volume count', now - Date.parse(v.at) < 10 * 60e3 && v.exchangesOk >= (VOL.minExchanges || 10), `Last counted ${ago(Date.parse(v.at))}, ${v.exchangesOk} of ${v.exchangesTracked} exchanges answered`, 'Volume falls back to CoinPaprika and CoinGecko if fewer than ' + (VOL.minExchanges || 10) + ' answer');
       for (const e of v.exchanges) add('Exchange lists', e.name, e.ok, e.ok ? `${fmtN(e.pairs)} pairs${e.via && e.via !== 'direct' ? ' (via ' + e.via + ')' : ''}${e.warning ? '. Warning: ' + e.warning : ''}` : e.error, 'Its volume and markets are missing');
+      { const st = reserves.status(), ch = exchangeChecks(), none = Object.entries(ch).filter(([, c]) => c.unverified && c.reported >= 1e6).map(([k]) => exchangeList.names[k] || k);
+        add('Exchange lists', 'Exchange reserves (DefiLlama)', MOCK || (st.at && now - Date.parse(st.at) < 30 * 36e5), `${st.at ? 'Read ' + ago(Date.parse(st.at)) + ', ' + st.exchanges + ' exchanges' : 'Not read yet'}${st.error ? '. Last error: ' + st.error : ''}. No reserves or traffic figure (counted, marked "reserves not published"): ${none.join(', ') || 'none'}. Add their monthly visits to config.exchangeTraffic.`, 'The reserves check uses the last figures it has'); }
       add('Exchange lists', 'DefiLlama (decentralized exchanges total)', v.dexOk, v.dexOk ? 'OK' : (v.dexError || 'No figure'), 'DEX volume is missing from the total');
     }
   }
@@ -1458,7 +1493,7 @@ function serveV1(req, res, url) {
   if (p === '/api/v1/trending') return send(res, 200, wrap(trending()));
   if (p === '/api/v1/categories') return send(res, 200, wrap(CATS.map((k) => { const x = catSummary(k.slug); return { slug: k.slug, name: k.name, coins: x.count, market_cap_usd: Math.round(x.cap), change_24h_pct: num(x.change, 4), volume_24h_usd: Math.round(x.vol), url: SITE_URL + '/category/' + k.slug }; })));
   { const m = p.match(/^\/api\/v1\/categories\/([a-z0-9-]+)$/); if (m) { if (!CATS.some((k) => k.slug === m[1])) return send(res, 404, { error: 'No such category. See /api/v1/categories.' }); return send(res, 200, wrap(categoryRows(m[1]))); } }
-  if (p === '/api/v1/exchanges') { const e = exchangeRows(); return send(res, 200, wrap(e.rows.map((r) => ({ id: r.key, name: r.name, volume_24h_usd: r.left ? null : Math.round(r.volume), coins: r.coins, trading_vs_order_books: r.turnover, counted: !r.left, left_out_reason: r.left || null })))); }
+  if (p === '/api/v1/exchanges') { const e = exchangeRows(); return send(res, 200, wrap(e.rows.map((r) => ({ id: r.key, name: r.name, volume_24h_usd: r.left ? null : Math.round(r.volume), coins: r.coins, trading_vs_order_books: r.turnover, reported_24h_usd: Math.round(r.reported || 0), reserves_usd: r.check && r.check.reserves ? r.check.reserves : null, trading_vs_reserves: r.check && r.check.reserves ? +r.check.ratio.toFixed(3) : null, reserves_limit: r.check && r.check.reserves ? r.check.limit : null, counted: !r.left, left_out_reason: r.left || null })))); }
   if (p === '/api/v1/decentralization') return send(res, 200, wrap(decentralizationLive()));
   if (p === '/api/v1/differences') return send(res, 200, wrap(differences()));
   return send(res, 404, { error: 'Unknown API address. See ' + SITE_URL + '/developers' });
@@ -1593,23 +1628,33 @@ function serveCategory(res, slug) {
 // (config.referrals) are off until switched on; when on, they're marked as sponsored links.
 const REF = config.referrals || {};
 function exchangeRows() {
-  const v = volume && volume.get(), rep = depth && depth.report(), skips = volumeSkips();
+  const v = volume && volume.get(), rep = depth && depth.report(trustedExchanges()), skips = volumeSkips(), chks = exchangeChecks();
   const chk = Object.fromEntries(((rep && rep.exchanges) || []).map((e) => [e.key, e]));
   const coinsOn = {};
   for (const m of Object.values((v && v.coinExchanges) || {})) for (const [k, usd] of Object.entries(m)) if (usd >= 1000) coinsOn[k] = (coinsOn[k] || 0) + 1;
-  const rows = ((v && v.exchanges) || []).map((e) => ({ key: e.key, name: e.name, ok: e.ok, volume: e.volume || 0, coins: coinsOn[e.key] || 0, turnover: chk[e.key] ? chk[e.key].turnoverVsTypical : null, left: skips[e.key] || e.leftOutOfCount || null }));
+  const rows = ((v && v.exchanges) || []).map((e) => ({ key: e.key, name: e.name, ok: e.ok, volume: e.volume || 0, coins: coinsOn[e.key] || 0, turnover: chk[e.key] ? chk[e.key].turnoverVsTypical : null, left: skips[e.key] || e.leftOutOfCount || null, reported: e.reported || 0, check: chks[e.key] || null }));
   const total = rows.reduce((t, r) => t + (r.left ? 0 : r.volume), 0);
   return { rows: rows.sort((a, b) => (a.left || !a.ok ? 1 : 0) - (b.left || !b.ok ? 1 : 0) || b.volume - a.volume), total, at: v && v.at };
 }
 function serveExchanges(res) {
   const { rows, total } = exchangeRows();
   const link = (r) => { const f = !r.left && growth.referral(r.key, 'exchanges'); return f ? `<a href="${attr(f.url)}" rel="sponsored noopener" target="_blank"><b>${attr(r.name)}</b></a> <small class="muted">(referral link)</small>${f.perk ? `<br><small>${attr(f.perk)}</small>` : ''}` : `<b>${attr(r.name)}</b>`; }; // never for an exchange the check leaves out
-  const ps = pairSkips(); const verdict = (r) => (ps[r.key] && !r.left ? `<small class="down">${Object.keys(ps[r.key]).join(', ')} left out (inflated)</small> ` : '') + verdict0(r);
-  const verdict0 = (r) => !r.ok ? '<span class="muted">Data not loading right now</span>' : r.left ? `<span class="down">Left out</span> <small class="muted">${attr(String(r.left).replace(/^left out by hand: /, ''))}</small>` : r.turnover == null ? '<span class="muted">Not checked yet</span>' : r.turnover <= 2 ? '<span class="up">Looks normal</span>' : r.turnover <= 5 ? '<span>Higher than typical</span>' : '<span class="down">Looks inflated</span>';
-  const body = `<h1>Crypto exchanges ranked by real volume</h1><p class="lead">The exchanges TrueCap reads, ranked by the trading TrueCap counts on them in the last 24 hours. Every 30 minutes TrueCap compares each exchange's reported trading with the orders actually waiting on its books. An exchange reporting far more trading than its books could support (more than 5 times the typical exchange) is left out of TrueCap's volume and prices. The same test runs on each coin: a single market far out of line (for example one exchange's BTC/USDT) is left out on its own, and the rest of that exchange still counts.</p><div class="box"><b>Not your keys, not your coins.</b> Every exchange here holds your coins for you (it's custodial), including ones that don't ask for ID. Use them to buy and sell, then withdraw to a wallet where you control the keys as soon as you can.</div>
-  <div class="tw"><table><thead><tr><th>#</th><th class="l">Exchange</th><th>Volume counted (24h)</th><th>Share</th><th>Coins traded</th><th title="Reported 24h trading per dollar of orders near the price, compared with the typical exchange (1 = typical)">Trading vs order books</th><th class="l">Verdict</th></tr></thead><tbody>${rows.map((r, i) => `<tr><td>${i + 1}</td><td class="l">${link(r)}</td><td>${r.left ? '<span class="muted">not counted</span>' : money(r.volume, 'c')}</td><td>${!r.left && total ? ((r.volume / total) * 100).toFixed(1) + '%' : '—'}</td><td>${r.coins || '—'}</td><td>${r.turnover != null ? r.turnover + '×' : '—'}</td><td class="l src">${verdict(r)}</td></tr>`).join('')}</tbody></table></div>
-  <h2>How to read this</h2><ul><li><b>Volume counted</b> is TrueCap's own count from each exchange's full price list, in US dollars, for the coins TrueCap lists.</li><li><b>Trading vs order books</b>: 1× means the exchange reports about as much trading per dollar of waiting orders as the typical exchange; 5× or more is what inflated volume usually looks like.</li><li>Decentralized exchanges (Uniswap, THORChain, Hyperliquid and others) are counted separately, pool by pool. See <a href="/how-it-works">how it works</a>.</li></ul>`;
-  renderPage(res, { title: 'Crypto exchanges ranked by real trading volume | TrueCap', description: 'Crypto exchanges ranked by the trading volume TrueCap can verify, with a check of reported volume against each exchange\'s order books.', path: '/exchanges', body,
+  const ps = pairSkips();
+  const ratio = (c) => !c ? '—' : c.reserves ? `${c.ratio >= 10 ? Math.round(c.ratio) : c.ratio.toFixed(2)}×` : c.visits ? `<span class="muted" title="Reported daily trading per monthly website visit">$${Math.round(c.perVisit).toLocaleString('en-US')}/visit</span>` : '—';
+  const verdict0 = (r) => {
+    const c = r.check;
+    if (!r.ok) return '<span class="muted">Data not loading right now</span>';
+    if (r.left) return `<span class="down">Left out</span> <small class="muted">${attr(String(r.left).replace(/^left out by hand: /, '').replace(/ \((reserves|traffic) check\)$/, ''))}</small>`;
+    if (!c) return '<span class="muted">Not checked yet</span>';
+    if (c.reserves) return `<span class="up">Passes the reserves check</span>${c.thin ? ' <small class="muted">(reserves barely tracked)</small>' : ''}`;
+    if (c.visits) return '<span>Reserves not published</span> <small class="muted">traffic looks normal</small>';
+    return '<span class="muted">Reserves not published</span>';
+  };
+  const verdict = (r) => (ps[r.key] && !r.left ? `<small class="down">${Object.keys(ps[r.key]).join(', ')} left out (inflated)</small> ` : '') + verdict0(r);
+  const body = `<h1>Crypto exchanges ranked by real volume</h1><p class="lead">The exchanges TrueCap reads, ranked by the trading TrueCap counts on them in the last 24 hours. An exchange can't honestly trade many times everything it holds every day, so TrueCap compares each exchange's reported trading with its reserves (the coins in its known wallets). One that reports more than its reserves every day is left out of TrueCap's volume and prices. Every 30 minutes TrueCap also compares each coin's trading with the orders waiting on each exchange's books: a single market far out of line (for example one exchange's BTC/USDT) is left out on its own, and the rest of that exchange still counts.</p><div class="box"><b>Not your keys, not your coins.</b> Every exchange here holds your coins for you (it's custodial), including ones that don't ask for ID. Use them to buy and sell, then withdraw to a wallet where you control the keys as soon as you can.</div>
+  <div class="tw"><table><thead><tr><th>#</th><th class="l">Exchange</th><th>Volume counted (24h)</th><th>Share</th><th>Coins traded</th><th title="The coins in the exchange's known wallets, from DefiLlama">Reserves</th><th title="Reported daily trading divided by reserves (1× = trades everything it holds once a day)">Trading ÷ reserves</th><th class="l">Verdict</th></tr></thead><tbody>${rows.map((r, i) => `<tr><td>${i + 1}</td><td class="l">${link(r)}</td><td>${r.left ? `<span class="muted">not counted</span>${r.reported ? `<br><small class="muted">reports ${money(r.reported, 'c')}</small>` : ''}` : money(r.volume, 'c')}</td><td>${!r.left && total ? ((r.volume / total) * 100).toFixed(1) + '%' : '—'}</td><td>${r.coins || '—'}</td><td>${r.check && r.check.reserves ? money(r.check.reserves, 'c') : '<span class="muted">not published</span>'}</td><td>${ratio(r.check)}</td><td class="l src">${verdict(r)}</td></tr>`).join('')}</tbody></table></div>
+  <h2>How to read this</h2><ul><li><b>Volume counted</b> is TrueCap's own count from each exchange's full price list, in US dollars, for the coins TrueCap lists.</li><li><b>Reserves</b> are the coins in each exchange's known wallets, from <a href="https://defillama.com/cexs" rel="noopener" target="_blank">DefiLlama</a>, updated every 6 hours.</li><li><b>Trading ÷ reserves</b>: how many times over an exchange would trade everything it holds in a day. The biggest, best-known exchanges are well under 0.5×. The limit is ${RES.maxTimes ?? 1}×. Where DefiLlama tracks less than $${((RES.thinUsd ?? 25e6) / 1e6).toFixed(0)}M, its figure is probably incomplete (for example coins on blockchains it doesn't read), so the limit there is ${RES.thinMaxTimes ?? 20}×.</li><li><b>Reserves not published</b>: TrueCap compares reported trading with the exchange's website traffic instead. One reporting more than $${(RES.maxPerVisitUsd ?? 1000).toLocaleString('en-US')} a day per monthly visit is left out.</li><li>Decentralized exchanges (Uniswap, THORChain, Hyperliquid and others) are counted separately, pool by pool. See <a href="/how-it-works">how it works</a> and the <a href="/volume-report">fake volume report</a>.</li></ul>`;
+  renderPage(res, { title: 'Crypto exchanges ranked by real trading volume | TrueCap', description: 'Crypto exchanges ranked by the trading volume TrueCap can verify, with each exchange\'s reported trading checked against its reserves.', path: '/exchanges', body,
     foot: REF.enabled ? ' · Some exchange links are referral links: TrueCap may earn a fee if you sign up. They never affect rankings or data, and exchanges the check leaves out never get one.' : '' });
 }
 
@@ -2279,7 +2324,7 @@ const growth = require('./lib/growth')({ config, SITE_URL, DATA_DIR, MOCK, rende
   convFind: (s) => convFind(s), listedNow: () => listedNow(), decentralization: () => decentralization(), coinInfo: (id) => coinInfoFile()[id],
   coinCats: (id) => CATS.filter((k) => (categoryMap().get(k.slug) || new Set()).has(id)).map((k) => k.name),
   isStable: (id) => (categoryMap().get('stablecoins') || new Set()).has(id), isPow: (id) => (categoryMap().get('proof-of-work') || new Set()).has(id),
-  depthReport: () => depth && depth.report() });
+  depthReport: (t) => depth && depth.report(t), trusted: () => trustedExchanges(), exchangeChecks: () => exchangeChecks() });
 
 // Nostr account: XBT's daily numbers and the monthly fake volume report (lib/nostr.js).
 const nostr = require('./lib/nostr')({ config, DATA_DIR, MOCK, siteUrl: SITE_URL,
