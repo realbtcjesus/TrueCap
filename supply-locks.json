@@ -150,6 +150,26 @@
       "reviewed": "2027-01-02",
       "locked": [],
       "note": "Tokenized fund, gold or dollar token: every token is a share backed by the asset, with no team allocation or vesting, so the total on the chain is the supply. Where the issuer has copies on other blockchains, the Ethereum total comes out lower than the outside figure and TrueCap's 98% check keeps the outside figure until those chains are added."
+    },
+    "dogwifcoin": {
+      "reviewed": "2027-01-02",
+      "locked": [],
+      "note": "Fair launch in 2023 with no team or investor allocation and no vesting contracts."
+    },
+    "useless-3": {
+      "reviewed": "2027-01-02",
+      "locked": [],
+      "note": "Fair launch on a bonding-curve launchpad: no team allocation or vesting contracts."
+    },
+    "comedian": {
+      "reviewed": "2027-01-02",
+      "locked": [],
+      "note": "Fair launch on pump.fun: no team allocation or vesting contracts."
+    },
+    "bitget-token": {
+      "reviewed": "2027-01-02",
+      "locked": [],
+      "note": "2 billion BGB on Ethereum; about 1.09 billion sent to the burn address (checked on the chain Jan 2, 2027) are subtracted. Bitget's own holdings can move, so they count. No vesting contracts found."
     }
   }
 }

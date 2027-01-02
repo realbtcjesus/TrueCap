@@ -1493,6 +1493,8 @@ function health() {
     add('Checks', 'Supply: second sources', far.length === 0, sec.length ? sec.map(([id, f]) => `${id}: ${f.second.error ? 'second source failed (' + f.second.error + ')' : (f.second.diffPct >= 0 ? '+' : '') + f.second.diffPct + '% (' + f.second.source + ')'}`).join('; ') : 'Not run yet', 'Two independent sources disagree on a supply'); }
   { const ac = addressCheck(), st = exchangeAssets && exchangeAssets.status();
     if (ac) add('Checks', 'Contract addresses checked against exchanges', ac.mismatches.length === 0, `${st.symbols ? st.symbols.toLocaleString('en-US') + ' tickers from Bitget, Gate and KuCoin' : 'Exchange coin lists not read yet'}${Object.keys(st.errors || {}).length ? ' (failed: ' + Object.entries(st.errors).map(([k, v]) => k + ': ' + v).join(', ') + ')' : ''}. Of ${ac.checked} top coins with contract addresses, ${ac.confirmed1} are confirmed by at least one exchange and ${ac.confirmed2} by two or more. Different address at an exchange with the same name: ${ac.mismatches.length ? ac.mismatches.slice(0, 10).map((r) => `${r.symbol.toUpperCase()} (${r.mismatches.map((m) => m.exchange + ' on ' + m.network).join(', ')})`).join('; ') : 'none'}.`, 'A coin\'s DEX pools or supply may be read from the wrong contract'); }
+  { const lr = listedChainReport();
+    if (lr) add('Checks', 'Listed coins read on their own blockchains', lr.over.length === 0, `${lr.matched} of ${lr.of} listed coins matched to a contract through the exchanges' own coin lists (ticker and name); ${lr.read} read so far (total minus burn addresses; first read about 20 minutes after a start, then every 12 hours). Not shown on the site until each token's locked contracts are reviewed. Outside figure (CoinPaprika) claims MORE coins in circulation than exist on the chain: ${lr.over.length ? lr.over.slice(0, 15).map((r) => `${r.symbol.toUpperCase()} (${Math.round(r.outside).toLocaleString('en-US')} vs ${Math.round(r.existing).toLocaleString('en-US')} on ${r.network})`).join('; ') + (lr.over.length > 15 ? ' and ' + (lr.over.length - 15) + ' more' : '') : 'none'}.`, 'An outside supply figure larger than everything that exists is wrong, or TrueCap matched the wrong contract'); }
   if (dexVerify) { const r = dexVerify.all(), bad = r.filter((x) => x.ratio != null && (x.ratio < 0.75 || x.ratio > 1.33));
     add('Checks', 'DEX pool volumes checked on the blockchain', bad.length === 0, r.length ? r.slice(0, 12).map((x) => `${x.dex} ${x.network} ${x.pool}: ${x.error ? 'failed (' + x.error + ')' : 'DexPaprika $' + Math.round(x.dexpaprikaUsd / 1e3).toLocaleString('en-US') + 'k, chain $' + Math.round(x.onchainUsd / 1e3).toLocaleString('en-US') + 'k (' + x.swaps + ' swaps, counted in ' + (x.counted || '?') + ', ' + Math.round(x.ratio * 100) + '%)'}`).join('; ') : 'First checks run about 15 minutes after a start.', 'DexPaprika\'s figure for a pool is far from what the blockchain shows'); }
   // TrueCap's own coin list (Jan 2, 2027): every coin that trades at least the listing minimum on the checked
@@ -2490,6 +2492,37 @@ function tokenPrice(id) {
 const dexVerify = !dex || MOCK || process.argv.includes('--check') ? null : require('./lib/dex-verify')({ fetchImpl, dex, priceOf: tokenPrice, cfg: config.dexVerify || {} });
 if (exchangeAssets) { setTimeout(() => exchangeAssets.run().catch(() => {}), 90e3); setInterval(() => exchangeAssets.run().catch(() => {}), 36e5); }
 if (dexVerify) { setTimeout(() => dexVerify.run().catch(() => {}), 15 * 60e3); setInterval(() => dexVerify.run().catch(() => {}), 2 * 36e5); }
+// Listed-tier tokens read on their own blockchains (Jan 2, 2027). Contract addresses come from the exchanges' own coin
+// lists (lib/exchange-assets.js), matched by ticker AND name, not from CoinPaprika. TrueCap reads each token's total
+// minus burn addresses. These figures aren't shown on the site yet (a token needs its locked contracts reviewed first);
+// they're used to catch outside figures that claim more coins in circulation than exist at all.
+const normName = (x) => String(x || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+function listedBook() {
+  const out = {};
+  if (!exchangeAssets) return out;
+  for (const c of snapshot.listed || []) {
+    if (c.isXbt || !c.symbol) continue;
+    const d = exchangeAssets.describe(c.symbol); if (!d || !d.name) continue;
+    const a = normName(d.name), b = normName(c.name); if (!a || !b || !(a === b || a.startsWith(b.slice(0, 6)) || b.startsWith(a.slice(0, 6)))) continue;
+    const e = Object.entries(d.chains).filter(([n]) => ['ethereum', 'bsc', 'base', 'arbitrum', 'polygon', 'solana'].includes(n));
+    if (e.length) out[c.id] = e;
+  }
+  return out;
+}
+const listedChain = !exchangeAssets || !chainSupply ? null
+  : require('./lib/chain-supply')({ fetchImpl, heliusKey: process.env.HELIUS_API_KEY || '', addresses: listedBook, cfg: { ...(config.chainSupply || {}), everyHours: 12 }, locks: () => ({}) });
+if (listedChain) { const runL = () => listedChain.run((snapshot.listed || []).map((c) => c.id)).catch((e) => console.error('Listed chain supply failed:', e.message)); setTimeout(runL, 20 * 60e3); setInterval(runL, 60 * 60e3).unref(); }
+function listedChainReport() {
+  if (!listedChain) return null;
+  const rows = [];
+  for (const c of snapshot.listed || []) {
+    const f = listedChain.get(c.id); if (!f || !(f.existing > 0)) continue;
+    const out = c.circulating_supply;
+    rows.push({ id: c.id, symbol: c.symbol, existing: f.existing, network: f.network, outside: out, over: out > 0 && out > f.existing * 1.02 });
+  }
+  return { read: rows.length, of: (snapshot.listed || []).length, matched: Object.keys(listedBook()).length, over: rows.filter((r) => r.over).sort((a, b) => b.outside / b.existing - a.outside / a.existing) };
+}
+
 function addressCheck() {
   if (!exchangeAssets) return null;
   const book = tokenAddresses(), rows = [];
@@ -2508,7 +2541,9 @@ function evidenceToday() {
     coinVolumeFarBelowReferees: volumeFlags.filter((f) => !/ABOVE/.test(f.note)),
     supplyDifferences: coins.filter((c) => c.ownSupply && c.supplyOpinions).map((c) => ({ id: c.id, truecap: Math.round(c.ownSupply), source: c.ownSupplySource, outside: c.supplyOpinions })).filter((r) => Object.values(r.outside).some((x) => x > 0 && Math.abs(x / r.truecap - 1) > 0.02)),
     dex: { defillamaTotal: v ? Math.round(v.dex || 0) : null, truecapFiltered: dv && dv.totalUsd ? dv.totalUsd : null, poolsLeftOutAsFake: dv ? dv.skippedFake : null },
-    delisted: coins.concat(snapshot.listed || []).filter((c) => c.unlisted).length };
+    delisted: coins.concat(snapshot.listed || []).filter((c) => c.unlisted).length,
+    listedSupplyAboveChain: ((listedChainReport() || {}).over || []).map((r) => ({ id: r.id, coinpaprika: Math.round(r.outside), onChain: Math.round(r.existing), network: r.network })),
+    dexSpotChecks: dexVerify ? dexVerify.all() : [] };
 }
 let evidenceSavedFor = null;
 function saveEvidence() {
