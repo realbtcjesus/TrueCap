@@ -83,6 +83,8 @@ nav{flex-wrap:wrap;row-gap:4px}header .wrap{flex-wrap:wrap;height:auto;min-heigh
 <li><b>Otherwise, the referees' figure:</b> the number at least two of CoinGecko, CoinPaprika and CoinMarketCap agree on (within 2%). If none of them agree, TrueCap uses the middle figure and the coin page says the sources disagree, showing all three.</li>
 <li><b>What TrueCap counts as supply:</b> every coin that exists, minus coins that are burned (sent to addresses nobody can spend from) and coins locked by code (vesting and escrow contracts that release them on a schedule). Coins held by a project's foundation, team or treasury count, because they can be sold at any time. Other trackers subtract those wallets as "not circulating", but which wallets count is usually the project's own say-so; TrueCap's figure can be checked by anyone on the blockchain.</li>
 <li><b>Tokens:</b> the total on the token's home blockchain, read from its contract, minus its burn addresses and the vesting and escrow contracts TrueCap has reviewed. Projects can <a href="/verified-supply">submit their locked contracts</a>. Until a coin has TrueCap's own figure, its page says where its supply comes from.</li>
+<li><b>When an outside figure is impossible:</b> for a token checked by hand to exist on one blockchain only, its total on that chain is the whole supply. If another site shows more coins in circulation than exist at all, TrueCap shows the blockchain's figure and logs the difference.</li>
+<li><b>Contract addresses</b> are checked against the coin lists the exchanges publish themselves (Bitget, Gate and KuCoin), so a coin isn't read from the wrong contract.</li>
 </ul>
 
 <h2 id="listing">Which coins are listed</h2>
@@ -119,7 +121,9 @@ nav{flex-wrap:wrap;row-gap:4px}header .wrap{flex-wrap:wrap;height:auto;min-heigh
 <ul>
 <li>TrueCap's own prices, changes and supply figures are compared with the referees' around the clock. When one of TrueCap's own price changes is far from theirs, the referees' figure is shown instead and the case is logged for review.</li>
 <li>Every data source TrueCap depends on, about 60 of them, is monitored. When one breaks, the site falls back to the next source rather than showing stale or wrong numbers.</li>
-<li>Each coin page says where its price, volume and supply came from.</li>
+<li>Each coin page says where its price, volume and supply came from, and how many of the three TrueCap checked itself.</li>
+<li><b>Decentralized-exchange volume is spot-checked on the blockchain:</b> every two hours TrueCap picks some of the busiest counted pools, reads every trade of the last 24 hours straight from the chain, and compares the total with the pool data it uses. Pools that don't match are flagged.</li>
+<li><b>Exchange reserves</b> from DefiLlama are compared with each exchange's own proof-of-reserves report where one gives a total.</li>
 </ul>
 
 <h2 id="sources">Data sources</h2>
