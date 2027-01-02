@@ -1494,7 +1494,7 @@ function health() {
   { const ac = addressCheck(), st = exchangeAssets && exchangeAssets.status();
     if (ac) add('Checks', 'Contract addresses checked against exchanges', ac.mismatches.length === 0, `${st.symbols ? st.symbols.toLocaleString('en-US') + ' tickers from Bitget, Gate and KuCoin' : 'Exchange coin lists not read yet'}${Object.keys(st.errors || {}).length ? ' (failed: ' + Object.entries(st.errors).map(([k, v]) => k + ': ' + v).join(', ') + ')' : ''}. Of ${ac.checked} top coins with contract addresses, ${ac.confirmed1} are confirmed by at least one exchange and ${ac.confirmed2} by two or more. Different address at an exchange with the same name: ${ac.mismatches.length ? ac.mismatches.slice(0, 10).map((r) => `${r.symbol.toUpperCase()} (${r.mismatches.map((m) => m.exchange + ' on ' + m.network).join(', ')})`).join('; ') : 'none'}.`, 'A coin\'s DEX pools or supply may be read from the wrong contract'); }
   { const lr = listedChainReport();
-    if (lr) add('Checks', 'Listed coins read on their own blockchains', lr.over.length === 0, `${lr.matched} of ${lr.of} listed coins matched to a contract through the exchanges' own coin lists (ticker and name); ${lr.read} read so far (total minus burn addresses; first read about 20 minutes after a start, then every 12 hours). Not shown on the site until each token's locked contracts are reviewed. Outside figure (CoinPaprika) claims MORE coins in circulation than exist on the chain: ${lr.over.length ? lr.over.slice(0, 15).map((r) => `${r.symbol.toUpperCase()} (${Math.round(r.outside).toLocaleString('en-US')} vs ${Math.round(r.existing).toLocaleString('en-US')} on ${r.network})`).join('; ') + (lr.over.length > 15 ? ' and ' + (lr.over.length - 15) + ' more' : '') : 'none'}.`, 'An outside supply figure larger than everything that exists is wrong, or TrueCap matched the wrong contract'); }
+    if (lr) add('Checks', 'Listed coins read on their own blockchains', lr.over.length === 0, `${lr.matched} of ${lr.of} listed coins matched to a contract through the exchanges' own coin lists (same ticker and exact same name, a token on one blockchain only); ${lr.read} read so far (total minus burn addresses; first read about 20 minutes after a start, then every 12 hours). Not shown on the site until each token's locked contracts are reviewed. Outside figure (CoinPaprika) claims MORE coins in circulation than exist on the chain: ${lr.over.length ? lr.over.slice(0, 15).map((r) => `${r.symbol.toUpperCase()} (${Math.round(r.outside).toLocaleString('en-US')} vs ${Math.round(r.existing).toLocaleString('en-US')} on ${r.network})`).join('; ') + (lr.over.length > 15 ? ' and ' + (lr.over.length - 15) + ' more' : '') : 'none'}.`, 'An outside supply figure larger than everything that exists is wrong, or TrueCap matched the wrong contract'); }
   if (dexVerify) { const r = dexVerify.all(), bad = r.filter((x) => x.ratio != null && (x.ratio < 0.75 || x.ratio > 1.33));
     add('Checks', 'DEX pool volumes checked on the blockchain', bad.length === 0, r.length ? r.slice(0, 12).map((x) => `${x.dex} ${x.network} ${x.pool}: ${x.error ? 'failed (' + x.error + ')' : 'DexPaprika $' + Math.round(x.dexpaprikaUsd / 1e3).toLocaleString('en-US') + 'k, chain $' + Math.round(x.onchainUsd / 1e3).toLocaleString('en-US') + 'k (' + x.swaps + ' swaps, counted in ' + (x.counted || '?') + ', ' + Math.round(x.ratio * 100) + '%)'}`).join('; ') : 'First checks run about 15 minutes after a start.', 'DexPaprika\'s figure for a pool is far from what the blockchain shows'); }
   // TrueCap's own coin list (Jan 2, 2027): every coin that trades at least the listing minimum on the checked
@@ -2502,10 +2502,10 @@ function listedBook() {
   if (!exchangeAssets) return out;
   for (const c of snapshot.listed || []) {
     if (c.isXbt || !c.symbol) continue;
-    const d = exchangeAssets.describe(c.symbol); if (!d || !d.name) continue;
-    const a = normName(d.name), b = normName(c.name); if (!a || !b || !(a === b || a.startsWith(b.slice(0, 6)) || b.startsWith(a.slice(0, 6)))) continue;
-    const e = Object.entries(d.chains).filter(([n]) => ['ethereum', 'bsc', 'base', 'arbitrum', 'polygon', 'solana'].includes(n));
-    if (e.length) out[c.id] = e;
+    const d = exchangeAssets.describe(c.symbol); if (!d || !d.name || d.native) continue; // coins with their own blockchain aren't tokens
+    const b = normName(c.name); if (!b || !d.names.some((n) => normName(n) === b)) continue; // the exact same name at an exchange
+    const e = Object.entries(d.chains);
+    if (e.length === 1 && ['ethereum', 'bsc', 'base', 'arbitrum', 'polygon', 'solana'].includes(e[0][0])) out[c.id] = e; // one blockchain only: no bridged copies
   }
   return out;
 }
@@ -2548,7 +2548,7 @@ function evidenceToday() {
 let evidenceSavedFor = null;
 function saveEvidence() {
   try {
-    const e = evidenceToday(); if (evidenceSavedFor === e.date) return;
+    const e = evidenceToday(); // rewritten every hour, so each day's file holds that day's latest state (a restart no longer freezes an early one)
     const dir = path.join(DATA_DIR, MOCK ? 'evidence-mock' : 'evidence'); fs.mkdirSync(dir, { recursive: true });
     fs.writeFileSync(path.join(dir, e.date + '.json'), JSON.stringify(e)); evidenceSavedFor = e.date;
   } catch { /* next hour */ }
