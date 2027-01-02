@@ -933,7 +933,7 @@ function renderCoin(id) {
           ${c.max_supply ? `<div class="bar" style="width:100%;margin-top:8px"><i style="width:${Math.min(100, (c.circulating_supply / c.max_supply) * 100)}%"></i></div>` : ''}</div>
         <div class="card"><div class="k">Max supply</div><div class="v">${c.max_supply ? num(c.max_supply) : '∞'}</div><div class="s" style="color:var(--muted)">Total ${num(c.total_supply)}</div></div>
       </div>
-      ${isListed ? `<p style="color:var(--muted);font-size:12px;margin:8px 2px 0">${c.priceSource === 'TrueCap' ? `Price: ${esc(S.siteName || 'TrueCap')}'s average across the exchanges it reads (updated every 2 minutes).` : 'Price: CoinPaprika\'s (updated every 10 minutes).'} Market cap, supply and volume: CoinPaprika.</p>` : ''}
+      ${isListed ? `<p style="color:var(--muted);font-size:12px;margin:8px 2px 0">${c.priceSource === 'TrueCap' ? `Price: ${esc(S.siteName || 'TrueCap')}'s average across the exchanges it reads (updated every 2 minutes).` : 'Price: CoinPaprika\'s (updated every 10 minutes).'} 24h volume: ${c.volumeSource === 'TrueCap' ? `${esc(S.siteName || 'TrueCap')}'s count on the exchanges and pools it reads <b style="color:var(--up)">✓</b>` : 'CoinPaprika\'s (outside source)'}. Market cap and supply: CoinPaprika (outside source).</p>` : ''}
       ${c.unlisted ? `<p class="note" style="border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:12px 0 0">Not listed on ${esc(S.siteName || 'TrueCap')}: it ${esc((c.unlistedReasons || []).join(', and it '))}. Its figures are still shown here. <a href="/how-it-works#listing"><u>How TrueCap lists coins</u></a></p>` : ''}
       ${!c.unlisted && c.venueWarning ? `<p class="note" style="border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:12px 0 0">⚠ ${esc(c.venueWarning)}. <a href="/how-it-works#listing"><u>How TrueCap lists coins</u></a></p>` : ''}
       ${!isListed && !c.isXbt ? `<p style="color:var(--muted);font-size:12px;margin:8px 2px 0">${srcLine(c)}</p>` : ''}
@@ -1048,7 +1048,12 @@ function srcLine(c) {
     : c.supplySource === 'Disputed' ? `the referees disagree, so this is the middle of their figures (${Object.entries(c.supplyOpinions || {}).map(([k, v]) => esc(k) + ': ' + num(v)).join(', ')})`
     : esc(c.supplySource || 'CoinGecko') + "'s";
   const tot = c.chainTotal ? ` Total supply: read from the ${esc(c.chainNetwork === 'bsc' ? 'BNB Chain' : c.chainNetwork[0].toUpperCase() + c.chainNetwork.slice(1))} blockchain.` : '';
-  return `Price: ${p}. 24h volume: ${v}. Circulating supply: ${sp}.${tot}`;
+  // Which of the three are TrueCap's own (checked) and which come from an outside site (Jan 2, 2027).
+  const ownP = !!(c.live || (c.priceSource && !['CoinGecko', 'CoinPaprika', 'CoinMarketCap'].includes(c.priceSource)));
+  const ownV = c.volumeSource === 'TrueCap', ownS = c.supplySource === 'TrueCap' || c.supplySource === 'Consensus';
+  const tag = (own) => own ? ' <b style="color:var(--up)">✓</b>' : ' <span title="Taken from another site; TrueCap hasn\'t checked it">(outside source)</span>';
+  const n = [ownP, ownV, ownS].filter(Boolean).length;
+  return `<b>${n} of 3 checked by ${esc(site)}.</b> Price: ${p}${tag(ownP)}. 24h volume: ${v}${tag(ownV)}. Circulating supply: ${sp}${tag(ownS)}.${tot}`;
 }
 
 // ---------- routing ----------
