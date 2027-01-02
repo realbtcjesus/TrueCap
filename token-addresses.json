@@ -1424,6 +1424,12 @@
     "solana",
     "ZBCNpuD7YMXzTHB2fhGkGi78MNsHGLRXUhRewNRm9RU"
    ]
+  ],
+  "gnosis": [
+   [
+    "ethereum",
+    "0x6810e776880c02933d47db1b9fc05908e5386b96"
+   ]
   ]
  }
 }

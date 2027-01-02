@@ -1,10 +1,55 @@
 {
   "_note": "TrueCap's every-coin supply for tokens (supply.definition 'existing'): the total on the token's home chain, minus burn addresses (lib/chain-supply.js), minus the contracts listed here that lock tokens by code (vesting, escrow, time locks). Foundation, team and treasury wallets that can move their tokens count as existing. A token appears here once it has been reviewed by hand; an empty 'locked' list means 'reviewed: no code-locked contracts found'. Each locked entry: { network, address, label, source }. Projects can submit their locked contracts (see /verified-supply); TrueCap checks them on the chain before adding them.",
   "tokens": {
-    "shiba-inu": { "reviewed": "2027-01-02", "locked": [], "note": "No vesting contracts. The ~410 trillion SHIB sent to the dead address are subtracted as burned." },
-    "pepe": { "reviewed": "2027-01-02", "locked": [], "note": "No vesting contracts; the team's multisig share can move, so it counts." },
-    "uniswap": { "reviewed": "2027-01-02", "locked": [], "note": "Team and investor vesting ended in 2024. The governance treasury is spendable by vote, so it counts." },
-    "chainlink": { "reviewed": "2027-01-02", "locked": [], "note": "No vesting contracts; tokens held by Chainlink's own wallets can move, so they count." },
-    "aave": { "reviewed": "2027-01-02", "locked": [], "note": "All 16 million AAVE issued; the ecosystem reserve is spendable by governance, so it counts." }
+    "shiba-inu": {
+      "reviewed": "2027-01-02",
+      "locked": [],
+      "note": "No vesting contracts. The ~410 trillion SHIB sent to the dead address are subtracted as burned."
+    },
+    "pepe": {
+      "reviewed": "2027-01-02",
+      "locked": [],
+      "note": "No vesting contracts; the team's multisig share can move, so it counts."
+    },
+    "uniswap": {
+      "reviewed": "2027-01-02",
+      "locked": [],
+      "note": "Team and investor vesting ended in 2024. The governance treasury is spendable by vote, so it counts."
+    },
+    "chainlink": {
+      "reviewed": "2027-01-02",
+      "locked": [],
+      "note": "No vesting contracts; tokens held by Chainlink's own wallets can move, so they count."
+    },
+    "aave": {
+      "reviewed": "2027-01-02",
+      "locked": [],
+      "note": "All 16 million AAVE issued; the ecosystem reserve is spendable by governance, so it counts."
+    },
+    "curve-dao-token": {
+      "reviewed": "2027-01-02",
+      "locked": [],
+      "note": "Team and investor vesting contracts finished in 2024; CRV still to be minted isn't in the total yet. CRV locked as veCRV is a holder's own choice, like staking, so it counts."
+    },
+    "lido-dao": {
+      "reviewed": "2027-01-02",
+      "locked": [],
+      "note": "All 1 billion LDO were minted at launch; contributor vesting ended in 2023. The DAO treasury is spendable by vote, so it counts."
+    },
+    "basic-attention-token": {
+      "reviewed": "2027-01-02",
+      "locked": [],
+      "note": "All 1.5 billion BAT were minted in 2017; no vesting contracts. Brave's own holdings can move, so they count."
+    },
+    "spx6900": {
+      "reviewed": "2027-01-02",
+      "locked": [],
+      "note": "No team allocation or vesting contracts."
+    },
+    "nexo": {
+      "reviewed": "2027-01-02",
+      "locked": [],
+      "note": "All 1 billion NEXO issued; no vesting contracts remain. Nexo's own holdings can move, so they count."
+    }
   }
 }
