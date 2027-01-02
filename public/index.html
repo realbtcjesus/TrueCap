@@ -1016,10 +1016,12 @@ async function loadCoinDetail(c) {
 function loadWtb(id, slug, sym) {
   fetch('/api/where-to-buy/' + encodeURIComponent(id)).then((r) => r.json()).then((w) => {
     const el = $('#wtb'); if (!el || !w || !(w.exchanges || []).length) return;
-    const top = w.exchanges.slice(0, 6);
+    // The top 6 by real volume, plus any no-ID exchange further down (shown after them, so the order stays honest).
+    const top = w.exchanges.slice(0, 6).concat(w.exchanges.slice(6).filter((e) => e.noId));
     el.innerHTML = `<h2>Where to buy ${esc(sym)}</h2>
-      <div style="display:flex;flex-wrap:wrap;gap:8px;margin:6px 0">${top.map((e) => `<a class="wtb" href="${esc(e.url || '#')}" target="_blank" rel="${e.sponsored ? 'sponsored ' : ''}noopener" style="border:1px solid var(--line);border-radius:10px;padding:8px 12px;text-decoration:none;background:var(--bg2);min-width:150px"><b>${esc(e.name)}</b>${e.sponsored ? ' <small style="color:var(--muted)">(referral)</small>' : ''}<br><small style="color:var(--muted)">${e.volume >= 1 ? usd(e.volume, { compact: true }) + ' in 24h' : 'swap service'}${e.region ? ' · ' + esc(e.region) : ''}</small>${e.perk ? `<br><small>${esc(e.perk)}</small>` : ''}</a>`).join('')}</div>
-      <p style="color:var(--muted);font-size:12px;margin:4px 2px 0">Sorted by the trading ${esc(S.siteName || 'TrueCap')} can verify; exchanges that inflate volume are left out. <a href="/how-to-buy/${esc(slug)}"><u>Step-by-step guide</u></a>${w.dex && w.dex.length ? ` · also on ${w.dex.slice(0, 3).map((x) => esc(x.name)).join(', ')}` : ''}${w.disclosure ? '. ' + esc(w.disclosure) : ''}</p>`;
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin:6px 0">${top.map((e) => `<a class="wtb" href="${esc(e.url || '#')}" target="_blank" rel="${e.sponsored ? 'sponsored ' : ''}noopener" style="border:1px solid var(--line);border-radius:10px;padding:8px 12px;text-decoration:none;background:var(--bg2);min-width:150px"><b>${esc(e.name)}</b>${e.sponsored ? ' <small style="color:var(--muted)">(referral)</small>' : ''}<br><small style="color:var(--muted)">${e.volume >= 1 ? usd(e.volume, { compact: true }) + ' in 24h' : 'swap service'}${e.region ? ' · ' + esc(e.region) : ''}</small>${e.noId ? '<br><small><b>No ID needed</b></small>' : ''}${e.perk ? `<br><small>${esc(e.perk)}</small>` : ''}</a>`).join('')}</div>
+      ${w.custody ? `<p style="font-size:13px;margin:6px 2px 0"><b>Not your keys, not your coins:</b> ${esc(w.custody.replace(/ Not your keys, not your coins\.$/, ''))}</p>` : ''}
+      <p style="color:var(--muted);font-size:12px;margin:4px 2px 0">Sorted by the trading ${esc(S.siteName || 'TrueCap')} can verify; exchanges that inflate volume are left out. <a href="/how-to-buy/${esc(slug)}"><u>Step-by-step guide</u></a>${w.noAccount ? ` · <a href="/how-to-buy/${esc(slug)}#no-account"><u>Buy without an exchange account</u></a>` : ''}${w.dex && w.dex.length ? ` · also on ${w.dex.slice(0, 3).map((x) => esc(x.name)).join(', ')}` : ''}${w.disclosure ? '. ' + esc(w.disclosure) : ''}</p>`;
   }).catch(() => {});
 }
 const MKT_SHOW = 15; // markets shown before "Show all"
