@@ -469,7 +469,7 @@
         ]
       },
       {
-        "exchange": "PyBLØCK",
+        "exchange": "PyBL\u00d8CK",
         "url": "https://exchange.pyblock.xyz/",
         "type": "pyblock",
         "endpoint": "https://exchange.pyblock.xyz/api/exchange_swap.php",
@@ -565,25 +565,25 @@
           {
             "name": "Kilowallet",
             "url": "https://github.com/Kilombino/kilowallet",
-            "platform": "Android · iPhone beta",
+            "platform": "Android \u00b7 iPhone beta",
             "note": "The most complete phone wallet: watch-only, coinjoin, Ark. Check replay protection before spending pre-split coins."
           },
           {
             "name": "Paperclip Wallet",
             "url": "https://github.com/connorslab/paperclip-wallet-app",
-            "platform": "iPhone beta · Umbrel · StartOS",
+            "platform": "iPhone beta \u00b7 Umbrel \u00b7 StartOS",
             "note": "On-chain, Ark and Lightning. Replay-protected. Public beta."
           },
           {
             "name": "Shrike",
             "url": "https://github.com/privkeyio/shrike",
-            "platform": "Windows · Mac · Linux",
+            "platform": "Windows \u00b7 Mac \u00b7 Linux",
             "note": "Sparrow-based desktop wallet. Replay protection on by default; works with hardware signers."
           },
           {
             "name": "Sparrow BLAKE2b build",
             "url": "https://github.com/paulscode/sparrow/releases",
-            "platform": "Windows · Mac · Linux",
+            "platform": "Windows \u00b7 Mac \u00b7 Linux",
             "note": "Community build of Sparrow. Needs a BLAKE2b-aware Electrum server."
           },
           {
@@ -607,7 +607,7 @@
           {
             "name": "RedWallet",
             "url": "https://github.com/romanmodin/RedWallet",
-            "platform": "iPhone beta · Android beta",
+            "platform": "iPhone beta \u00b7 Android beta",
             "note": "Lightning wallet with a built-in node. Experimental."
           }
         ]
@@ -657,7 +657,7 @@
             "note": "Small XBT markets (USDT, USDC, BTC)."
           },
           {
-            "name": "PyBLØCK Exchange",
+            "name": "PyBL\u00d8CK Exchange",
             "url": "https://exchange.pyblock.xyz/",
             "note": "Swap XBT for SPM (the SHA-256 chain). Its site calls XBT \"BTC\"."
           },
@@ -903,7 +903,25 @@
     "slugs": {},
     "neverDrop": [
       "nonkyc"
-    ]
+    ],
+    "proof": {
+      "_note": "Jan 2, 2027: each exchange's own proof-of-reserves total, entered by hand from its latest report, to cross-check DefiLlama's wallet figure. Update monthly. A gap of more than 2x either way is flagged on the stats page.",
+      "okx": {
+        "usd": 29920000000.0,
+        "date": "2026-12-03",
+        "source": "OKX 50th Proof of Reserves report (21 assets)"
+      },
+      "gate": {
+        "usd": 6205000000.0,
+        "date": "2026-12-22",
+        "source": "Gate Proof of Reserves report (499 coins)"
+      },
+      "bybit": {
+        "usd": 17300000000.0,
+        "date": "2026-10-27",
+        "source": "Bybit 41st Proof of Reserves report, checked by Hacken (50 mainstream assets only)"
+      }
+    }
   },
   "exchangeTraffic": {
     "_note": "Monthly website visits for exchanges that don't publish reserves (the traffic check). Enter estimates from Similarweb (similarweb.com/website/<domain>), one source for every exchange, and refresh monthly. Exchanges not listed here are counted and marked 'reserves not published'.",
@@ -922,5 +940,11 @@
       "month": "2025-08",
       "source": "Semrush (replace with Similarweb)"
     }
+  },
+  "dexVerify": {
+    "enabled": true,
+    "perRun": 4,
+    "minPoolUsd": 1000000,
+    "_note": "Jan 2, 2027: every 2 hours, up to 4 of the busiest counted Uniswap/Sushi pools on Ethereum and Base are re-read straight from the blockchain (every Swap of the last 24 hours) and compared with DexPaprika's figure."
   }
 }

@@ -1444,6 +1444,8 @@ function health() {
         add('Exchange lists', `${nm}: reserves check (kept no matter what)`, !c.fails, c.fails ? `BREAKS THE RULE: reports $${Math.round(c.reported).toLocaleString('en-US')} a day against ${c.reserves ? '$' + Math.round(c.reserves).toLocaleString('en-US') + ' in tracked reserves (' + c.ratio.toFixed(1) + '×; the limit is ' + c.limit + '×)' : 'no reserve data'}. Still counted (config reserves.neverDrop); look into it.` : c.reserves ? `Passes: ${c.ratio.toFixed(1)}× its tracked reserves (limit ${c.limit}×)` : 'No reserve data', `${nm} is counted even though it breaks the rule`); }
       { const st = reserves.status(), ch = exchangeChecks(), sk0 = volumeSkips(), none = Object.entries(ch).filter(([k, c]) => c.unverified && c.reported >= 1e6 && !sk0[k]).map(([k]) => exchangeList.names[k] || k);
         add('Exchange lists', 'Exchange reserves (DefiLlama)', MOCK || (st.at && now - Date.parse(st.at) < 30 * 36e5), `${st.at ? 'Read ' + ago(Date.parse(st.at)) + ', ' + st.exchanges + ' exchanges' : 'Not read yet'}${st.error ? '. Last error: ' + st.error : ''}. No reserves or traffic figure (counted, marked "reserves not published"): ${none.join(', ') || 'none'}. Add their monthly visits to config.exchangeTraffic.`, 'The reserves check uses the last figures it has'); }
+      { const pr = Object.entries(RES.proof || {}).filter(([k]) => !k.startsWith('_')), rows = pr.map(([k, p]) => { const dl = reserves.get(k), r = dl && p.usd ? dl / p.usd : null; return { k, p, dl, r, bad: r != null && (r < 0.5 || r > 2) }; });
+        if (rows.length) add('Exchange lists', 'Reserves: DefiLlama vs the exchanges\' own reports', !rows.some((x) => x.bad), rows.map((x) => `${exchangeList.names[x.k] || x.k}: own report $${(x.p.usd / 1e9).toFixed(1)}B (${x.p.date}), DefiLlama ${x.dl ? '$' + (x.dl / 1e9).toFixed(1) + 'B (' + Math.round(x.r * 100) + '%)' : 'no figure'}`).join('; ') + '. Figures from each exchange\'s own proof-of-reserves report, entered by hand (config reserves.proof).', 'DefiLlama may be counting the wrong wallets for this exchange'); }
       add('Exchange lists', 'DefiLlama (decentralized exchanges total)', v.dexOk, v.dexOk ? 'OK' : (v.dexError || 'No figure'), 'DEX volume is missing from the total');
     }
   }
@@ -1484,8 +1486,25 @@ function health() {
     add('Checks', "Own supply: progress", true, `${own.length} of ${top.length} top coins show TrueCap's own supply (${SUP.definition === 'existing' ? 'every coin in existence, minus burned and code-locked' : 'circulating'}). ${ex.length} more have a TrueCap figure waiting on a review (${ex.slice(0, 8).map((c) => c.symbol.toUpperCase() + (c.supplyReview ? ': ' + c.supplyReview : '')).join('; ')}). Tokens get reviewed in supply-locks.json. Still outside figures, biggest first: ${none.slice(0, 15).map((c) => c.symbol.toUpperCase()).join(', ')}${none.length > 15 ? ' and ' + (none.length - 15) + ' more' : ''}.`, 'Information only'); }
   if (ownSupply) { const sec = Object.entries(ownSupply.all()).filter(([, f]) => f.second); const far = sec.filter(([, f]) => f.second.diffPct != null && Math.abs(f.second.diffPct) > 1);
     add('Checks', 'Supply: second sources', far.length === 0, sec.length ? sec.map(([id, f]) => `${id}: ${f.second.error ? 'second source failed (' + f.second.error + ')' : (f.second.diffPct >= 0 ? '+' : '') + f.second.diffPct + '% (' + f.second.source + ')'}`).join('; ') : 'Not run yet', 'Two independent sources disagree on a supply'); }
+  { const ac = addressCheck(), st = exchangeAssets && exchangeAssets.status();
+    if (ac) add('Checks', 'Contract addresses checked against exchanges', ac.mismatches.length === 0, `${st.symbols ? st.symbols.toLocaleString('en-US') + ' tickers from Bitget, Gate and KuCoin' : 'Exchange coin lists not read yet'}${Object.keys(st.errors || {}).length ? ' (failed: ' + Object.entries(st.errors).map(([k, v]) => k + ': ' + v).join(', ') + ')' : ''}. Of ${ac.checked} top coins with contract addresses, ${ac.confirmed1} are confirmed by at least one exchange and ${ac.confirmed2} by two or more. Different address at an exchange with the same name: ${ac.mismatches.length ? ac.mismatches.slice(0, 10).map((r) => `${r.symbol.toUpperCase()} (${r.mismatches.map((m) => m.exchange + ' on ' + m.network).join(', ')})`).join('; ') : 'none'}.`, 'A coin\'s DEX pools or supply may be read from the wrong contract'); }
+  if (dexVerify) { const r = dexVerify.all(), bad = r.filter((x) => x.ratio != null && (x.ratio < 0.75 || x.ratio > 1.33));
+    add('Checks', 'DEX pool volumes checked on the blockchain', bad.length === 0, r.length ? r.slice(0, 12).map((x) => `${x.dex} ${x.network} ${x.pool.slice(0, 10)}…: ${x.error ? 'failed (' + x.error + ')' : 'DexPaprika $' + Math.round(x.dexpaprikaUsd / 1e3).toLocaleString('en-US') + 'k, chain $' + Math.round(x.onchainUsd / 1e3).toLocaleString('en-US') + 'k (' + x.swaps + ' swaps, ' + Math.round(x.ratio * 100) + '%)'}`).join('; ') : 'First checks run about 15 minutes after a start.', 'DexPaprika\'s figure for a pool is far from what the blockchain shows'); }
+  // TrueCap's own coin list (Jan 2, 2027): every coin that trades at least the listing minimum on the checked
+  // exchanges and DEX pools, found without CoinGecko's or CoinPaprika's lists. Shown next to the outside lists until
+  // it covers them; then it can replace them as the starting list.
+  { const v = volume && volume.get(), dx = dexVolume(), minUsd = (RULES.minVolumeUsd ?? 1e5);
+    if (v && v.prices) {
+      const sum = {};
+      for (const [id, p] of Object.entries(v.prices)) if (p) sum[id] = (sum[id] || 0) + (p.volume || 0);
+      for (const [id, d] of Object.entries((dx && dx.coins) || {})) if (typeof d === 'number') sum[id] = (sum[id] || 0) + d;
+      const own = new Set(Object.keys(sum).filter((id) => sum[id] >= minUsd));
+      const listed = (snapshot.coins || []).filter((c) => !c.stable && (c.total_volume || 0) >= minUsd);
+      const found = listed.filter((c) => own.has(c.id)).length, nc = (v.newCoinCandidates || []).length;
+      add('Checks', 'TrueCap\'s own coin list', true, `${own.size.toLocaleString('en-US')} coins trade at least $${minUsd.toLocaleString('en-US')} a day on the exchanges and DEX pools TrueCap checks. Of the ${listed.length} top-list coins that meet the listing minimum, ${found} (${listed.length ? Math.round(found / listed.length * 100) : 0}%) were found this way; ${nc} more tickers trade on 2+ checked exchanges but aren't on the outside lists yet (see "New coins seen"). When this covers nearly all listed coins, TrueCap's own list can replace CoinGecko's and CoinPaprika's as the starting list.`); }
+  }
   { const v = volume && volume.get(), nc = (v && v.newCoinCandidates) || [];
-    add('Checks', 'New coins seen on checked exchanges', true, nc.length ? `${nc.length} tickers TrueCap doesn't list trade at least $100,000 a day on 2 or more checked exchanges: ${nc.slice(0, 20).map((x) => `${x.symbol} ($${Math.round(x.usd / 1e3).toLocaleString('en-US')}k on ${x.exchanges.length})`).join(', ')}. Each needs its contract or chain identified before it can be listed.` : 'None right now.', 'Information only'); }
+    add('Checks', 'New coins seen on checked exchanges', true, nc.length ? `${nc.length} tickers TrueCap doesn't list trade at least $100,000 a day on 2 or more checked exchanges: ${nc.slice(0, 20).map((x) => { const d = exchangeAssets && exchangeAssets.describe(x.symbol); return `${x.symbol}${d && d.name ? ' = ' + d.name : ''} ($${Math.round(x.usd / 1e3).toLocaleString('en-US')}k on ${x.exchanges.length}${d && Object.keys(d.chains).length ? '; ' + Object.entries(d.chains).slice(0, 2).map(([n, a]) => n + ' ' + a.slice(0, 10) + '…').join(', ') : ''})`; }).join(', ')}. Names and contracts come from the exchanges' own coin lists.` : 'None right now.', 'Information only'); }
   { const sc = selfcheck || {}, pf = (sc.priceFlags || []).length, mf = (sc.mismatches || []).length, vf = volumeFlags.filter((f) => /ABOVE/.test(f.note)).length, vl = volumeFlags.length - vf;
     add('Checks', 'Where TrueCap and the outside sites disagree', vf === 0, `TrueCap's own figure is shown in every case except a volume far above the referees'. Prices over 5% apart: ${pf}${pf ? ' (' + sc.priceFlags.slice(0, 5).map((f) => f.id + ' ' + (f.diffPct > 0 ? '+' : '') + f.diffPct + '%').join(', ') + ')' : ''}. Price changes far apart: ${mf}. Volumes far below the referees (usually their left-out exchanges): ${vl}. Volumes far ABOVE the referees (check for a mixed-up ticker; the referees' figure is shown): ${vf}${vf ? ' (' + volumeFlags.filter((f) => /ABOVE/.test(f.note)).slice(0, 5).map((f) => f.id).join(', ') + ')' : ''}. Details: /api/selfcheck`, 'A coin may show a wrong number'); }
   { const st = nostr.status(); add('Growth', 'Nostr posts', st.ok, st.detail, 'Daily XBT posts on Nostr are not going out'); }
@@ -2453,6 +2472,24 @@ function serveVerifiedSupply(res) {
   ${rows.length ? `<div class="tw"><table><thead><tr><th class="l">Token</th><th class="l">Locked by code</th><th class="l">Notes</th><th>Reviewed</th></tr></thead><tbody>${rows.map(([id, r]) => `<tr><td class="l"><a href="/coin/${attr(id)}">${attr(name(id))}</a></td><td class="l">${(r.locked || []).length ? r.locked.map((l) => `${attr(l.label || 'contract')} <small class="muted">${attr(l.network)}: ${attr(l.address)}</small>`).join('<br>') : 'None found'}</td><td class="l" style="white-space:normal">${attr(r.note || '')}</td><td>${attr(r.reviewed || '')}</td></tr>`).join('')}</tbody></table></div>` : '<p>None yet.</p>'}
   <p><a href="/how-it-works">How TrueCap works</a></p>`;
   renderPage(res, { title: `Verified supply: how ${SITE} counts coins | ${SITE}`, description: `${SITE} counts every coin in existence minus burned and code-locked coins, checked on the blockchain. Projects can submit their locked contracts.`, path: '/verified-supply', body });
+}
+
+// What the exchanges say each ticker is (lib/exchange-assets.js) and on-chain spot checks of DEX pool volumes
+// (lib/dex-verify.js), Jan 2, 2027.
+const exchangeAssets = MOCK || process.argv.includes('--check') ? null : require('./lib/exchange-assets')({ fetchImpl });
+function tokenPrice(id) {
+  if (!id) return null;
+  if (id.startsWith('paprika:')) { const c = (snapshot.listed || []).find((k) => k.pid === id.slice(8)); return c && c.current_price > 0 ? c.current_price : null; }
+  const c = (snapshot.coins || []).find((k) => k.id === id); return livePrice(id) || (c && c.current_price > 0 ? c.current_price : null);
+}
+const dexVerify = !dex || MOCK || process.argv.includes('--check') ? null : require('./lib/dex-verify')({ fetchImpl, dex, priceOf: tokenPrice, cfg: config.dexVerify || {} });
+if (exchangeAssets) { setTimeout(() => exchangeAssets.run().catch(() => {}), 90e3); setInterval(() => exchangeAssets.run().catch(() => {}), 36e5); }
+if (dexVerify) { setTimeout(() => dexVerify.run().catch(() => {}), 15 * 60e3); setInterval(() => dexVerify.run().catch(() => {}), 2 * 36e5); }
+function addressCheck() {
+  if (!exchangeAssets) return null;
+  const book = tokenAddresses(), rows = [];
+  for (const c of snapshot.coins || []) { const e = book[c.id]; if (!e || !e.length) continue; rows.push({ id: c.id, symbol: c.symbol, ...exchangeAssets.check(c.symbol, c.name, e) }); }
+  return { checked: rows.length, confirmed1: rows.filter((r) => r.confirmed >= 1).length, confirmed2: rows.filter((r) => r.confirmed >= 2).length, mismatches: rows.filter((r) => r.mismatches.length) };
 }
 
 // Evidence for the planned report on outside sites' data (Jan 2, 2027): once a day, what TrueCap's checks found
