@@ -451,7 +451,13 @@ Prices are for information only and are not financial advice.
 - The single-market check's "typical" is worked out from exchanges that pass the reserves check (`depth.report(trusted)`). Prices leave out the same exchanges as the volume count.
 - Exchanges page: Reserves and Trading ÷ reserves columns; fake volume report and How it works rewritten for the new checks; `/api/v1/exchanges` adds `reported_24h_usd`, `reserves_usd`, `trading_vs_reserves`, `reserves_limit`.
 
-### Own supply project and the evidence log (Jan 2, 2027, later still)
+### Every-coin supply, no venue rule, new footer (Jan 2, 2027, night)
+- **`supply.definition: "existing"`** (owner's choice): every coin in existence minus burned and code-locked coins. Native sources give `existing` (Hedera 50B, Tezos total…); sources still needing a review (`review`: Solana, Stellar, Hyperliquid stake/foundation details; Celestia, Avalanche, Aptos chain-enforced lockups) keep their circulating figure or an outside one meanwhile, labeled. **Tokens:** `lib/chain-supply.js` reads the home chain (Ethereum when bridged), subtracts burn addresses and the contracts in **`supply-locks.json`** (reviewed by hand; first five: SHIB, PEPE, UNI, LINK, AAVE). Stablecoins of every peg count as existing.
+- **Second sources** for supply (Blockstream, litecoinspace.org, BlockCypher) with a stats row.
+- **New-coin discovery:** tickers TrueCap doesn't list that trade $100k+/day on 2+ checked exchanges (`newCoinCandidates`, stats row).
+- **/verified-supply:** the supply definition, reviewed tokens, and how projects submit locked contracts.
+- **The 2-venue rule is gone** (`rules.venueWarning: false`); How it works and the site footer rewritten.
+
 - `listing.rules.removeNowUntil` (2027-01-05): until then failing coins are removed at once, backdated past the normal grace so they don't come back.
 - Own supply: Tezos (TzKT circulating); stablecoins of every peg from DefiLlama (euro, gold…); and "every coin in existence" figures (`kind: 'existing'`) for Cosmos, Celestia, Injective, Aptos, Avalanche and Algorand, shown only when `supply.definition` is `existing` (otherwise recorded as `ownExisting`). Stats page row "Own supply: progress".
 - Evidence log for the planned report: once a day `DATA_DIR/evidence/<date>.json` (left-out exchanges with reserves, single markets, coin volumes far below the referees, supply differences, DefiLlama's DEX total vs TrueCap's filtered one, delisted count); `/api/evidence` (private).

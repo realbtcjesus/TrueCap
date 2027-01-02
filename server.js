@@ -346,7 +346,11 @@ function decentralizationLive() {
 
 // Total supply straight from the blockchains, for single-chain tokens (lib/chain-supply.js).
 const chainSupply = config.chainSupply && config.chainSupply.enabled === false || process.argv.includes('--check') ? null
-  : require('./lib/chain-supply')({ fetchImpl, heliusKey: process.env.HELIUS_API_KEY || '', addresses: tokenAddresses, cfg: config.chainSupply || {} });
+  : require('./lib/chain-supply')({ fetchImpl, heliusKey: process.env.HELIUS_API_KEY || '', addresses: tokenAddresses, cfg: config.chainSupply || {}, locks: () => supplyLocks() });
+// supply-locks.json: for each token reviewed by hand, its vesting and escrow contracts (locked by code). An entry, even with
+// an empty list, marks the token as reviewed, so its every-coin figure is shown (Jan 2, 2027).
+let locksCache = { at: 0, data: {} };
+function supplyLocks() { if (Date.now() - locksCache.at > 6e5) { try { locksCache = { at: Date.now(), data: JSON.parse(fs.readFileSync(path.join(ROOT, 'supply-locks.json'), 'utf8')).tokens || {} }; } catch { locksCache = { at: Date.now(), data: {} }; } } return locksCache.data; }
 
 // The referees' circulating supply for a coin: CoinGecko's, CoinPaprika's (its market cap / its price) and CoinMarketCap's.
 function supplyOpinions(c) {
@@ -379,9 +383,29 @@ function applySupply(coins) {
     c.cgCirculating = c.circulating_supply;
     const f = ownSupply && ownSupply.get(c.id);
     let used = false;
-    // A figure of every coin in existence (kind 'existing') is only shown when supply.definition is 'existing'.
-    if (f && f.kind === 'existing' && SUP.definition !== 'existing') { c.ownExisting = f.supply; c.ownExistingSource = f.source; }
-    else if (f) {
+    // supply.definition 'existing' (chosen Jan 2, 2027): TrueCap shows every coin in existence, minus coins burned and
+    // coins locked by code (vesting, escrow). Native chains: lib/own-supply.js ("existing"); tokens: their total on the
+    // chain minus burn addresses and supply-locks.json (lib/chain-supply.js), once reviewed. A figure still awaiting a
+    // review (f.review) isn't shown yet; those coins keep the best figure available meanwhile.
+    const EX = SUP.definition === 'existing';
+    const chx = chainSupply && chainSupply.get(c.id);
+    if (EX && chx && chx.reviewed && chx.existing > 0) {
+      const ref0 = cs ? cs.value : c.circulating_supply;
+      if (!(ref0 > 0) || chx.existing >= ref0 * 0.98) {
+        c.ownSupply = chx.existing; c.ownSupplySource = `its contract on ${chx.network[0].toUpperCase() + chx.network.slice(1)}: total ${Math.round(chx.total).toLocaleString('en-US')}${chx.burned ? ' minus ' + Math.round(chx.burned).toLocaleString('en-US') + ' burned' : ''}${chx.locked ? ' minus ' + Math.round(chx.locked).toLocaleString('en-US') + ' locked in vesting contracts' : ''}`;
+        c.supplyDiffPct = ref0 > 0 ? (chx.existing / ref0 - 1) * 100 : null;
+        c.circulating_supply = chx.existing; c.supplySource = 'TrueCap'; c.supplyDefinition = 'existing'; used = true;
+      } else c.chainExistingMismatch = { existing: Math.round(chx.existing), network: chx.network };
+    }
+    if (used) { /* token figure above */ }
+    else if (f && EX && f.existing > 0 && !f.review) {
+      const ref = cs ? cs.value : c.circulating_supply;
+      c.ownSupply = f.existing; c.ownSupplySource = f.source; c.supplyDiffPct = ref > 0 ? (f.existing / ref - 1) * 100 : null;
+      if (!(SUP.useCoinGecko || []).includes(c.id)) { c.circulating_supply = f.existing; c.supplySource = 'TrueCap'; c.supplyDefinition = 'existing'; used = true; }
+    }
+    else if (f && f.kind === 'existing') { c.ownExisting = f.existing || f.supply; c.ownExistingSource = f.source; c.supplyReview = f.review; }
+    // A circulating-type source whose every-coin figure is still under review: TrueCap's circulating figure is shown meanwhile.
+    else if (f) { if (EX && f.review) { c.supplyReview = f.review; c.supplyDefinition = 'circulating-pending'; }
       const ref = cs ? cs.value : c.circulating_supply;
       c.ownSupply = f.supply; c.ownSupplySource = f.source;
       c.supplyDiffPct = ref > 0 ? (f.supply / ref - 1) * 100 : null;
@@ -1270,7 +1294,9 @@ function ruleCheck(key, refVolume) {
   // rules.minVenuesEnforce is true (off since Jan 1, 2027: an exchange's own coin, or a coin traded where
   // TrueCap doesn't read yet, can be real and busy).
   let venueWarning;
-  if (venues < minN) {
+  // The venue rule and its warning were dropped on Jan 2, 2027 (rules.venueWarning false): the venues are now exchanges
+  // that pass the reserves check, and one busy checked exchange is enough (XBT itself trades mostly on one).
+  if (RULES.venueWarning !== false && venues < minN) {
     const v = Math.floor(venues);
     venueWarning = v < 1 ? `TrueCap doesn't read any exchange or pool where this coin trades at least $${venueMin.toLocaleString('en-US')} a day, so its volume comes from other sites and TrueCap can't check it`
       : `Almost all of its trading is on one exchange or pool, so its volume can't be checked against other markets`;
@@ -1452,10 +1478,14 @@ function health() {
     const outsideP = ['CoinGecko', 'CoinPaprika', 'CoinMarketCap'];
     const pct = (a, f) => a.length ? Math.round(a.filter(f).length / a.length * 100) + '%' : '—';
     const lv = L.map((c) => listedVolume(c).src);
-    add('Checks', "How much is TrueCap's own", true, `Top ${top.length} coins: prices ${pct(top, (c) => livePrice(c.id) || !outsideP.includes(c.priceSource))}, volumes ${pct(top, (c) => c.volumeSource === 'TrueCap')}, circulating supply ${pct(top, (c) => c.supplySource === 'TrueCap' || c.supplySource === 'Consensus')} (TrueCap's own or the outside sites agreeing). Other ${L.length} listed coins: prices ${pct(L, (c) => c.priceSource === 'TrueCap')}, volumes ${lv.length ? Math.round(lv.filter((x) => x === 'TrueCap').length / lv.length * 100) + '%' : '—'}, supply 0% (CoinPaprika's).`, 'Information only'); }
+    add('Checks', "How much is TrueCap's own", true, `Top ${top.length} coins: prices ${pct(top, (c) => livePrice(c.id) || !outsideP.includes(c.priceSource))}, volumes ${pct(top, (c) => c.volumeSource === 'TrueCap')}, supply ${pct(top, (c) => c.supplySource === 'TrueCap')}. Other ${L.length} listed coins: prices ${pct(L, (c) => c.priceSource === 'TrueCap')}, volumes ${lv.length ? Math.round(lv.filter((x) => x === 'TrueCap').length / lv.length * 100) + '%' : '—'}, supply 0% (CoinPaprika's).`, 'Information only'); }
   { const top = (snapshot.coins || []).filter((c) => !c.isXbt);
     const own = top.filter((c) => c.supplySource === 'TrueCap'), ex = top.filter((c) => c.supplySource !== 'TrueCap' && c.ownExisting), none = top.filter((c) => c.supplySource !== 'TrueCap' && !c.ownExisting);
-    add('Checks', "Own supply: progress", true, `${own.length} of ${top.length} top coins show TrueCap's own circulating supply. ${ex.length} more have TrueCap's count of every coin in existence, shown once supply.definition is "existing" (${ex.slice(0, 8).map((c) => c.symbol.toUpperCase()).join(', ')}). Still outside figures, biggest first: ${none.slice(0, 15).map((c) => c.symbol.toUpperCase()).join(', ')}${none.length > 15 ? ' and ' + (none.length - 15) + ' more' : ''}.`, 'Information only'); }
+    add('Checks', "Own supply: progress", true, `${own.length} of ${top.length} top coins show TrueCap's own supply (${SUP.definition === 'existing' ? 'every coin in existence, minus burned and code-locked' : 'circulating'}). ${ex.length} more have a TrueCap figure waiting on a review (${ex.slice(0, 8).map((c) => c.symbol.toUpperCase() + (c.supplyReview ? ': ' + c.supplyReview : '')).join('; ')}). Tokens get reviewed in supply-locks.json. Still outside figures, biggest first: ${none.slice(0, 15).map((c) => c.symbol.toUpperCase()).join(', ')}${none.length > 15 ? ' and ' + (none.length - 15) + ' more' : ''}.`, 'Information only'); }
+  if (ownSupply) { const sec = Object.entries(ownSupply.all()).filter(([, f]) => f.second); const far = sec.filter(([, f]) => f.second.diffPct != null && Math.abs(f.second.diffPct) > 1);
+    add('Checks', 'Supply: second sources', far.length === 0, sec.length ? sec.map(([id, f]) => `${id}: ${f.second.error ? 'second source failed (' + f.second.error + ')' : (f.second.diffPct >= 0 ? '+' : '') + f.second.diffPct + '% (' + f.second.source + ')'}`).join('; ') : 'Not run yet', 'Two independent sources disagree on a supply'); }
+  { const v = volume && volume.get(), nc = (v && v.newCoinCandidates) || [];
+    add('Checks', 'New coins seen on checked exchanges', true, nc.length ? `${nc.length} tickers TrueCap doesn't list trade at least $100,000 a day on 2 or more checked exchanges: ${nc.slice(0, 20).map((x) => `${x.symbol} ($${Math.round(x.usd / 1e3).toLocaleString('en-US')}k on ${x.exchanges.length})`).join(', ')}. Each needs its contract or chain identified before it can be listed.` : 'None right now.', 'Information only'); }
   { const sc = selfcheck || {}, pf = (sc.priceFlags || []).length, mf = (sc.mismatches || []).length, vf = volumeFlags.filter((f) => /ABOVE/.test(f.note)).length, vl = volumeFlags.length - vf;
     add('Checks', 'Where TrueCap and the outside sites disagree', vf === 0, `TrueCap's own figure is shown in every case except a volume far above the referees'. Prices over 5% apart: ${pf}${pf ? ' (' + sc.priceFlags.slice(0, 5).map((f) => f.id + ' ' + (f.diffPct > 0 ? '+' : '') + f.diffPct + '%').join(', ') + ')' : ''}. Price changes far apart: ${mf}. Volumes far below the referees (usually their left-out exchanges): ${vl}. Volumes far ABOVE the referees (check for a mixed-up ticker; the referees' figure is shown): ${vf}${vf ? ' (' + volumeFlags.filter((f) => /ABOVE/.test(f.note)).slice(0, 5).map((f) => f.id).join(', ') + ')' : ''}. Details: /api/selfcheck`, 'A coin may show a wrong number'); }
   { const st = nostr.status(); add('Growth', 'Nostr posts', st.ok, st.detail, 'Daily XBT posts on Nostr are not going out'); }
@@ -2403,6 +2433,28 @@ const nostr = require('./lib/nostr')({ config, DATA_DIR, MOCK, siteUrl: SITE_URL
   dailyText: () => { const p = suggestedPosts().find((x) => x.kind === 'Daily XBT update'); return p && p.text; },
   monthlyText: () => growth.reportPost() });
 
+// /verified-supply: how TrueCap counts supply, the tokens reviewed so far (supply-locks.json), and how projects can
+// submit the contracts that lock their tokens (Jan 2, 2027).
+function serveVerifiedSupply(res) {
+  const L = supplyLocks(), rows = Object.entries(L);
+  const name = (id) => { const c = (snapshot.coins || []).find((k) => k.id === id); return c ? `${c.name} (${String(c.symbol).toUpperCase()})` : id; };
+  const mail = config.contactEmail || 'contact@truecap.net';
+  const body = `<h1>Verified supply</h1>
+  <p class="lead">${SITE} counts a coin's supply as every coin that exists, minus coins that are burned and coins locked by code. It's a number anyone can check on the blockchain, instead of a project's own list of "not circulating" wallets.</p>
+  <h2>How it's counted</h2><ul>
+  <li><b>Counted:</b> every coin in existence, including coins held by the project's foundation, team, treasury or investors. They can be sold at any time, so they're part of the supply.</li>
+  <li><b>Not counted:</b> coins sent to burn addresses (which nobody can spend from), and coins held by contracts that lock them by code, such as vesting contracts that release tokens on a schedule, escrow and time locks.</li>
+  <li><b>Network coins</b> (Bitcoin, Kaspa, Algorand and others) are read from each network's own data. <b>Tokens</b> are read from their contract on their home blockchain.</li></ul>
+  <h2>Projects: get your supply verified</h2>
+  <p>If tokens of yours are locked by code, send us the contracts so ${SITE} can subtract them. Email <a href="mailto:${attr(mail)}?subject=Verified%20supply">${attr(mail)}</a> with:</p>
+  <ol><li>The token's name and its contract address (and blockchain).</li><li>Each locking contract's address and blockchain, and what it does (vesting, escrow, time lock).</li><li>A link to each contract's verified source code, or an audit that covers it.</li></ol>
+  <p>${SITE} reads each contract's code and its balance on the blockchain before adding it. Wallets that can move tokens at will (a multisig or a team wallet) don't qualify. There's no fee, and submitting doesn't affect rankings in any other way.</p>
+  <h2>Tokens reviewed so far (${rows.length})</h2>
+  ${rows.length ? `<div class="tw"><table><thead><tr><th class="l">Token</th><th class="l">Locked by code</th><th class="l">Notes</th><th>Reviewed</th></tr></thead><tbody>${rows.map(([id, r]) => `<tr><td class="l"><a href="/coin/${attr(id)}">${attr(name(id))}</a></td><td class="l">${(r.locked || []).length ? r.locked.map((l) => `${attr(l.label || 'contract')} <small class="muted">${attr(l.network)}: ${attr(l.address)}</small>`).join('<br>') : 'None found'}</td><td class="l" style="white-space:normal">${attr(r.note || '')}</td><td>${attr(r.reviewed || '')}</td></tr>`).join('')}</tbody></table></div>` : '<p>None yet.</p>'}
+  <p><a href="/how-it-works">How TrueCap works</a></p>`;
+  renderPage(res, { title: `Verified supply: how ${SITE} counts coins | ${SITE}`, description: `${SITE} counts every coin in existence minus burned and code-locked coins, checked on the blockchain. Projects can submit their locked contracts.`, path: '/verified-supply', body });
+}
+
 // Evidence for the planned report on outside sites' data (Jan 2, 2027): once a day, what TrueCap's checks found
 // that CoinGecko, CoinPaprika and CoinMarketCap count anyway. Kept in DATA_DIR/evidence/<date>.json; /api/evidence (private).
 function evidenceToday() {
@@ -2428,7 +2480,7 @@ setInterval(saveEvidence, 36e5); setTimeout(saveEvidence, 20 * 60e3);
 
 function sitemap() {
   const day = new Date().toISOString().slice(0, 10);
-  const urls = ['/', '/xbt', '/how-it-works', '/differences', '/decentralization', '/developers', '/portfolio', '/categories', '/exchanges', '/convert', '/compare', '/volume-report', ...growth.months().map((k) => '/volume-report/' + k), ...growth.popularPairs().map((p) => '/compare/' + p), '/how-to-buy/xbt', ...listedNow().filter((r) => r.id !== 'xbt' && (r.rank || 1e9) <= 300).map((r) => '/how-to-buy/' + growth.slugOf(r)), ...CATS.map((k) => '/category/' + k.slug), ...convertPaths(), ...allListedCoins().filter((c) => !c.isXbt).map((c) => '/coin/' + c.id)];
+  const urls = ['/', '/xbt', '/how-it-works', '/differences', '/decentralization', '/developers', '/portfolio', '/categories', '/exchanges', '/convert', '/compare', '/volume-report', '/verified-supply', ...growth.months().map((k) => '/volume-report/' + k), ...growth.popularPairs().map((p) => '/compare/' + p), '/how-to-buy/xbt', ...listedNow().filter((r) => r.id !== 'xbt' && (r.rank || 1e9) <= 300).map((r) => '/how-to-buy/' + growth.slugOf(r)), ...CATS.map((k) => '/category/' + k.slug), ...convertPaths(), ...allListedCoins().filter((c) => !c.isXbt).map((c) => '/coin/' + c.id)];
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `<url><loc>${SITE_URL}${attr(u)}</loc><lastmod>${day}</lastmod><changefreq>${u === '/' ? 'hourly' : 'daily'}</changefreq></url>`).join('\n')}\n</urlset>\n`;
 }
 
@@ -2443,6 +2495,7 @@ function serve() {
     { const m = url.pathname.match(/^\/category\/([a-z0-9-]+)\/?$/); if (m) return serveCategory(res, m[1]); }
     if (url.pathname === '/exchanges') return serveExchanges(res);
     { const m = url.pathname.match(/^\/how-to-buy\/([a-z0-9._-]+)\/?$/i); if (m) return growth.serveHowToBuy(res, m[1]); }
+    if (url.pathname === '/verified-supply') return serveVerifiedSupply(res);
     if (url.pathname === '/compare' || url.pathname === '/compare/') return growth.serveCompare(res, null);
     { const m = url.pathname.match(/^\/compare\/([a-z0-9._-]+)\/?$/i); if (m) return growth.serveCompare(res, m[1]); }
     if (url.pathname === '/volume-report' || url.pathname === '/volume-report/') return growth.serveVolumeReport(res, null);
