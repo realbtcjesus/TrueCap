@@ -774,7 +774,8 @@ function listedRow(c) {
     current_price: sig(c.current_price), market_cap: Math.round(c.market_cap), total_volume: lv.v != null ? Math.round(lv.v) : null,
     circulating_supply: sig(c.circulating_supply), total_supply: sig(c.total_supply), max_supply: sig(c.max_supply), fully_diluted_valuation: c.fully_diluted_valuation != null ? Math.round(c.fully_diluted_valuation) : null,
     price_change_percentage_1h_in_currency: sig(c.price_change_percentage_1h_in_currency, 4), price_change_percentage_24h_in_currency: sig(c.price_change_percentage_24h_in_currency, 4),
-    price_change_percentage_7d_in_currency: sig(c.price_change_percentage_7d_in_currency, 4), priceSource: c.priceSource, tokenized: c.tokenized || undefined, tRank: c.tRank, unlisted: c.unlisted || undefined, unlistedReasons: c.unlistedReasons, venueWarning: c.venueWarning };
+    price_change_percentage_7d_in_currency: sig(c.price_change_percentage_7d_in_currency, 4), priceSource: c.priceSource, tokenized: c.tokenized || undefined, tRank: c.tRank, unlisted: c.unlisted || undefined, unlistedReasons: c.unlistedReasons, venueWarning: c.venueWarning,
+    supplySource: c.supplySource, supplyDefinition: c.supplyDefinition, ownSupplySource: c.ownSupplySource };
 }
 function listedFull(c) { const s = listed && listed.spark(c.id); return { ...listedRow(c), sparkline_in_7d: s ? { price: s.map((v) => sig(v, 6)) } : null }; }
 
