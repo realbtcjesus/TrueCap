@@ -208,12 +208,12 @@ async function loadRules() {
   const rows = (list, why) => list.map((x) => `<tr><td>${x.rank ? '#' + x.rank : ''}</td><td>${esc(x.name)}<div class="d">${esc(why(x))}</div></td><td class="d">${money(x.marketCap)} cap</td></tr>`).join('');
   const days = (t) => Math.max(0, Math.ceil((p.rules.graceDays * 864e5 - (Date.now() - Date.parse(t))) / 864e5));
   box.innerHTML = `<h2>Listing rules</h2>
-    <p style="margin:6px 0 0">At least <b>${money(p.rules.minVolumeUsd)}</b> a day on at least <b>${p.rules.minVenues}</b> venues (an exchange with ${money(p.rules.venueMinUsd)}+ a day, or a real DEX pool), averaged over ${p.daysRecorded} recorded day${p.daysRecorded === 1 ? '' : 's'} (up to 7).
+    <p style="margin:6px 0 0">At least <b>${money(p.rules.minVolumeUsd)}</b> a day of trading on the exchanges and DEX pools TrueCap checks (exchanges left out for inflated volume don't count), averaged over ${p.daysRecorded} recorded day${p.daysRecorded === 1 ? '' : 's'} (up to 7). Other sites' volume only counts while TrueCap's own read of a coin is failing.
     ${p.enforced ? `<b>${fmt(p.removed.length)}</b> coins are removed; ${fmt(p.inGrace.length)} more fail the rules and will be removed if they still do after ${p.rules.graceDays} days.` : `Preview only: ${fmt(p.inGrace.length)} would be removed.`}
-    ${p.mostlyOneVenue.length ? ` ${fmt(p.mostlyOneVenue.length)} listed coins trade over ${Math.round(p.rules.maxShare * 100)}% on one venue${p.rules.maxShareCounted ? '' : ' (shown, not counted yet)'}.` : ''}</p>
+</p>
     <details${opened[0] ? ' open' : ''}><summary>Removed (${p.removed.length})</summary><table><tbody>${rows(p.removed, (x) => x.reasons.join('; '))}</tbody></table></details>
     <details${opened[1] ? ' open' : ''}><summary>Failing, in the grace period (${p.inGrace.length})</summary><table><tbody>${rows(p.inGrace, (x) => x.reasons.join('; ') + (x.failingSince ? ' · removed in ' + days(x.failingSince) + ' days unless it recovers' : ''))}</tbody></table></details>
-    ${p.mostlyOneVenue.length ? `<details${opened[2] ? ' open' : ''}><summary>Mostly on one venue (${p.mostlyOneVenue.length})</summary><table><tbody>${rows(p.mostlyOneVenue, (x) => Math.round(x.share * 100) + '% of its trading on one venue')}</tbody></table></details>` : ''}`;
+`;
 }
 loadRules();
 setInterval(loadRules, 5 * 60000);
