@@ -782,6 +782,7 @@ async function renderXbt() {
             <div class="bar" style="width:100%;margin-top:8px"><i style="width:${sp.pctMined}%;background:var(--accent)"></i></div>
             <div class="s" style="color:var(--muted);margin-top:6px">${sp.pctMined.toFixed(2)}% of ${num(sp.maxSupply, 4)} max supply</div></div>
         </div>
+        <p style="color:var(--muted);font-size:12px;margin:8px 2px 0">${srcLine(c)}</p>
         <div class="note">
           <h3>Where the supply number comes from <span class="tag ${mlabel === 'Exact' ? '' : 'ghost'}">${mlabel}</span></h3>
           <div class="kv">
@@ -936,7 +937,7 @@ function renderCoin(id) {
       ${isListed ? `<p style="color:var(--muted);font-size:12px;margin:8px 2px 0">${c.priceSource === 'TrueCap' ? `Price: ${esc(S.siteName || 'TrueCap')}'s average across the exchanges it reads (updated every 2 minutes).` : 'Price: CoinPaprika\'s (updated every 10 minutes).'} 24h volume: ${c.volumeSource === 'TrueCap' ? `${esc(S.siteName || 'TrueCap')}'s count on the exchanges and pools it reads <b style="color:var(--up)">✓</b>` : 'CoinPaprika\'s (outside source)'}. Market cap and supply: CoinPaprika (outside source).</p>` : ''}
       ${c.unlisted ? `<p class="note" style="border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:12px 0 0">Not listed on ${esc(S.siteName || 'TrueCap')}: it ${esc((c.unlistedReasons || []).join(', and it '))}. Its figures are still shown here. <a href="/how-it-works#listing"><u>How TrueCap lists coins</u></a></p>` : ''}
       ${!c.unlisted && c.venueWarning ? `<p class="note" style="border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:12px 0 0">⚠ ${esc(c.venueWarning)}. <a href="/how-it-works#listing"><u>How TrueCap lists coins</u></a></p>` : ''}
-      ${!isListed && !c.isXbt ? `<p style="color:var(--muted);font-size:12px;margin:8px 2px 0">${srcLine(c)}</p>` : ''}
+      ${!isListed ? `<p style="color:var(--muted);font-size:12px;margin:8px 2px 0">${srcLine(c)}</p>` : ''}
       ${c.supplySource === 'TrueCap' ? `<p style="color:var(--muted);font-size:12px;margin:8px 2px 0">${c.supplyDefinition === 'existing' ? 'Supply counts every coin in existence, minus burned and code-locked coins' : 'Supply'} (${esc(S.siteName || 'TrueCap')}'s own figure, from ${esc(c.ownSupplySource)})${c.cgCirculating ? `. CoinGecko's "circulating" figure: ${num(c.cgCirculating)}` : ''}. <a href="/verified-supply"><u>How TrueCap counts supply</u></a></p>` : ''}
       <div id="extra"><div class="note" style="color:var(--muted)">Loading more details…</div></div>
       ${decHtml(c)}
@@ -1045,6 +1046,7 @@ function srcLine(c) {
   const names = (a) => a.length > 1 ? a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1] : a[0];
   const sp = c.supplySource === 'TrueCap' && c.supplyDefinition === 'circulating-pending' ? `${esc(site)}'s own circulating figure from ${esc(c.ownSupplySource || 'the blockchain')} (its every-coin figure is being checked: ${esc(c.supplyReview || '')})`
     : c.supplySource === 'TrueCap' ? (c.supplyDefinition === 'existing' ? `${esc(site)}'s own count of every coin in existence, minus coins burned or locked by code${c.ownSupplySource ? ' (' + esc(c.ownSupplySource) + ')' : ''}` : `${esc(site)}'s own`)
+    : c.supplySource === 'Estimate' ? `an estimate from the issuance schedule (${esc(c.ownSupplySource || 'no explorer answered')})`
     : c.supplySource === 'Consensus' ? `${esc(names(c.supplyAgree || []))} agree (within 2%)`
     : c.supplySource === 'Disputed' ? `the referees disagree, so this is the middle of their figures (${Object.entries(c.supplyOpinions || {}).map(([k, v]) => esc(k) + ': ' + num(v)).join(', ')})`
     : esc(c.supplySource || 'CoinGecko') + "'s";
@@ -1054,7 +1056,8 @@ function srcLine(c) {
   const ownV = c.volumeSource === 'TrueCap', ownS = c.supplySource === 'TrueCap';
   const tag = (own) => own ? ' <b style="color:var(--up)">✓</b>' : ' <span title="Taken from another site; TrueCap hasn\'t checked it">(outside source)</span>';
   const n = [ownP, ownV, ownS].filter(Boolean).length;
-  return `<b>${n} of 3 checked by ${esc(site)}.</b> Price: ${p}${tag(ownP)}. 24h volume: ${v}${tag(ownV)}. Supply: ${sp}${tag(ownS)}.${tot}`;
+  const tagS = c.supplySource === 'Estimate' ? ' <span title="No block explorer answered, so this is worked out from the time since the last checked block">(estimate, not checked right now)</span>' : tag(ownS);
+  return `<b>${n} of 3 checked by ${esc(site)}.</b> Price: ${p}${tag(ownP)}. 24h volume: ${v}${tag(ownV)}. Supply: ${sp}${tagS}.${tot}`;
 }
 
 // ---------- routing ----------

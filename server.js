@@ -868,6 +868,11 @@ async function buildXbt(quoteUsd) {
       price_change_percentage_24h_in_currency: pct(p24) ?? agg.change24hFromExchanges,
       price_change_percentage_7d_in_currency: pct(p7d),
       sparkline_in_7d: { price: spark },
+      // The same "N of 3 checked" line every coin gets (Jan 2, 2027). XBT's price and volume come from TrueCap's own
+      // reads of the exchanges that trade it; its supply from the block height and the issuance schedule.
+      priceSource: 'Exchange lists', volumeSource: 'TrueCap',
+      supplySource: supply.method === 'estimate' ? 'Estimate' : 'TrueCap', supplyDefinition: 'existing',
+      ownSupplySource: supply.explorer ? `block height from ${supply.explorer} and the issuance schedule` : supply.method && supply.method.startsWith('node') ? 'TrueCap\'s XBT node' : 'no block explorer answered, so it is worked out from the last checked block',
     },
     detail: {
       supply: { ...supply, maxSupply: x.maxSupply, marketCapSupply: x.marketCapSupply,
@@ -1489,7 +1494,7 @@ function health() {
   { const ac = addressCheck(), st = exchangeAssets && exchangeAssets.status();
     if (ac) add('Checks', 'Contract addresses checked against exchanges', ac.mismatches.length === 0, `${st.symbols ? st.symbols.toLocaleString('en-US') + ' tickers from Bitget, Gate and KuCoin' : 'Exchange coin lists not read yet'}${Object.keys(st.errors || {}).length ? ' (failed: ' + Object.entries(st.errors).map(([k, v]) => k + ': ' + v).join(', ') + ')' : ''}. Of ${ac.checked} top coins with contract addresses, ${ac.confirmed1} are confirmed by at least one exchange and ${ac.confirmed2} by two or more. Different address at an exchange with the same name: ${ac.mismatches.length ? ac.mismatches.slice(0, 10).map((r) => `${r.symbol.toUpperCase()} (${r.mismatches.map((m) => m.exchange + ' on ' + m.network).join(', ')})`).join('; ') : 'none'}.`, 'A coin\'s DEX pools or supply may be read from the wrong contract'); }
   if (dexVerify) { const r = dexVerify.all(), bad = r.filter((x) => x.ratio != null && (x.ratio < 0.75 || x.ratio > 1.33));
-    add('Checks', 'DEX pool volumes checked on the blockchain', bad.length === 0, r.length ? r.slice(0, 12).map((x) => `${x.dex} ${x.network} ${x.pool.slice(0, 10)}…: ${x.error ? 'failed (' + x.error + ')' : 'DexPaprika $' + Math.round(x.dexpaprikaUsd / 1e3).toLocaleString('en-US') + 'k, chain $' + Math.round(x.onchainUsd / 1e3).toLocaleString('en-US') + 'k (' + x.swaps + ' swaps, ' + Math.round(x.ratio * 100) + '%)'}`).join('; ') : 'First checks run about 15 minutes after a start.', 'DexPaprika\'s figure for a pool is far from what the blockchain shows'); }
+    add('Checks', 'DEX pool volumes checked on the blockchain', bad.length === 0, r.length ? r.slice(0, 12).map((x) => `${x.dex} ${x.network} ${x.pool}: ${x.error ? 'failed (' + x.error + ')' : 'DexPaprika $' + Math.round(x.dexpaprikaUsd / 1e3).toLocaleString('en-US') + 'k, chain $' + Math.round(x.onchainUsd / 1e3).toLocaleString('en-US') + 'k (' + x.swaps + ' swaps, counted in ' + (x.counted || '?') + ', ' + Math.round(x.ratio * 100) + '%)'}`).join('; ') : 'First checks run about 15 minutes after a start.', 'DexPaprika\'s figure for a pool is far from what the blockchain shows'); }
   // TrueCap's own coin list (Jan 2, 2027): every coin that trades at least the listing minimum on the checked
   // exchanges and DEX pools, found without CoinGecko's or CoinPaprika's lists. Shown next to the outside lists until
   // it covers them; then it can replace them as the starting list.
