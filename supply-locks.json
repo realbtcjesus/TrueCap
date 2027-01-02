@@ -168,6 +168,19 @@
       "reviewed": "2027-01-02",
       "locked": [],
       "note": "2 billion BGB on Ethereum; about 1.09 billion sent to the burn address (checked on the chain Jan 2, 2027) are subtracted. Bitget's own holdings can move, so they count. No vesting contracts found."
+    },
+    "quant-network": {
+      "reviewed": "2027-01-02",
+      "notMinted": 21035740.97,
+      "locked": [
+        {
+          "network": "ethereum",
+          "address": "0x4a220e6096b25eadb88358cb44068a3248254675",
+          "label": "QNT held at the token contract's own address (about 9.55 million since Sept 2018; no function in its code can move them)",
+          "source": "Checked on the chain Jan 2, 2027: 9,550,900.8 QNT"
+        }
+      ],
+      "note": "The contract's totalSupply() (45,467,000) is a number written into its 2018 code, not a count: only 24,431,259.03 QNT were ever minted (all on June 25, 2018; reported by CoinDesk and Phemex from the chain's mint records), so 21,035,740.97 are subtracted as never created. The tokens at the contract's own address can't move. What's left (about 14.88 million) can move, including Quant's own reserves. Caution: the 2018 sale contract can still mint; TrueCap's figure would show that as a jump."
     }
   }
 }

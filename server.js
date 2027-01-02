@@ -396,7 +396,7 @@ function applySupply(coins) {
       const single = !!((supplyLocks()[c.id] || {}).singleChain);
       if (single && ref0 > 0 && chx.existing < ref0 * 0.98) c.outsideAboveExisting = { outside: Math.round(ref0), existing: Math.round(chx.existing), network: chx.network };
       if (!(ref0 > 0) || chx.existing >= ref0 * 0.98 || single) {
-        c.ownSupply = chx.existing; c.ownSupplySource = `its contract on ${chx.network[0].toUpperCase() + chx.network.slice(1)}: total ${Math.round(chx.total).toLocaleString('en-US')}${chx.burned ? ' minus ' + Math.round(chx.burned).toLocaleString('en-US') + ' burned' : ''}${chx.locked ? ' minus ' + Math.round(chx.locked).toLocaleString('en-US') + ' locked in vesting contracts' : ''}`;
+        c.ownSupply = chx.existing; c.ownSupplySource = `its contract on ${chx.network[0].toUpperCase() + chx.network.slice(1)}: total ${Math.round(chx.total).toLocaleString('en-US')}${chx.notMinted ? ' minus ' + Math.round(chx.notMinted).toLocaleString('en-US') + ' never created' : ''}${chx.burned ? ' minus ' + Math.round(chx.burned).toLocaleString('en-US') + ' burned' : ''}${chx.locked ? ' minus ' + Math.round(chx.locked).toLocaleString('en-US') + ' locked by code' : ''}`;
         c.supplyDiffPct = ref0 > 0 ? (chx.existing / ref0 - 1) * 100 : null;
         c.circulating_supply = chx.existing; c.supplySource = 'TrueCap'; c.supplyDefinition = 'existing'; used = true;
       } else c.chainExistingMismatch = { existing: Math.round(chx.existing), network: chx.network };
